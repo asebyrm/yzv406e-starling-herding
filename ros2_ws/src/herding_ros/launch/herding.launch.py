@@ -11,7 +11,7 @@ def generate_launch_description():
     share = get_package_share_directory("herding_ros")
     args = {
         "n_herders": "4", "n_evaders": "100", "aggregation": "SAC",
-        "k_d": "0.3", "seed": "0", "evader_k": "0", "herder_k": "0",
+        "k_d": "1.0", "seed": "0", "evader_k": "0", "herder_k": "0",
     }
     decls = [DeclareLaunchArgument(k, default_value=v) for k, v in args.items()]
     params = {k: LaunchConfiguration(k) for k in args}

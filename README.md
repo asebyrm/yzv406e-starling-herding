@@ -11,11 +11,11 @@ The authors did not release code. This repository is the baseline for our
 YZV406E Robotics project (İTÜ), which studies topological (k-nearest)
 neighbourhoods in this setting.
 
-> **Status:** the model follows the paper's equations, but with the paper's
-> exact parameters it does not yet reproduce Fig. 9. A calibrated setting
-> (`k_d = 0.3`) gives a similar trend for SAC. Read
-> [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md) before using
-> any number from this code.
+> **Status:** with the paper's exact Table II values the trend of Fig. 9 is
+> reproduced (more herders → higher success, shorter time, similar times),
+> with somewhat lower success at 4–5 herders. Read
+> [docs/IMPLEMENTATION_NOTES.md](docs/IMPLEMENTATION_NOTES.md) for every
+> assumption.
 
 ## What is inside
 
@@ -55,16 +55,19 @@ python scripts/run_single.py --herders 4 --rule SAC --seed 1 \
        --out results/run.gif
 
 # Fig. 9 trend (takes a few minutes; failed runs use the full 10^4 steps)
-python scripts/reproduce_fig9.py --rules SAC HA --herders 2 3 4 5 --trials 10
-python scripts/reproduce_fig9.py --kd 1.0 ...  # the paper's exact k_d
+python scripts/reproduce_fig9.py --rules SAC --herders 2 3 4 5 --trials 10 --kd 1.0
+
+# experiment E1 (2x2 design + k sweep), then tables and figures
+python scripts/run_e1.py --trials 50 --out results/e1_runs.csv
+python scripts/analyze_e1.py
 ```
 
 In your own code:
 
 ```python
-from herding_sim import Simulation, calibrated_params, paper_params
+from herding_sim import Simulation, Params
 
-sim = Simulation(calibrated_params(n_herders=4, aggregation="SAC", seed=0))
+sim = Simulation(Params(n_herders=4, aggregation="SAC", seed=0))  # paper values
 print(sim.run())   # {'success': True, 'completion_time': ..., 'coverage_rate': ...}
 ```
 
@@ -78,7 +81,7 @@ folder layout, or set `HERDING_SIM_PATH` to the repository root.
 cd ros2_ws
 colcon build --symlink-install
 source install/setup.bash
-ros2 launch herding_ros herding.launch.py n_herders:=4 aggregation:=SAC
+ros2 launch herding_ros herding.launch.py n_herders:=4 aggregation:=SAC k_d:=1.0
 ```
 
 Topics:

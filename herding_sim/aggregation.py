@@ -60,31 +60,35 @@ def lch(Y, V, nbr, D, p, rng):
 
 
 def nla(Y, V, nbr, D, p, rng):
-    """NLA (non-local aggregation): influence increases with distance
-    (Fetecau et al. 2011). Linear attraction sum_k (y_k - y_i): each
-    neighbour's pull grows with its distance."""
+    """NLA (non-local aggregation, Fetecau et al. 2011). Exactly the form
+    used in App. B of the primary paper: f = (1/N) * sum_k (y_k - y_j),
+    i.e. the offset to the local centre of mass; pull grows with distance."""
+    cnt = nbr.sum(axis=1, keepdims=True)
     diff = Y[None, :, :] - Y[:, None, :]
-    return _unit((nbr[:, :, None] * diff).sum(axis=1))
+    return (nbr[:, :, None] * diff).sum(axis=1) / np.maximum(cnt, 1)
 
 
 def sac(Y, V, nbr, D, p, rng):
     """SAC: separation, alignment and cohesion (Reynolds 1987).
     First-order model, so alignment uses neighbours' velocities from the
-    previous step."""
+    previous step. Computed with matrix products (W = neighbour weights)."""
     ws, wa, wc = p.sac_weights
-    cnt = nbr.sum(axis=1, keepdims=True)
+    W = nbr.astype(float)
+    cnt = W.sum(axis=1, keepdims=True)
     has = cnt[:, 0] > 0
-    diff = Y[None, :, :] - Y[:, None, :]          # y_k - y_i
-    # cohesion: toward local centre of mass
-    com = (nbr[:, :, None] * Y[None, :, :]).sum(axis=1) / np.maximum(cnt, 1)
-    coh = _unit(com - Y)
+    # cohesion: offset to local centre of mass
+    com_off = (W @ Y) / np.maximum(cnt, 1) - Y
     # alignment: average heading of neighbours
-    ali = _unit((nbr[:, :, None] * _unit(V)[None, :, :]).sum(axis=1))
-    # separation: away from close neighbours, stronger when closer
-    close = nbr & (D < p.sac_sep_range)
-    sep = _unit((close[:, :, None] * (-diff) /
-                 np.maximum(D, p.eps)[:, :, None] ** 2).sum(axis=1))
-    out = _unit(ws * sep + wa * ali + wc * coh)
+    ali = _unit(W @ _unit(V))
+    # separation: away from close neighbours, ~ 1/d (direction / d)
+    C = np.where(nbr & (D < p.sac_sep_range), 1.0 / np.maximum(D, p.eps) ** 2, 0.0)
+    sep = _unit(C.sum(axis=1, keepdims=True) * Y - C @ Y)
+    if p.agg_unit:
+        out = _unit(ws * sep + wa * ali + wc * _unit(com_off))
+    else:
+        # cohesion = offset to local centre of mass, the aggregation form
+        # written out in App. B of the primary paper
+        out = ws * sep + wa * ali + wc * com_off
     out[~has] = 0.0
     return out
 

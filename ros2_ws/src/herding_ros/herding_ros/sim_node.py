@@ -39,7 +39,7 @@ class HerdingSimNode(Node):
         d("n_herders", 4)
         d("n_evaders", 100)
         d("aggregation", "SAC")
-        d("k_d", 0.3)
+        d("k_d", 1.0)
         d("seed", 0)
         d("rate_hz", 30.0)
         d("steps_per_tick", 2)

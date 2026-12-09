@@ -72,3 +72,74 @@ def test_components():
 def test_single_herder_single_evader_reaches_goal():
     r = Simulation(Params(n_evaders=1, n_herders=1, seed=0, max_steps=2000)).run()
     assert r["success"]
+
+
+def _crowd(seed=4):
+    """One focal evader at the origin with 12 evaders inside R_e and 3 outside,
+    and a herder close enough to switch aggregation on."""
+    rng = np.random.default_rng(seed)
+    ang = rng.uniform(0, 2 * np.pi, 12)
+    rad = rng.uniform(0.3, 1.9, 12)
+    inside = np.stack([rad * np.cos(ang), rad * np.sin(ang)], 1)
+    outside = np.array([[3.0, 0.0], [0.0, 3.5], [-4.0, 0.0]])
+    return np.vstack([[[0.0, 0.0]], inside, outside])
+
+
+def test_topological_evader_uses_k_nearest_within_range_for_sac_only():
+    Y = _crowd()
+    p = Params(n_evaders=len(Y), n_herders=1, evader_k=7)
+    sim = Simulation(p)
+    sim.Y, sim.X = Y, np.array([[0.5, 0.0]])
+    sim.evader_velocity()
+    D = np.linalg.norm(Y - Y[0], axis=1)
+    expected = set(np.argsort(np.where(D > 0, D, np.inf))[:7])
+    assert set(np.nonzero(sim.evader_nbr[0])[0]) == expected
+    assert (D[sim.evader_nbr[0]] <= p.R_e).all()
+    # dispersion still uses every neighbour within R_e: compare with the
+    # metric model when the herder is far away (alpha = 0 -> only dispersion)
+    sim.X = np.array([[50.0, 50.0]])
+    v_topo = sim.evader_velocity()
+    sim_m = Simulation(Params(n_evaders=len(Y), n_herders=1))
+    sim_m.Y, sim_m.X = Y, np.array([[50.0, 50.0]])
+    np.testing.assert_allclose(v_topo, sim_m.evader_velocity())
+
+
+def test_topological_evader_with_few_neighbours_equals_metric():
+    Y = np.array([[0, 0], [1, 0], [0, 1.5], [5, 5]], float)
+    out = []
+    for k in (None, 7):
+        sim = Simulation(Params(n_evaders=4, n_herders=1, evader_k=k))
+        sim.Y, sim.X = Y.copy(), np.array([[0.5, -0.5]])
+        out.append(sim.evader_velocity())
+    np.testing.assert_allclose(out[0], out[1])
+
+
+def test_topological_herder_picks_outmost_among_k_nearest_within_range():
+    p = Params(n_evaders=4, n_herders=1, herder_k=2)
+    sim = Simulation(p)
+    # goal at origin; herder at (10, 0)
+    sim.Y = np.array([[10.5, 0.0], [9.5, 0.5], [12.5, 0.0], [20.0, 0.0]])
+    sim.X = np.array([[10.0, 0.0]])
+    sim.herder_velocity()
+    # 2 nearest within R_h: evaders 0 and 1 -> farthest from goal is 0
+    assert sim.outmost[0] == 0
+    sim2 = Simulation(Params(n_evaders=4, n_herders=1))
+    sim2.Y, sim2.X = sim.Y.copy(), sim.X.copy()
+    sim2.herder_velocity()
+    # metric herder sees evader 2 (2.5 m away) as well and picks it
+    assert sim2.outmost[0] == 2
+
+
+def test_goal_pen_keeps_entered_evaders_and_excludes_herders():
+    sim = Simulation(Params(n_evaders=1, n_herders=1))
+    sim.Y = np.array([[4.9, 0.0]])
+    sim.X = np.array([[1.0, 0.0]])
+    sim.entered[:] = False
+    sim.Vy = np.zeros((1, 2))
+    sim.Y = sim.Y + np.array([[0.05, 0.0]])
+    sim._goal_wall()
+    assert sim.entered[0]
+    sim.Y = np.array([[6.0, 0.0]])
+    sim._goal_wall()
+    np.testing.assert_allclose(np.linalg.norm(sim.Y[0]), sim.p.goal_radius)
+    assert np.linalg.norm(sim.X[0]) >= sim.p.goal_radius - 1e-9

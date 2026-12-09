@@ -47,6 +47,8 @@ class Params:
     sac_sep_range: float = 1.0      # separation acts below this distance [m]
     lch_length: float = 1.0         # decay length of LCH weights [m]
     ran_noise: float = 1.0          # magnitude of RAN random direction
+    goal_wall: bool = True          # paper Sec. VI: soft boundary keeps evaders that entered the goal inside, keeps herders out
+    agg_unit: bool = False          # SAC cohesion: False = mean offset to neighbours (paper App. B form), True = unit vector
     eps: float = 1e-6
 
     # Optional neighbour cap (None = original metric rule of the paper).
@@ -59,17 +61,11 @@ class Params:
     obstacles: list = field(default_factory=list)  # list of (x, y) point obstacles
 
 
+
 def paper_params(**kw) -> Params:
-    """Exactly the Table II values (k_d = 1). See IMPLEMENTATION_NOTES:
-    with our reading of the unreported details this setting does not yet
-    reproduce Fig. 9 (no herder count succeeds)."""
+    """Table II values with the goal pen and the App. B aggregation form.
+    This is the project baseline (see docs/IMPLEMENTATION_NOTES.md)."""
     return Params(**kw)
 
 
-def calibrated_params(**kw) -> Params:
-    """Table II values except k_d = 0.3, which reproduces the qualitative
-    trend of Fig. 9 (2 herders fail, 3 succeed slowly, 4-5 succeed) in our
-    implementation. Use this for the project's baseline until the gap with
-    the paper is resolved."""
-    kw.setdefault("k_d", 0.3)
-    return Params(**kw)
+calibrated_params = paper_params  # backwards compatibility

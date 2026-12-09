@@ -16,11 +16,22 @@ def _pairwise(A, B):
 
 
 def _power_law(diff, dist, mask, eps):
-    """(1/N) * sum (a - b)/|a - b|^3 over masked pairs (Eq. 2-3)."""
-    d3 = np.maximum(dist, eps) ** 3
-    s = (mask[:, :, None] * diff / d3[:, :, None]).sum(axis=1)
+    """(1/N) * sum (a - b)/|a - b|^3 over masked pairs (Eq. 2-3).
+    `diff` is unused (kept for the call signature); computed with matrix
+    products: sum_k M_jk (a_j - b_k) = rowsum(M) a_j - (M b)_j."""
+    raise NotImplementedError  # replaced by _power_law_ab
+
+
+def _power_law_ab(A, B, dist, mask, eps):
+    M = np.where(mask, 1.0 / np.maximum(dist, eps) ** 3, 0.0)
+    s = M.sum(axis=1, keepdims=True) * A - M @ B
     cnt = mask.sum(axis=1, keepdims=True)
     return np.where(cnt > 0, s / np.maximum(cnt, 1), 0.0)
+
+
+def _dist(A, B):
+    d2 = (A * A).sum(1)[:, None] + (B * B).sum(1)[None, :] - 2 * A @ B.T
+    return np.sqrt(np.maximum(d2, 0.0))
 
 
 def _cap_k(mask, dist, k):
@@ -66,25 +77,26 @@ class Simulation:
         self.outmost = np.full(p.n_herders, -1)
         self.alpha = np.zeros(p.n_evaders, bool)
         self.evader_nbr = np.zeros((p.n_evaders, p.n_evaders), bool)
+        self.entered = np.zeros(p.n_evaders, bool)
 
     # ------------------------------------------------------------ evaders
     def evader_velocity(self):
         p = self.p
         Y, X = self.Y, self.X
-        diff_ee, D_ee = _pairwise(Y, Y)
+        D_ee = _pairwise(Y, Y)[1]
         nbr = (D_ee <= p.R_e) & ~np.eye(len(Y), dtype=bool)
 
-        f_dis = _power_law(diff_ee, D_ee, nbr, p.eps)            # Eq. (2)
+        f_dis = _power_law_ab(Y, Y, D_ee, nbr, p.eps)             # Eq. (2)
 
         f_obs = np.zeros_like(Y)
         if len(self.obs):
-            diff_eo, D_eo = _pairwise(Y, self.obs)
-            f_obs = _power_law(diff_eo, D_eo, D_eo <= p.R_e, p.eps)  # Eq. (3)
+            D_eo = _pairwise(Y, self.obs)[1]
+            f_obs = _power_law_ab(Y, self.obs, D_eo, D_eo <= p.R_e, p.eps)  # Eq. (3)
 
-        diff_eh, D_eh = _pairwise(Y, X)
+        D_eh = _pairwise(Y, X)[1]
         seen_h = D_eh <= p.R_e
         alpha = seen_h.any(axis=1)                                # indicator
-        f_esc = _power_law(diff_eh, D_eh, seen_h, p.eps)
+        f_esc = _power_law_ab(Y, X, D_eh, seen_h, p.eps)
 
         agg_nbr = _cap_k(nbr, D_ee, p.evader_k)
         f_agg = RULES[p.aggregation](Y, self.Vy, agg_nbr, D_ee, p, self.rng)
@@ -118,14 +130,14 @@ class Simulation:
         s = s_out + p.delta * p.R_e * _unit(s_out - c)            # Eq. (6)
         f_ste = np.where(has[:, None], -(X - s), 0.0)             # Eq. (5)
 
-        diff_hh, D_hh = _pairwise(X, X)
+        D_hh = _pairwise(X, X)[1]
         near = (D_hh <= p.R_h) & ~np.eye(len(X), dtype=bool)
-        f_ove = _power_law(diff_hh, D_hh, near, p.eps)
+        f_ove = _power_law_ab(X, X, D_hh, near, p.eps)
 
         f_obs = np.zeros_like(X)
         if len(self.obs):
-            diff_ho, D_ho = _pairwise(X, self.obs)
-            f_obs = _power_law(diff_ho, D_ho, D_ho <= p.R_h, p.eps)
+            D_ho = _pairwise(X, self.obs)[1]
+            f_obs = _power_law_ab(X, self.obs, D_ho, D_ho <= p.R_h, p.eps)
 
         V = p.k_o * f_obs + p.k_v * f_ove + p.k_s * f_ste         # Eq. (4)
         self.steering_points = s
@@ -137,8 +149,24 @@ class Simulation:
         Vx = self.herder_velocity()
         self.Y = self.Y + self.p.dt * Vy
         self.X = self.X + self.p.dt * Vx
+        if self.p.goal_wall:
+            self._goal_wall()
         self.Vy, self.Vx = Vy, Vx
         self.t += 1
+
+    def _goal_wall(self):
+        """Goal region acts as a pen (paper, Sec. VI): an evader that has
+        entered cannot cross the border back; herders are kept outside."""
+        r, c = self.p.goal_radius, self.c
+        rel = self.Y - c
+        d = np.linalg.norm(rel, axis=1)
+        self.entered |= d <= r
+        out = self.entered & (d > r)
+        self.Y[out] = c + rel[out] * (r / d[out])[:, None]
+        relh = self.X - c
+        dh = np.linalg.norm(relh, axis=1)
+        inside = dh < r
+        self.X[inside] = c + relh[inside] * (r / np.maximum(dh[inside], 1e-9))[:, None]
 
     def in_goal(self):
         return np.linalg.norm(self.Y - self.c, axis=1) <= self.p.goal_radius
@@ -150,11 +178,18 @@ class Simulation:
         from .metrics import count_components
         frames = []
         max_frag = 1
+        max_frag2 = 1
+        frag_sum, frag_n = 0, 0
         done_step = None
         for _ in range(self.p.max_steps):
             self.step()
-            if self.t % 10 == 0:
-                max_frag = max(max_frag, count_components(self.Y, self.p.R_e))
+            if self.t % 50 == 0:
+                fr = count_components(self.Y, self.p.R_e)
+                max_frag = max(max_frag, fr)
+                frag_sum += fr
+                frag_n += 1
+                max_frag2 = max(max_frag2,
+                                count_components(self.Y, 2 * self.p.R_e))
             if record_every and self.t % record_every == 0:
                 frames.append((self.Y.copy(), self.X.copy()))
             if done_step is None and self.in_goal().all():
@@ -168,6 +203,8 @@ class Simulation:
             "mean_distance_to_goal": float(
                 np.linalg.norm(self.Y - self.c, axis=1).mean()),
             "max_fragments": int(max_frag),
+            "mean_fragments": frag_sum / max(frag_n, 1),
+            "max_fragments_2Re": int(max_frag2),
             "steps": self.t,
         }
         if record_every:

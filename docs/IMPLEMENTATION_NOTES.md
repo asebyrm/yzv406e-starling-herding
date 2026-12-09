@@ -33,54 +33,58 @@ pp. 1706–1723, 2024, doi:10.1109/TRO.2024.3359528.
    - NN: toward the nearest neighbour within `R_e`.
    - HA: toward the midpoint of the two nearest neighbours (NN if only one).
    - LCH: weighted sum of unit directions to neighbours, `w = exp(−d / 1 m)`.
-   - NLA: `Σ (y_k − y_j)` (pull grows linearly with distance).
-   - SAC: unit(separation + alignment + cohesion), equal weights;
-     separation below 1 m; alignment uses neighbours' previous velocities.
+   - NLA: `(1/N) Σ (y_k − y_j)`, exactly the form in App. B of the paper.
+   - SAC: separation (unit, below 1 m) + alignment (unit, neighbours'
+     previous velocities) + cohesion (App. B form), equal weights.
 2. **Speed limits** are applied by clipping the velocity norm.
 3. **Initial herder positions:** on a 2 m arc behind the evader square, facing
    away from the goal (the paper only requires each herder to see ≥ 1 evader).
-4. **Soft boundary:** a ±30 m square around the goal, linear restoring force
-   on evaders only (the paper mentions a soft boundary without its form).
+4. **Arena boundary:** a ±30 m square around the goal, linear restoring force
+   on evaders only (never reached in practice). The goal pen is described below.
 5. **Fragmentation metric** (extra): connected components of the graph that
-   links evaders closer than `R_e`, maximum over the run.
+   links evaders closer than a threshold, sampled every 5 s. Reported with
+   threshold `R_e` (as written in the proposal) and `2 R_e`.
 6. **Optional neighbour caps** (`evader_k`, `herder_k`): k nearest agents
    *within* the sensing range. `None` reproduces the paper. These are hooks for
    our project's experiments, not part of the paper.
 
-## Reproduction status (honest)
+## Reproduction status
 
-* One herder, 1–10 evaders: succeeds, side-to-side motion appears (Fig. 7a–c).
-* **With the paper's `k_d = 1`, 100 evaders are never herded into the goal with
-  2–5 herders** (8 runs per setting, SAC and HA, coverage ≈ 0.22–0.28). The herd
-  is driven to the goal but then re-expands into a ~2 m lattice that does not
-  fit into a 5 m goal, and the herders cannot hold it.
-* **With `k_d = 0.3`** (10 runs per setting, `results/fig9.csv`):
+Two details turned out to matter, both taken from the paper's own text:
 
-  | herders | SAC success | SAC time | HA success | HA time | Paper (SAC) |
-  |---|---|---|---|---|---|
-  | 2 | 0.30 | 263 s | 1.00 | 151 s | 0.00 |
-  | 3 | 0.90 | 220 s | 1.00 | 83 s | ≈ 0.25 |
-  | 4 | 1.00 | 56 s | 0.90 | 86 s | ≈ 1.00, ≈ 470 s |
-  | 5 | 0.90 | 61 s | 1.00 | 86 s | 1.00, ≈ 270 s |
+1. **Goal pen (Sec. VI).** "A closed soft boundary ... prevents the evaders
+   from crossing the border ... the boundary pushes the herders outside the
+   region." We implement it as: an evader that has entered the goal circle is
+   kept inside it; herders are kept outside (`Params.goal_wall = True`).
+   Without it, a herded group re-expands into a ~2 m lattice that does not fit
+   into the 5 m goal and no run ever succeeds.
+2. **Aggregation force form (App. B).** The only aggregation formula the paper
+   writes out is `k_a f_agg = -(k_a/N_j) sum_k (y_j - y_k)` (offset to the
+   local centre of mass, growing with distance). We use it for NLA and as the
+   cohesion term of SAC (`Params.agg_unit = False`). Separation and alignment
+   are unit vectors; the three SAC terms have equal weight (the paper gives no
+   weights; Table I has descriptions only and refers to the literature).
 
-  For SAC the trend (more herders → higher success, shorter time) appears, but
-  the task is **too easy**: success with 2–3 herders is too high and times are
-  far shorter than the paper's, because the herd is pushed before it fully
-  disperses. HA shows no clear trend.
-* The transition is sharp: `k_d = 0.5` fails for 3–4 herders. A value between
-  0.3 and 0.5 may match Fig. 9 better; this calibration is open work.
+With the exact Table II values (k_d = 1) and these two details, SAC, 8 runs
+per setting:
 
-Most likely causes of the gap, in order of suspicion:
+| herders | ours: success | ours: time (successful runs) | paper (Fig. 9, read off) |
+|---|---|---|---|
+| 2 | 0.00 | – | 0.00 |
+| 3 | 0.12 | 604 s | ≈ 0.25 |
+| 4 | 0.75 | 423 s | ≈ 1.00, ≈ 470 s |
+| 5 | 0.75 | 220 s | 1.00, ≈ 270 s |
 
-1. The aggregation forces are probably **not unit vectors** in the paper. If
-   `f_agg` grows with distance (as in NLA or an unnormalised Reynolds
-   cohesion), aggregation beats dispersion more easily and the herd stays
-   compressible with `k_d = 1`.
-2. The initial herder placement and the soft boundary differ.
-3. Possible differences in how forces are normalised (`1/N` averaging) or
-   clipped.
+The trend (more herders → higher success, shorter time) and the time scale
+match; our success rate at 4–5 herders is lower. Experiment E1 reports the
+metric baseline with 50 runs per setting, which supersedes these numbers.
 
-`calibrated_params()` (k_d = 0.3) is a working starting point, **not yet a
-faithful reproduction**. Next steps: (1) try unnormalised aggregation forces
-with `k_d = 1`; (2) sweep `k_d ∈ [0.3, 0.5]`; (3) place herders and evaders as
-in Fig. 8. Any report should state the calibration explicitly.
+Rejected alternatives (all with k_d = 1 and the goal pen): unit-vector
+cohesion (0 / 0.25 / 0.58 / 0.75); cohesion weight 1.5 (0 / 0.67 / 0.83 /
+0.83, times far too short); cohesion weight 2 (0.75 success already with 2
+herders). The earlier `k_d = 0.3` setting is no longer used.
+
+## Speed
+
+Forces are computed with matrix products; fragmentation is sampled every
+50 steps (5 s). A failed 10^4-step run takes about 7 s on one core.

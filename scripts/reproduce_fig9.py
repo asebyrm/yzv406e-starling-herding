@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--max-steps", type=int, default=10_000)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--out", default="results")
-    ap.add_argument("--kd", type=float, default=0.3,
+    ap.add_argument("--kd", type=float, default=1.0,
                     help="dispersion strength; 1.0 = paper's Table II, "
                          "0.3 = calibrated (see docs/IMPLEMENTATION_NOTES.md)")
     a = ap.parse_args()

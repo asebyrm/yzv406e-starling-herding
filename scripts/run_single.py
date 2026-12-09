@@ -19,7 +19,7 @@ def main():
     ap.add_argument("--evaders", type=int, default=100)
     ap.add_argument("--rule", default="SAC")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--kd", type=float, default=0.3)
+    ap.add_argument("--kd", type=float, default=1.0)
     ap.add_argument("--max-steps", type=int, default=6000)
     ap.add_argument("--every", type=int, default=20, help="record every N steps")
     ap.add_argument("--out", default="results/run.gif")
