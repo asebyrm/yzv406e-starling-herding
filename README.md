@@ -48,7 +48,7 @@ overlap. All agents are 2-D mass points with first-order dynamics.
 
 ```bash
 pip install -r requirements.txt
-python -m pytest -q tests                      # 13 tests
+python -m pytest -q tests                      # 17 tests
 
 # one episode with an animation
 python scripts/run_single.py --herders 4 --rule SAC --seed 1 \

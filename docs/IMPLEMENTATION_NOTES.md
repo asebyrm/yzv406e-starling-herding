@@ -77,12 +77,27 @@ per setting:
 
 The trend (more herders → higher success, shorter time) and the time scale
 match; our success rate at 4–5 herders is lower. Experiment E1 reports the
-metric baseline with 50 runs per setting, which supersedes these numbers.
+metric baseline with 50 runs per setting, which supersedes these numbers:
+0.00 / 0.14 / 0.86 / 0.82 for 2 / 3 / 4 / 5 herders (paper ≈ 0 / 0.25 / 1 / 1),
+mean time with failures counted as 1000 s: 1000 / 942 / 492 / 393 s.
 
-Rejected alternatives (all with k_d = 1 and the goal pen): unit-vector
-cohesion (0 / 0.25 / 0.58 / 0.75); cohesion weight 1.5 (0 / 0.67 / 0.83 /
-0.83, times far too short); cohesion weight 2 (0.75 success already with 2
+Rejected alternatives (all with k_d = 1): without the goal pen, no run
+succeeds even with 4 or 5 herders (50 runs each, coverage ≈ 0.25);
+unit-vector cohesion with the goal pen gives 0 / 0.28 / 0.58 / 0.82 (50 runs
+each), closer to the paper at 3 herders and further at 4. We keep the App. B
+form because it is the formula the paper writes out, not because of these
+numbers. Earlier 8-run checks: cohesion weight 1.5 (0 / 0.67 / 0.83 / 0.83,
+times far too short); cohesion weight 2 (0.75 success already with 2
 herders). The earlier `k_d = 0.3` setting is no longer used.
+
+## Reproducibility
+
+The model is chaotic: tiny floating-point differences between machines or
+library versions grow until the same seed gives a different run. All results
+in `results/` (E1 and `herder_mechanism_m3_runs.csv`, 12 Dec 2026) come from
+one machine (Python with numpy 2.2.6, Claude Science VM on macOS arm64); on
+it, every seed reproduces exactly. An earlier E1 run on another machine gave
+0.28 instead of 0.14 for the 3-herder baseline, within the 95 % interval.
 
 ## Speed
 
