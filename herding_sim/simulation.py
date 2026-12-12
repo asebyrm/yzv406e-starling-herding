@@ -9,6 +9,8 @@ import numpy as np
 from .aggregation import RULES, _unit
 from .params import Params
 
+GOAL_TOL = 1e-9  # [m] rounding tolerance of the goal border in in_goal()
+
 
 def _pairwise(A, B):
     diff = A[:, None, :] - B[None, :, :]          # (a, b) = A_a - B_b
@@ -169,7 +171,11 @@ class Simulation:
         self.X[inside] = c + relh[inside] * (r / np.maximum(dh[inside], 1e-9))[:, None]
 
     def in_goal(self):
-        return np.linalg.norm(self.Y - self.c, axis=1) <= self.p.goal_radius
+        """Evaders within the goal circle. The tolerance covers rounding:
+        the pen puts an escaping evader back at distance r, which can come
+        out as r + 1e-15 and would otherwise count as outside."""
+        return (np.linalg.norm(self.Y - self.c, axis=1)
+                <= self.p.goal_radius + GOAL_TOL)
 
     def run(self, record_every: int = 0, stop_when_done: bool = True):
         """Run until all evaders are in the goal or max_steps is reached.

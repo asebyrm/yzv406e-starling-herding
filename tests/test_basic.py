@@ -145,6 +145,28 @@ def test_goal_pen_keeps_entered_evaders_and_excludes_herders():
     assert np.linalg.norm(sim.X[0]) >= sim.p.goal_radius - 1e-9
 
 
+def test_evader_pushed_back_to_goal_border_counts_as_in_goal():
+    # The pen puts an escaping evader back at distance r, but rounding can
+    # leave it at r + 1e-15 (e.g. from (6, 1.5)); it must still count as in.
+    sim = Simulation(Params(n_evaders=1, n_herders=1))
+    sim.X = np.array([[20.0, 0.0]])
+    sim.entered[:] = True
+    sim.Y = np.array([[6.0, 1.5]])
+    sim._goal_wall()
+    assert sim.in_goal()[0]
+    r = sim.p.goal_radius
+    ang = np.linspace(0, 2 * np.pi, 360, endpoint=False)
+    sim = Simulation(Params(n_evaders=360, n_herders=1))
+    sim.X = np.array([[20.0, 0.0]])
+    sim.entered[:] = True
+    sim.Y = 1.3 * r * np.stack([np.cos(ang), np.sin(ang)], axis=1)
+    sim._goal_wall()
+    assert sim.in_goal().all()
+    # an evader clearly outside is still out
+    sim.Y = (r + 1e-6) * np.stack([np.cos(ang), np.sin(ang)], axis=1)
+    assert not sim.in_goal().any()
+
+
 def test_herd_spread():
     from herding_sim import herd_spread
     # four points on a unit circle around (3, 4): spread is exactly 1
