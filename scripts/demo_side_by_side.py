@@ -5,9 +5,9 @@ Right: topological herder (outmost evader among the k_h = 7 nearest within R_h).
 Same seed, same evaders, same number of herders.
 
 Live window (for the presentation):
-    python scripts/demo_side_by_side.py --herders 3 --seed 0
+    python scripts/demo_side_by_side.py --herders 3 --seed 15
 Save a backup video instead (needs ffmpeg for .mp4; .gif works without it):
-    python scripts/demo_side_by_side.py --herders 3 --seed 0 --save demo.mp4
+    python scripts/demo_side_by_side.py --herders 3 --seed 15 --save demo.mp4
 
 The outcome of a given seed can differ between machines (the model is
 chaotic), so check the seed on the presentation laptop beforehand; the run
@@ -26,7 +26,7 @@ from herding_sim import Params, Simulation  # noqa: E402
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--herders", type=int, default=3)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=15)
     ap.add_argument("--k-h", type=int, default=7, help="neighbours of the topological herder")
     ap.add_argument("--steps-per-frame", type=int, default=10, help="10 steps = 1 s of simulated time")
     ap.add_argument("--fps", type=int, default=30)

@@ -59,6 +59,9 @@ Details and numbers: `docs/IMPLEMENTATION_NOTES.md`, `docs/REPORT_NOTES.md`.
 - Cohesion is measured as herd spread (`spread_100s`: mean distance to the
   herd centre over the first 100 s), not fragmentation.
 - Herder mechanism (m = 3): fewer side switches (−18 %), same speed; partly explains it.
+- Known failure of the paper's method (not our bug): two herders can get stuck on
+  one straggler (local minimum, paper Sec. VI-D). Explained in the report, not
+  shown in the presentation; the demo uses seed 15.
 - Open: the ROS 2 / RViz node in `ros2_ws/` has never been run; E2, E3 and the
   Gazebo test not started; final report format and deadline to be confirmed.
 
@@ -68,7 +71,7 @@ Details and numbers: `docs/IMPLEMENTATION_NOTES.md`, `docs/REPORT_NOTES.md`.
 pip install -r requirements.txt
 python -m pytest -q tests
 python scripts/run_single.py --herders 4 --rule SAC --seed 1 --out results/run.gif
-python scripts/demo_side_by_side.py --herders 3 --seed 0   # live demo
+python scripts/demo_side_by_side.py --herders 3 --seed 15  # live demo
 python experiments/e1_starling/run_e1.py --trials 50
 python experiments/e1_starling/analyze_e1.py
 ```

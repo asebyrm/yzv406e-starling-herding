@@ -94,6 +94,21 @@ Hipotez yalnızca kısmen tuttu: topolojik gütücü sürünün karşı yanına 
 - Ölçütlerin gerekçesi: hız = yol / süre (toplam yol başarısız koşuların 1000 s sürmesinden etkilenir); taraf değiştirme = 20 s içinde sürü merkezine göre açının > 120° değişmesi (eşikler bizim seçimimiz); boşta süre = 3 m içinde hiç kaçan görmeme.
 - Betik: `experiments/e1_starling/herder_mechanism.py`.
 
+## Kilitlenme: iki gütücü tek bir kopuk kaçanın etrafında
+
+Bazı koşularda iki gütücü aynı kopuk kaçanı "en uzaktaki" seçiyor ve onun iki yanında, birbirinden yaklaşık 0.9 m uzakta kalıyor (gütücüler arası itme ile yönlendirme kuvveti burada dengeleniyor). Kaçan ikisinden de kaçıp yana kayıyor; üçü sürüden uzakta süre bitene kadar daire çiziyor, kalan gütücüler sürüyü tek başına sürmeye çalışıyor.
+
+- **Bu bir uygulama hatası değil.** Makale aynı durumu Bölüm VI-D'de yerel minimum (Şekil 12) ve takip-kaçış deseni (Şekil 11d) olarak anlatıyor ve yöntemin bunu engelleyemediğini söylüyor; kilit ancak yakında başka bir kaçan varsa çözülüyor. Karar: raporda açıklıyoruz, yöntemi değiştirmiyoruz, sunumda göstermiyoruz.
+- **Sıklık** (tanım bizim: iki gütücü ≥ 60 s boyunca birbirine 1.5 m'den yakın, her biri en fazla 2 kaçan görüyor, sürü merkezinden 10 m'den uzak; 50 koşu):
+
+| | Metrik gütücü | Topolojik gütücü |
+|---|---|---|
+| m = 3 | 5/50 | 8/50 |
+| m = 4 | 12/50 | 3/50 |
+
+- Kilitlenen 28 koşudan yalnızca 5'i yine de başarılı. Kilitlenme iki gütücü türünde de başarıyı düşürüyor, ama 3 gütücüde topolojik gütücünün üstünlüğünü açıklamıyor.
+- Betik: `experiments/e1_starling/deadlock_scan.py`; sonuçlar `results/deadlock_scan_m3_m4.csv`.
+
 ## Tekrarlanabilirlik
 
 E1 ve gütücü analizi aynı makinede koşuldu (Claude Science VM, macOS arm64, numpy 2.2.6); m = 3 metrik kaçan koşuları E1 ile seed seed aynı. Rapora: "Results are reproducible for a given seed on the same machine and library versions; across machines, floating-point differences change individual runs but not the aggregate trends."

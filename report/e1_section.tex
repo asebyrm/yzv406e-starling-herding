@@ -120,6 +120,26 @@ the opposite side of the herd more often: 3.1 against 2.5 times per 100\,s
 paired Wilcoxon test, $p<10^{-4}$). This supports the explanation in part,
 but an 18\% difference is unlikely to explain the whole gap in success.
 
+\paragraph{Deadlock around a straggler.}
+In some runs two herders pick the same straggling evader as their outmost
+evader and end up on both sides of it, held about 0.9\,m apart where the
+overlap avoidance between them balances the steering force. The evader flees
+from both, moves sideways instead of towards the goal, and the three circle
+far from the herd until the time runs out, while the remaining herders work
+alone. This is not an implementation error: the paper reports the same
+failure as a local minimum of the potential-based controller (two herders,
+one evader and the goal on a line) and as a pursuit--evasion pattern in which
+an evader is trapped among herders, and notes that the method cannot rule it
+out~\cite[Sec.~VI-D, Figs.~11(d) and 12]{primary}; the deadlock is broken only
+when another evader is nearby. We counted runs in which two herders stayed
+within 1.5\,m of each other, each seeing at most two evaders, more than 10\,m
+from the herd centre, for at least 60\,s (our definition). With 3 herders
+this happened in 5 of 50 runs with metric herders and 8 of 50 with
+topological herders; with 4 herders in 12 and 3 of 50 runs. Only 5 of these
+28 runs still succeeded. The deadlock therefore costs success for both herder
+types, but it does not explain why topological herders do better with 3
+herders.
+
 \subsection{Notes on metrics and reproducibility}
 
 \paragraph{Fragmentation.}

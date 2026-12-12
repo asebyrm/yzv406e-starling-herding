@@ -74,7 +74,7 @@ Plan `experiments/e3_concave_obstacle/README.md`'de. Adım adım:
 - **Rapor:** `report/main.tex` ana dosya, E1 bölümü hazır (`report/e1_section.tex`). E2 ve E3 için aynı yapıda `e2_section.tex` ve `e3_section.tex` yazıp `main.tex`'e ekleyin. Kılavuz her üyenin katkısının raporda açıkça yazılmasını istiyor. "Team Roles and Individual Contributions" bölümü bu yüzden zorunlu.
 - **Rapor formatı belli değil.** Kılavuzda yalnızca proposal için kural var (4 sayfa + 1 sayfa kaynakça). Final raporun şablonunu, sayfa sınırını ve teslim tarihini Ninova'dan ya da asistanlardan teyit edin.
 - **Sunum: 30.12.2026.** Canlı demo istenebilir:
-  - Ana demo: `python scripts/demo_side_by_side.py --herders 3 --seed 0` açar. Solda metrik gütücü, sağda topolojik gütücü.
+  - Ana demo: `python scripts/demo_side_by_side.py --herders 3 --seed 15` açar. Solda metrik gütücü, sağda topolojik gütücü.
   - Sunum bilgisayarında seed'i önceden deneyin, sonuç makineye göre değişebilir.
   - Yedek video: `presentation/demo_side_by_side.mp4`.
   - ROS/RViz demosu çalışırsa o da gösterilebilir.
@@ -83,6 +83,7 @@ Plan `experiments/e3_concave_obstacle/README.md`'de. Adım adım:
 
 - Başarı oranımız makalenin biraz altında: 3 gütücüde 0.14 (makale ~0.25), 4–5 gütücüde 0.86 ve 0.82 (makale ~1). Eğilim aynı. Fark büyük olasılıkla makalenin vermediği ayrıntılardan geliyor. Raporda yazılacak.
 - Gütücü mekanizması kısmen açıklandı: topolojik gütücü sürünün karşı yanına %18 daha az geçiyor. Başarı farkının geri kalanı açık bir soru.
+- **Kilitlenme:** Bazen iki gütücü tek bir kopuk kaçanın iki yanında takılıp sürüden uzakta daire çiziyor. Bu makalenin bilinen bir zayıflığı (Bölüm VI-D, Şekil 11d ve 12), bizim hatamız değil. Raporda açıklanıyor ama sunumda gösterilmiyor. Demo bu yüzden seed 15 ile çalışıyor; seed 0'da bu kilitlenme var. Sıklığı `docs/REPORT_NOTES.md`'de.
 - ROS düğümü ve Gazebo hiç denenmedi.
 
 Sorunuz olursa Ahmet Selim'e yazın.
