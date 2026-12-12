@@ -12,7 +12,7 @@ RQ3: How does k ∈ {3, 7, 15} affect cohesion and success?
 | `analyze_e1.py` | Tables (`results/e1_summary_A.csv`, `_B.csv`) and figures |
 | `herder_mechanism.py` | Follow-up: herder speed, side switches and idle time, m = 3 |
 | `deadlock_scan.py` | Follow-up: how often two herders get stuck on one straggler (paper's local minimum), m = 3 and 4 |
-| `results/` | Raw runs and outputs (12 Dec 2026, one machine; see `docs/IMPLEMENTATION_NOTES.md`) |
+| `results/` | Raw runs and outputs (12 Dec 2026, one machine; see `docs/NOTES.md`) |
 
 ```bash
 python experiments/e1_starling/run_e1.py --trials 50

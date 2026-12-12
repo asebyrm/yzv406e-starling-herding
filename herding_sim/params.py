@@ -3,7 +3,7 @@
 Default values follow Table II of Zhang et al., "A Distributed Outmost Push
 Approach for Multirobot Herding", IEEE T-RO 40, 2024. Values that the paper
 does not report are marked "ASSUMPTION" and documented in
-docs/IMPLEMENTATION_NOTES.md.
+docs/NOTES.md.
 """
 from dataclasses import dataclass, field
 from typing import Optional, Tuple
@@ -64,7 +64,7 @@ class Params:
 
 def paper_params(**kw) -> Params:
     """Table II values with the goal pen and the App. B aggregation form.
-    This is the project baseline (see docs/IMPLEMENTATION_NOTES.md)."""
+    This is the project baseline (see docs/NOTES.md)."""
     return Params(**kw)
 
 

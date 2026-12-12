@@ -11,6 +11,6 @@ Plan (from the proposal):
 - New metric: share of stuck runs (group centre gets no closer to the goal for a fixed time window).
 
 Note: fragmentation with the R_e threshold does not measure splitting in this model
-(evaders stop at ≈ R_e spacing when no herder is near). See "Rapora eklenecekler" / E1 notes.
+(evaders stop at ≈ R_e spacing when no herder is near). See docs/NOTES.md, section 7.
 
 Put the run and analysis scripts here and outputs in `results/`.

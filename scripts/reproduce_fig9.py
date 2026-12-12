@@ -36,7 +36,7 @@ def main():
     ap.add_argument("--out", default="results")
     ap.add_argument("--kd", type=float, default=1.0,
                     help="dispersion strength; 1.0 = paper's Table II, "
-                         "0.3 = calibrated (see docs/IMPLEMENTATION_NOTES.md)")
+                         "0.3 = an earlier setting, no longer used (see docs/NOTES.md)")
     a = ap.parse_args()
 
     jobs = [(r, m, s, a.max_steps, a.kd) for r in a.rules for m in a.herders

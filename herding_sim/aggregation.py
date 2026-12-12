@@ -2,7 +2,7 @@
 
 The paper names the rules and cites their sources but gives no formulas
 ("please refer to the literature in Table I"). The forms below follow those
-sources in spirit and are documented in docs/IMPLEMENTATION_NOTES.md.
+sources in spirit and are documented in docs/NOTES.md.
 
 Every function returns an (n, 2) array of aggregation directions. Rows of
 evaders without visible neighbours are zero. Directions are unit vectors (or

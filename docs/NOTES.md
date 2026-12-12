@@ -1,0 +1,149 @@
+# Notlar: kararlar, sayılar, rapora girecekler
+
+Projenin bütün kararları ve sayıları yalnızca bu dosyada tutulur. Diğer belgeler
+buraya bağlantı verir. Herkes kendi deneyinin notlarını kendi başlığı altına ekler.
+
+Ana makale: S. Zhang, X. Lei, M. Duan, X. Peng, J. Pan, "A Distributed Outmost
+Push Approach for Multirobot Herding", *IEEE T-RO* 40:1706–1723, 2024,
+doi:10.1109/TRO.2024.3359528. Yazarlar kod yayımlamadı; `herding_sim/` bizim
+yeniden yazımımız. Kapsam proje önerisindeki gibidir (10.11.2026).
+
+> **Sayılar hakkında uyarı (12.12.2026):** Aşağıdaki E1 sayıları Claude Science
+> sanal makinesinde (Linux, numpy 2.2.6) üretildi. Mac'te (Python 3.10.11,
+> numpy 2.2.6, scipy 1.15.3) aynı seed'ler aynı koşuyu vermiyor: denenen 12
+> koşunun hiçbiri birebir tutmadı, 4'ünün başarısı farklı. Bütün koşular tek
+> ortamda yeniden yapılacak; o zamana kadar sayılar geçicidir.
+
+## 1. Makaleden olduğu gibi alınanlar
+
+| Ne | Makale | Kod |
+|---|---|---|
+| Kaçan dinamiği | Denk. 1: `ẏ = k_d f_dis + k_o f_obs + α (k_e f_esc + k_a f_agg)` | `Simulation.evader_velocity` |
+| Dağılma, engel, kaçma kuvvetleri | Denk. 2–3: `(1/N) Σ (y_j − y_k)/‖·‖³`, R_e içindeki komşular | `_power_law_ab` |
+| Tehlike göstergesi α | R_e içinde bir gütücü varsa 1 | `alpha` |
+| Gütücü denetleyicisi | Denk. 4: `ẋ = k_o f_obs + k_v f_ove + k_s f_ste` | `Simulation.herder_velocity` |
+| Yönlendirme kuvveti | Denk. 5: `f_ste = −(x_i − s_i)` | aynı yer |
+| En dıştaki kaçan, yönlendirme noktası | Denk. 6: R_h içinde hedefe en uzak kaçan; `s = s_out + δ R_e (s_out − c)/‖s_out − c‖` | aynı yer |
+| Hiç kaçan görmeyen gütücü | yerinde durur (Ek A, Lemma 1 ispatı) | `f_ste = 0` |
+| Gütücüler arası itme | dağılmayla aynı kuvvet yasası | `f_ove` |
+| Eşitlik durumu | rastgele seçim | `argmax` (ilk indeks; eşitlik olasılığı sıfır) |
+| Parametreler | Tablo II | `Params` varsayılanları |
+| Kurulum | 2 m karede 100 kaçan, hedef yarıçapı 5 m, 12 m uzakta, 10⁴ adım | `Params`, `Simulation.reset` |
+| Metrikler | başarı oranı, tamamlanma süresi, kapsama | `metrics.py`, `Simulation.run` |
+
+## 2. Bizim kararlarımız (makalede verilmeyenler)
+
+Raporun Yöntem bölümünde hepsi yazılmalı.
+
+| Karar | Ne yaptık | Gerekçe |
+|---|---|---|
+| **Hedef kafesi** | Hedefe giren kaçan çıkamıyor, gütücü hedefe giremiyor (`goal_wall=True`) | Makale Bölüm VI ("closed soft boundary"). Bu olmadan 4 ve 5 gütücüyle de 50 koşunun hiçbiri başarılı olmadı (kapsama ~0.25): sürü hedefte yeniden ~2 m aralıklı bir ızgaraya açılıyor ve 5 m'lik hedefe sığmıyor |
+| **Toplanma biçimi** | Yerel kütle merkezine olan fark: `−(k_a/N_j) Σ (y_j − y_k)` (`agg_unit=False`) | Makale Ek B; makalenin açıkça yazdığı tek toplanma formülü. Seçimin dayanağı sayılar değil, formülün yazılı olması |
+| SAC ağırlıkları | Ayrılma, hizalanma, toplanma eşit (1, 1, 1) | Makale vermiyor; ekip kararı |
+| Toplanma kuralları | RAN: her adım rastgele birim yön. NN: R_e içindeki en yakın komşuya. HA: en yakın iki komşunun orta noktasına (tek komşu varsa NN). LCH: komşulara birim yönlerin `w = exp(−d / 1 m)` ağırlıklı toplamı. NLA: `(1/N) Σ (y_k − y_j)` (Ek B). SAC: ayrılma (birim, 1 m altında) + hizalanma (birim, komşuların önceki hızları) + toplanma (Ek B). Hepsi `k_a` ile ölçeklenir | Tablo I yalnızca adları ve kaynakları veriyor |
+| Hız sınırı | Hız vektörünün boyu kırpılıyor | — |
+| Gütücü başlangıcı | Kaçan karesinin arkasında 2 m yarıçaplı yay, hedefin ters yönünde | Makale yalnızca her gütücünün ≥ 1 kaçan görmesini istiyor |
+| Arena sınırı | Hedef çevresinde ±30 m kare, yalnızca kaçanlara doğrusal geri çağırma (pratikte hiç ulaşılmıyor) | Makale vermiyor |
+| Topolojik kaçan | Yalnızca SAC toplanmasında R_e içindeki en yakın k = 7 komşu; dağılma ve kaçma metrik kalıyor (`evader_k`) | Proje önerisi |
+| Topolojik gütücü | R_h içindeki en yakın k_h = 7 kaçan arasından hedefe en uzak olan (`herder_k`) | Proje önerisi; k_h = 7 bizim seçimimiz |
+| Diğer varsayılanlar | Sınır sertliği 2, SAC ayrılma menzili 1 m, LCH uzunluğu 1 m, RAN gürültüsü 1 | Makale vermiyor |
+| Hedef sayacı toleransı | `in_goal()` kaçanı `d ≤ r + 1e-9 m` ise içeride sayar | Aşağıdaki Bölüm 6 |
+
+### Elenen seçenekler (hepsi k_d = 1)
+
+- Hedef kafesi olmadan: 4 ve 5 gütücüyle de hiçbir koşu başarılı değil (50 koşu, kapsama ≈ 0.25).
+- Birim vektör toplanma (`agg_unit=True`) + kafes: m = 2–5 için 0 / 0.28 / 0.58 / 0.82 (50 koşu). 3 gütücüde makaleye daha yakın, 4'te daha uzak.
+- Daha önceki 8 koşuluk denemeler: toplanma ağırlığı 1.5 → 0 / 0.67 / 0.83 / 0.83 (süreler çok kısa); ağırlık 2 → 2 gütücüyle bile 0.75. Eski `k_d = 0.3` ayarı artık kullanılmıyor.
+
+## 3. Ortak kurallar
+
+- **Bir deneyin bütün koşuları tek ortamda yapılır** (aynı makine, aynı Python ve kitaplıklar). Model kaotik: çok küçük kayan nokta farkları büyüyor ve aynı seed başka ortamda farklı koşu veriyor. Aynı ortamda her seed birebir tekrarlanıyor. Makineyi ve numpy sürümünü sonuçlarla birlikte yazın.
+- **İstatistik:** başarı oranı için Wilson %95 aralığı; süre için ortalama ± 1.96·SE, başarısız koşu 1000 s sayılır (makaledeki gibi). Fonksiyonlar: `experiments/e1_starling/analyze_e1.py` içinde `wilson`, `ci95`.
+- **Her `run()` şunları döndürür:** `success`, `completion_time`, `coverage_rate`, `spread_100s`, `spread_mean`, `max_fragments`, … Koşudan sonra son konumlar `sim.Y` (kaçanlar) ve `sim.X` (gütücüler) içinde.
+
+## 4. Baseline yeniden üretimi
+
+m = 2–5 gütücü, SAC, metrik kaçan ve gütücü, 50 koşu:
+
+| | m = 2 | m = 3 | m = 4 | m = 5 |
+|---|---|---|---|---|
+| Bizim başarı | 0 | 0.14 | 0.86 | 0.82 |
+| Bizim ortalama süre (başarısız = 1000 s) | 1000 s | 942 s | 492 s | 393 s |
+| Makale (Şekil 9'dan okunan) | 0 | ≈ 0.25 | ≈ 1 | 1 |
+| Makale, başarılı koşuların süresi | — | — | ≈ 470 s | ≈ 270 s |
+
+Eğilim aynı (gütücü arttıkça başarı artıyor, süre kısalıyor), başarı makalenin altında. Fark büyük olasılıkla makalenin vermediği ayrıntılardan geliyor (ör. SAC ağırlıkları). Raporda yazılacak. Başka bir makinedeki daha önceki bir E1 koşusu 3 gütücüde 0.14 yerine 0.28 verdi (güven aralığı içinde).
+
+## 5. E1 (Ahmet Selim)
+
+### Sonuçlar (başarı · ortalama süre, başarısız = 1000 s; 50 koşu)
+
+| Varyant (kaçan / gütücü) | m = 2 | m = 3 | m = 4 | m = 5 |
+|---|---|---|---|---|
+| Metrik / metrik (makale) | 0 | 0.14 | 0.86 · 492 s | 0.82 · 393 s |
+| Sığırcık / metrik | 0 | 0.04 | 0.72 · 721 s | 0.90 · 445 s |
+| Metrik / topolojik | 0 | 0.76 | 0.92 · 247 s | 0.96 · 157 s |
+| Sığırcık / topolojik | 0 | 0.50 | 0.76 · 515 s | 0.76 · 451 s |
+
+k taraması (sığırcık kaçan, metrik gütücü, m = 4): k = 3: 0.44 · 887 s; k = 7: 0.74 · 658 s; k = 15: 0.64 · 683 s; metrik kaçan: 0.86 · 492 s. k = 3 açıkça kötü; k = 7 ile 15 ayırt edilemiyor.
+
+### Bir aradalık (RQ3): sürü yayılımı
+
+Ölçüt `spread_100s`: kaçanların sürü merkezine ortalama uzaklığı, ilk 100 s boyunca 5 s'de bir ölçülüp ortalanır. İlk 100 s'de bütün koşular sürdüğü için ölçüt koşunun ne kadar uzun sürdüğünden etkilenmez. Ölçüt eklendikten sonraki 950 koşu öncekilerle başarı, süre ve kapsama açısından birebir aynıydı.
+
+| k taraması (metrik gütücü, m = 4) | Yayılım, ilk 100 s (m) |
+|---|---|
+| k = 3 | 5.42 ± 0.04 |
+| k = 7 | 5.37 ± 0.08 |
+| k = 15 | 5.28 ± 0.05 |
+| Metrik kaçan | 4.95 ± 0.08 |
+
+k arttıkça sürü biraz sıkılaşıyor; ama fark, metrik modelle olan farkın yanında küçük. Sığırcık kaçanlar metrik gütücüyle her m'de daha gevşek sürü oluşturuyor. Makale de sıkı sürünün daha kolay güdüldüğünü söylüyor (Bölüm VI); RQ1'deki yavaşlamanın en olası nedeni bu.
+
+### Gütücü mekanizması (m = 3, metrik kaçan, 50 eşli koşu)
+
+Hipotez kısmen tuttu: topolojik gütücü sürünün karşı yanına %18 daha az geçiyor, ama iki gütücü de neredeyse hep tam hızda.
+
+| Ölçüt | Metrik gütücü | Topolojik gütücü | Eşli fark (medyan), Wilcoxon p |
+|---|---|---|---|
+| Başarı oranı | 0.14 | 0.76 | — |
+| Ortalama hız (m/s; üst sınır 1.5) | 1.442 ± 0.018 | 1.405 ± 0.018 | −0.031; p = 4.8e-06 |
+| Taraf değiştirme / 100 s | 3.10 ± 0.15 | 2.53 ± 0.18 | −0.54; p = 1.9e-05 |
+| Boşta geçen süre payı | 0 | 0 | — |
+
+Tanımlar (eşikler bizim): hız = yol / süre; taraf değiştirme = 20 s içinde sürü merkezine göre açının 120°'den fazla değişmesi; boşta = 3 m içinde hiç kaçan görmemek. Betik: `experiments/e1_starling/herder_mechanism.py`.
+
+### Kilitlenme: iki gütücü tek bir kopuk kaçanın etrafında
+
+Bazı koşularda iki gütücü aynı kopuk kaçanı seçip onun iki yanında, birbirinden ~0.9 m uzakta kalıyor (gütücüler arası itme ile yönlendirme dengeleniyor). Kaçan yana kayıyor; üçü sürüden uzakta süre bitene kadar daire çiziyor.
+
+- **Uygulama hatası değil.** Makale Bölüm VI-D'de aynı durumu yerel minimum (Şekil 12) ve takip-kaçış deseni (Şekil 11d) olarak anlatıyor; kilit ancak yakında başka bir kaçan varsa çözülüyor. Karar: raporda açıklıyoruz, yöntemi değiştirmiyoruz.
+- Sıklık (tanım bizim: iki gütücü ≥ 60 s boyunca birbirine 1.5 m'den yakın, her biri en fazla 2 kaçan görüyor, sürü merkezinden 10 m'den uzak; 50 koşu): m = 3'te metrik 5/50, topolojik 8/50; m = 4'te metrik 12/50, topolojik 3/50. Kilitlenen 28 koşudan yalnızca 5'i başarılı. 3 gütücüde topolojik gütücünün üstünlüğünü açıklamıyor.
+- Betik: `experiments/e1_starling/deadlock_scan.py`.
+
+## 6. Hedef sayacı düzeltmesi (12.12.2026)
+
+Hedef kafesi dışarı çıkmaya çalışan kaçanı tam r = 5 m'ye geri koyuyor, ama kayan nokta yüzünden uzaklık 5 + 1e-15 çıkabiliyor. Eski `in_goal()` (`d ≤ r`) böyle bir kaçanı bir adım içeride, bir adım dışarıda sayıyordu (koşu başına binlerce kez). Düzeltme: `d ≤ r + 1e-9` (`GOAL_TOL`), test: `test_evader_pushed_back_to_goal_border_counts_as_in_goal`.
+
+Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörüngede eski ve yeni kriter): **hiçbir koşunun başarısı değişmedi**. Eski kriter başarıyı medyan 0.5 s, en fazla 8.8 s geç algılıyordu; başarısız koşularda kapsamayı ortalama 1.8 puan düşük gösteriyordu. E1 sayıları eski kriterle üretildi; yeniden koşuda düzelecek.
+
+## 7. Parçalanma ölçütü neden kullanılmıyor
+
+Önerideki tanım: aralarında R_e'den kısa mesafelerden oluşan bir zincir olan kaçanlar aynı parçadır; ölçüt koşu boyunca görülen en büyük parça sayısıdır.
+
+- E1 değerleri: R_e eşiğinde 9.7 ile 66.1 arası, gütücü sayısı arttıkça düşüyor; 2R_e eşiğinde bütün varyantlarda 1.2 ile 2.0 arası.
+- Neden: gütücü yokken (α = 0) yalnızca dağılma çalışıyor ve yalnızca R_e içindeki komşulara etki ediyor (Denk. 2). Kaçanlar komşuları ~R_e uzaklığa gelince duruyor, yani tam eşikte; küçük kıpırdamalar bağlantıları koparıp geri bağlıyor. Toplanma yalnızca gütücü varken açık olduğu için kendi haline bırakılan sürü gerçekte bölünmüyor.
+- Makaledeki dayanak: Bölüm I'deki üç kural, Bölüm I-B, Bölüm III kısıt 2, Bölüm IV Denk. 1–2 (s. 1708).
+- Karar: raporda veriyoruz ama varyantları onunla karşılaştırmıyoruz; bir aradalık için `spread_100s` kullanıyoruz. Rapor paragrafı `report/e1_section.tex` içinde ("Fragmentation").
+- **E3 için:** engelden geçerken parçalanma ölçülecekse aynı sorun çıkar; `spread_100s` gibi bir yayılım ölçütü ya da 2R_e eşiği kullanın ve nedenini raporda yazın.
+
+## 8. Sunum (30.12.2026)
+
+- Yan yana demo: `scripts/demo_side_by_side.py` (solda metrik, sağda topolojik gütücü). Yedek video: `presentation/demo_side_by_side.mp4`.
+- **Açık:** demo şu an seed 15 ile çalışıyor ve bu seed sonuca bakılarak seçildi (yanlı). Seçim kuralı önceden belirlenen, ters örnekleri de gösteren bir demo tasarlanacak.
+- Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
+- Rapor formatı, sayfa sınırı ve teslim tarihi henüz belli değil (Ninova'dan ya da asistanlardan teyit edilecek). Kılavuz her üyenin katkısının açıkça yazılmasını istiyor ("Team Roles and Individual Contributions").
+
+## 9. Hız
+
+Kuvvetler matris çarpımlarıyla hesaplanıyor; parçalanma her 50 adımda (5 s) ölçülüyor. Başarısız bir 10⁴ adımlık koşu tek çekirdekte yaklaşık 7 s sürüyor.
