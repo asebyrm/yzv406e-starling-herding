@@ -52,8 +52,11 @@ def main():
     artists = []
     for ax, sim, title in zip(axes, sims, titles):
         ax.add_patch(plt.Circle(sim.c, sim.p.goal_radius, color="#1D9E75", alpha=0.15, lw=0))
-        ev = ax.scatter(*sim.Y.T, s=10, c="#5F5E5A", zorder=2)
-        he = ax.scatter(*sim.X.T, s=70, c="#D85A30", marker="^", zorder=3)
+        # herders are drawn as open triangles under the evaders, so an evader
+        # that a herder sits next to (e.g. a straggler) stays visible
+        he = ax.scatter(*sim.X.T, s=80, facecolors="none", edgecolors="#D85A30",
+                        linewidths=1.6, marker="^", zorder=2)
+        ev = ax.scatter(*sim.Y.T, s=12, c="#2C2C2A", zorder=3)
         txt = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top", fontsize=11)
         ax.set_title(title, fontsize=12)
         ax.set_aspect("equal"); ax.set_xlim(*box[0]); ax.set_ylim(*box[1])
