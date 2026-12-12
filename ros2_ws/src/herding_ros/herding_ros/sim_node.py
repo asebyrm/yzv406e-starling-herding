@@ -20,8 +20,10 @@ from visualization_msgs.msg import Marker, MarkerArray
 
 # Make the repository's herding_sim package importable when the node runs
 # from the colcon workspace (repo_root/ros2_ws/src/herding_ros/...).
-_here = os.path.dirname(os.path.abspath(__file__))
-for up in range(1, 7):
+# realpath follows colcon's --symlink-install links back to the source tree;
+# an installed copy sits up to 7 levels below the repository root.
+_here = os.path.dirname(os.path.realpath(__file__))
+for up in range(1, 10):
     cand = os.path.abspath(os.path.join(_here, *([".."] * up)))
     if os.path.isdir(os.path.join(cand, "herding_sim")):
         sys.path.insert(0, cand)
