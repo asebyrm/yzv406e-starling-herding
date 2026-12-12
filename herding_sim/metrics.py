@@ -37,3 +37,11 @@ def summarize(results):
         "coverage_rate_mean": cov.mean(),
         "max_fragments_mean": frag.mean(),
     }
+
+
+def herd_spread(Y):
+    """Cohesion measure: mean distance of the evaders to their centre [m].
+
+    Smaller means a tighter herd. Used for RQ3 (effect of k on cohesion)."""
+    Y = np.asarray(Y, dtype=float)
+    return float(np.linalg.norm(Y - Y.mean(0), axis=1).mean())

@@ -175,11 +175,12 @@ class Simulation:
         """Run until all evaders are in the goal or max_steps is reached.
 
         Returns a dict of metrics (see metrics.py)."""
-        from .metrics import count_components
+        from .metrics import count_components, herd_spread
         frames = []
         max_frag = 1
         max_frag2 = 1
         frag_sum, frag_n = 0, 0
+        spread_all, spread_early = [], []
         done_step = None
         for _ in range(self.p.max_steps):
             self.step()
@@ -190,6 +191,10 @@ class Simulation:
                 frag_n += 1
                 max_frag2 = max(max_frag2,
                                 count_components(self.Y, 2 * self.p.R_e))
+                sp = herd_spread(self.Y)
+                spread_all.append(sp)
+                if self.t * self.p.dt <= 100.0:
+                    spread_early.append(sp)
             if record_every and self.t % record_every == 0:
                 frames.append((self.Y.copy(), self.X.copy()))
             if done_step is None and self.in_goal().all():
@@ -205,6 +210,10 @@ class Simulation:
             "max_fragments": int(max_frag),
             "mean_fragments": frag_sum / max(frag_n, 1),
             "max_fragments_2Re": int(max_frag2),
+            # cohesion: mean distance to the herd centre, sampled every 5 s;
+            # the first-100-s value is not affected by how long a run lasts
+            "spread_100s": float(np.mean(spread_early)) if spread_early else np.nan,
+            "spread_mean": float(np.mean(spread_all)) if spread_all else np.nan,
             "steps": self.t,
         }
         if record_every:

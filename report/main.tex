@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\title{YZV406E Robotics -- Final Report\\[0.5em]
+  {Herding a Starling-Like Flock: Topological Neighbourhoods\\
+   for Distributed Multi-Robot Herding}}
+\author{
+  Ahmet Selim Bayram\\150230726
+  \and
+  Mehmet Karakuzu\\150230026
+  \and
+  Ramazan Hoşgör\\{[Student ID]}
+}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+% TODO (all): introduction, method summary and conclusion.
+% Each experiment owner writes one section file and adds it below.
+
+\input{e1_section}
+% \input{e2_section}   % Mehmet Karakuzu
+% \input{e3_section}   % Ramazan Hoşgör
+
+\section{Team Roles and Individual Contributions}
+
+\textbf{Ahmet Selim Bayram:} simulator core (evader dynamics, the six
+aggregation rules, metric and topological SAC evaders, both herder variants,
+goal pen), unit tests, baseline reproduction, experiment E1 and its
+follow-up analysis of the herder behaviour, the side-by-side demo, and the
+E1 section of this report.\\
+\textbf{Mehmet Karakuzu:} % TODO
+\\
+\textbf{Ramazan Hoşgör:} % TODO
+\\
+All members contributed to the final report and presentation.
+
+\begin{thebibliography}{9}
+
+\bibitem{primary}
+S.~Zhang, X.~Lei, M.~Duan, X.~Peng, and J.~Pan,
+``A distributed outmost push approach for multirobot herding,''
+\textit{IEEE Transactions on Robotics}, vol.~40, pp.~1706--1723, 2024,
+doi: 10.1109/TRO.2024.3359528.
+
+\bibitem{ballerini2008}
+M.~Ballerini \textit{et al.},
+``Interaction ruling animal collective behavior depends on topological
+rather than metric distance: Evidence from a field study,''
+\textit{Proceedings of the National Academy of Sciences}, vol.~105,
+no.~4, pp.~1232--1237, 2008, doi: 10.1073/pnas.0711437105.
+
+\bibitem{reynolds1987}
+C.~W.~Reynolds,
+``Flocks, herds and schools: A distributed behavioral model,''
+\textit{ACM SIGGRAPH Computer Graphics}, vol.~21, no.~4, pp.~25--34,
+1987, doi: 10.1145/37402.37406.
+
+\bibitem{camperi2012}
+M.~Camperi, A.~Cavagna, I.~Giardina, G.~Parisi, and E.~Silvestri,
+``Spatially balanced topological interaction grants optimal cohesion
+in flocking models,''
+\textit{Interface Focus}, vol.~2, no.~6, pp.~715--725, 2012,
+doi: 10.1098/rsfs.2012.0026.
+
+\end{thebibliography}
+
+\end{document}

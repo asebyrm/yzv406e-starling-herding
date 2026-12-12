@@ -14,7 +14,7 @@ Karar: Ölçütü raporda tutuyoruz ama varyantları onunla karşılaştırmıyo
 - **Makaledeki dayanak:** Bölüm I'deki üç kural, Bölüm I-B (bencil sürü; toplanan sürünün korunmasının gerekmemesi), Bölüm III kısıt 2, Bölüm IV Denklem 1–2 (s. 1708).
 - **E3 için not:** E3'te engelden geçerken de parçalanma ölçülecek; aynı sorun orada da çıkar.
 
-Rapora yapıştırılacak paragraf (`\cite` anahtarını kaynakçaya göre düzeltin):
+Rapora yapıştırılacak paragraf (`report/e1_section.tex` içinde zaten var; kaynakça anahtarı `primary`):
 
 ```latex
 \paragraph{Fragmentation.}
@@ -24,11 +24,11 @@ out to be uninformative in our setting. With the $R_e$ threshold, the
 mean maximum number of fragments ranged from 9.7 to 66.1 across the
 E1 variants and fell steadily as herders were added. With a $2R_e$
 threshold it stayed between 1.2 and 2.0 for every variant.
-The cause lies in the evader model of \cite{zhang2024}. When no herder
+The cause lies in the evader model of \cite{primary}. When no herder
 is within range ($\alpha_j=0$ in Eq.~(1)), only the dispersion term is
 active, and it acts only on neighbours closer than $R_e$ (Eq.~(2)).
 In the authors' words, ``the dispersion stops when the evaders can no
-longer see each other'' \cite[Sec.~IV]{zhang2024}, which leaves the
+longer see each other'' \cite[Sec.~IV]{primary}, which leaves the
 evaders in a lattice-like arrangement with spacing close to $R_e$.
 Neighbouring evaders therefore sit right at the threshold distance, and
 small movements are enough to break or restore links. The $R_e$ count
@@ -65,6 +65,20 @@ Yeniden üretim: eğilim aynı (gütücü sayısı arttıkça başarı artıyor,
 | Sığırcık kaçan + topolojik gütücü | 0 | 0.50 | 0.76 · 515 s | 0.76 · 451 s |
 
 k taraması (sığırcık kaçan, metrik gütücü, m = 4): k = 3: 0.44 · 887 s; k = 7: 0.74 · 658 s; k = 15: 0.64 · 683 s; metrik kaçan: 0.86 · 492 s. k = 3 açıkça kötü; k = 7 ile 15 ayırt edilemiyor.
+
+## Bir aradalık (RQ3): sürü yayılımı
+
+Parçalanmanın yerine kullanılan ölçüt: kaçanların sürü merkezine ortalama uzaklığı, koşunun ilk 100 s'si boyunca 5 s'de bir ölçülüp ortalanır (`spread_100s`). İlk 100 s'de bütün koşular hâlâ sürdüğü için ölçüt koşunun ne kadar uzun sürdüğünden etkilenmez. Sürü dinamiği değişmedi: ölçüt eklendikten sonraki 950 koşu, öncekilerle başarı, süre ve kapsama açısından birebir aynı.
+
+| k taraması (metrik gütücü, m = 4) | Yayılım, ilk 100 s (m) |
+|---|---|
+| k = 3 | 5.42 ± 0.04 |
+| k = 7 | 5.37 ± 0.08 |
+| k = 15 | 5.28 ± 0.05 |
+| Metrik kaçan (R_e içindeki herkes) | 4.95 ± 0.08 |
+
+- k arttıkça sürü biraz sıkılaşıyor, ama k değerleri arasındaki fark metrik modelle olan farkın yanında küçük.
+- Sığırcık kaçanlar metrik gütücüyle her m'de daha gevşek bir sürü oluşturuyor (m = 4: 5.37'ye karşı 4.95 m). Makale de sıkı bir sürünün gevşek olandan çok daha kolay güdüldüğünü söylüyor (Bölüm VI). RQ1'deki yavaşlamanın en olası nedeni bu.
 
 ## Gütücü mekanizması (m = 3, metrik kaçan, 50 eşli koşu)
 

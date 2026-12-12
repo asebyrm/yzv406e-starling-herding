@@ -143,3 +143,12 @@ def test_goal_pen_keeps_entered_evaders_and_excludes_herders():
     sim._goal_wall()
     np.testing.assert_allclose(np.linalg.norm(sim.Y[0]), sim.p.goal_radius)
     assert np.linalg.norm(sim.X[0]) >= sim.p.goal_radius - 1e-9
+
+
+def test_herd_spread():
+    from herding_sim import herd_spread
+    # four points on a unit circle around (3, 4): spread is exactly 1
+    Y = np.array([[4.0, 4.0], [2.0, 4.0], [3.0, 5.0], [3.0, 3.0]])
+    assert abs(herd_spread(Y) - 1.0) < 1e-12
+    r = Simulation(Params(n_herders=4, seed=0, max_steps=1200)).run()
+    assert r["spread_100s"] > 0 and r["spread_mean"] > 0

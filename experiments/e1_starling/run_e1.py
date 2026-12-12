@@ -24,7 +24,7 @@ from herding_sim import Params, Simulation  # noqa: E402
 
 FIELDS = ["part", "evaders", "herders_rule", "k", "k_h", "m", "seed",
           "success", "completion_time", "coverage_rate", "max_fragments",
-          "mean_fragments", "max_fragments_2Re",
+          "mean_fragments", "max_fragments_2Re", "spread_100s", "spread_mean",
           "mean_distance_to_goal", "steps"]
 
 

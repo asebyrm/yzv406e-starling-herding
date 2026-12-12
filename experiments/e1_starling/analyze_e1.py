@@ -1,7 +1,7 @@
 """Summarise E1 runs (results/e1_runs.csv) into tables and figures.
 
 Outputs (in --outdir):
-  e1_summary_A.csv   success / time / coverage / fragmentation per cell
+  e1_summary_A.csv   success / time / coverage / fragmentation / spread per cell
   e1_summary_B.csv   same for the k sweep
   e1_success_time.png  2x2 design: success rate and completion time vs m
   e1_k_sweep.png       k sweep vs metric baseline (m = 4)
@@ -44,10 +44,15 @@ def summarise(rows):
                   else BUDGET for r in rows])
     cov = np.array([float(r["coverage_rate"]) for r in rows])
     fr = np.array([float(r["max_fragments_2Re"]) for r in rows])
+    out = {}
+    if rows and "spread_100s" in rows[0]:
+        # cohesion (RQ3): mean distance to the herd centre in the first 100 s
+        sp = np.array([float(r["spread_100s"]) for r in rows])
+        out = dict(spread100=sp.mean(), spread100_ci=ci95(sp))
     lo, hi = wilson(succ.sum(), len(succ))
     return dict(n=len(rows), success=succ.mean(), success_lo=lo, success_hi=hi,
                 time=t.mean(), time_ci=ci95(t), coverage=cov.mean(),
-                coverage_ci=ci95(cov), frag2=fr.mean(), frag2_ci=ci95(fr))
+                coverage_ci=ci95(cov), frag2=fr.mean(), frag2_ci=ci95(fr), **out)
 
 
 def main():
@@ -119,17 +124,25 @@ def main():
         data = sumB + base
         x = np.arange(len(data))
         fig, ax = plt.subplots(1, 3, figsize=(11, 3.3))
+        third = (("spread100", "Herd spread, first 100 s [m]")
+                 if "spread100" in data[0] else ("frag2", "Max. fragments (2·Re)"))
         for i, (fld, lab) in enumerate((("success", "Success rate"),
                                         ("time", "Completion time [s]"),
-                                        ("frag2", "Max. fragments (2·Re)"))):
+                                        third)):
             vals = [d[fld] for d in data]
             if fld == "success":
                 err = [[d["success"] - d["success_lo"] for d in data],
                        [d["success_hi"] - d["success"] for d in data]]
             else:
                 err = [d[fld + "_ci"] for d in data]
-            ax[i].bar(x, vals, yerr=err, capsize=3,
-                      color=["#d85a30"] * len(sumB) + ["#5f5e5a"] * len(base))
+            colors = ["#d85a30"] * len(sumB) + ["#5f5e5a"] * len(base)
+            if fld == "spread100":
+                # points, not bars: the axis does not start at zero
+                for xi, v, e, c in zip(x, vals, err, colors):
+                    ax[i].errorbar(xi, v, yerr=e, color=c, marker="o", capsize=3)
+                ax[i].set_xlim(-0.6, len(data) - 0.4)
+            else:
+                ax[i].bar(x, vals, yerr=err, capsize=3, color=colors)
             ax[i].set(xticks=x, xticklabels=labels, ylabel=lab)
         ax[0].set_ylim(0, 1.05)
         fig.suptitle("E1-B: starling evaders with k nearest neighbours (m = 4 herders)",
@@ -141,12 +154,12 @@ def main():
         print(f"A {s['evaders']:11s} {s['herders']:11s} m={s['m']} "
               f"succ={s['success']:.2f} [{s['success_lo']:.2f},{s['success_hi']:.2f}] "
               f"time={s['time']:.0f}±{s['time_ci']:.0f} cov={s['coverage']:.2f} "
-              f"frag2={s['frag2']:.1f} n={s['n']}")
+              f"frag2={s['frag2']:.1f} spread100={s.get('spread100', float('nan')):.2f} n={s['n']}")
     for s in sumB:
         print(f"B k={s['k']:2d} succ={s['success']:.2f} "
               f"[{s['success_lo']:.2f},{s['success_hi']:.2f}] "
               f"time={s['time']:.0f}±{s['time_ci']:.0f} cov={s['coverage']:.2f} "
-              f"frag2={s['frag2']:.1f} n={s['n']}")
+              f"frag2={s['frag2']:.1f} spread100={s.get('spread100', float('nan')):.2f} n={s['n']}")
 
 
 if __name__ == "__main__":
