@@ -47,8 +47,8 @@ Tasks for each member are GitHub issues.
 
 ## Open (12 Dec 2026)
 
-- E1 must be rerun in one environment (results came from another machine).
-- Demo seed was chosen by its result; needs an unbiased design.
+- E1 rerun in one environment (12 Dec 2026, this Mac); see docs/NOTES.md.
+- Demo: seed rule fixed (seeds 0-3); video to be made at the end.
 - ROS 2/RViz node never run; E2, E3 and Gazebo not started.
 - Final report format and deadline to be confirmed.
 

@@ -8,11 +8,13 @@ Push Approach for Multirobot Herding", *IEEE T-RO* 40:1706–1723, 2024,
 doi:10.1109/TRO.2024.3359528. Yazarlar kod yayımlamadı; `herding_sim/` bizim
 yeniden yazımımız. Kapsam proje önerisindeki gibidir (10.11.2026).
 
-> **Sayılar hakkında uyarı (12.12.2026):** Aşağıdaki E1 sayıları Claude Science
-> sanal makinesinde (Linux, numpy 2.2.6) üretildi. Mac'te (Python 3.10.11,
-> numpy 2.2.6, scipy 1.15.3) aynı seed'ler aynı koşuyu vermiyor: denenen 12
-> koşunun hiçbiri birebir tutmadı, 4'ünün başarısı farklı. Bütün koşular tek
-> ortamda yeniden yapılacak; o zamana kadar sayılar geçicidir.
+> **Ortam (12.12.2026):** Bu dosyadaki bütün sayılar tek ortamda üretildi:
+> Ahmet Selim'in Mac'i (macOS arm64, Python 3.10.11, numpy 2.2.6, scipy 1.15.3),
+> commit 1bf4faf'tan sonra, hedef sayacı düzeltmesiyle. Ayrıntı:
+> `experiments/e1_starling/results/environment.txt`. Daha önceki sayılar
+> (Claude Science sanal makinesi, Linux) bu ortamda tekrarlanmıyordu: aynı
+> numpy sürümüne rağmen denenen 12 koşunun hiçbiri birebir tutmadı. Eski
+> sayılar git geçmişinde duruyor.
 
 ## 1. Makaleden olduğu gibi alınanlar
 
@@ -51,8 +53,10 @@ Raporun Yöntem bölümünde hepsi yazılmalı.
 
 ### Elenen seçenekler (hepsi k_d = 1)
 
-- Hedef kafesi olmadan: 4 ve 5 gütücüyle de hiçbir koşu başarılı değil (50 koşu, kapsama ≈ 0.25).
-- Birim vektör toplanma (`agg_unit=True`) + kafes: m = 2–5 için 0 / 0.28 / 0.58 / 0.82 (50 koşu). 3 gütücüde makaleye daha yakın, 4'te daha uzak.
+Betik: `experiments/e1_starling/rejected_options.py` (makalenin ayarı, m = 2–5, seed 0–49, her seferinde tek değişiklik).
+
+- Hedef kafesi olmadan (`goal_wall=False`): hiçbir koşu başarılı değil, 5 gütücüyle de (kapsama 0.22 / 0.23 / 0.25 / 0.26).
+- Birim vektör toplanma (`agg_unit=True`) + kafes: m = 2–5 için 0 / 0.10 / 0.84 / 0.80. Ek B biçimi (0 / 0.36 / 0.86 / 0.86) makaleye (≈ 0 / 0.25 / 1 / 1) en az bunun kadar yakın. Seçimin dayanağı yine formülün makalede yazılı olması.
 - Daha önceki 8 koşuluk denemeler: toplanma ağırlığı 1.5 → 0 / 0.67 / 0.83 / 0.83 (süreler çok kısa); ağırlık 2 → 2 gütücüyle bile 0.75. Eski `k_d = 0.3` ayarı artık kullanılmıyor.
 
 ## 3. Ortak kurallar
@@ -67,12 +71,13 @@ m = 2–5 gütücü, SAC, metrik kaçan ve gütücü, 50 koşu:
 
 | | m = 2 | m = 3 | m = 4 | m = 5 |
 |---|---|---|---|---|
-| Bizim başarı | 0 | 0.14 | 0.86 | 0.82 |
-| Bizim ortalama süre (başarısız = 1000 s) | 1000 s | 942 s | 492 s | 393 s |
+| Bizim başarı | 0 | 0.36 | 0.86 | 0.86 |
+| Bizim ortalama süre (başarısız = 1000 s) | 1000 s | 905 s | 473 s | 375 s |
+| Bizim, başarılı koşuların süresi | — | 736 s | 387 s | 273 s |
 | Makale (Şekil 9'dan okunan) | 0 | ≈ 0.25 | ≈ 1 | 1 |
 | Makale, başarılı koşuların süresi | — | — | ≈ 470 s | ≈ 270 s |
 
-Eğilim aynı (gütücü arttıkça başarı artıyor, süre kısalıyor), başarı makalenin altında. Fark büyük olasılıkla makalenin vermediği ayrıntılardan geliyor (ör. SAC ağırlıkları). Raporda yazılacak. Başka bir makinedeki daha önceki bir E1 koşusu 3 gütücüde 0.14 yerine 0.28 verdi (güven aralığı içinde).
+Eğilim aynı (gütücü arttıkça başarı artıyor, süre kısalıyor). 3 gütücüde başarı makaleye yakın, 4–5 gütücüde makalenin altında (0.86'ya karşı ≈ 1). Fark büyük olasılıkla makalenin vermediği ayrıntılardan geliyor (ör. SAC ağırlıkları). Raporda yazılacak. Aynı koşular başka ortamlarda 3 gütücüde 0.14 ve 0.28 verdi: 50 koşuda başarı oranı ±0.13 kadar oynuyor (Wilson aralığı [0.24, 0.50]). Betik: `scripts/reproduce_fig9.py --rules SAC --trials 50` (`results/fig9.*`).
 
 ## 5. E1 (Ahmet Selim)
 
@@ -80,35 +85,39 @@ Eğilim aynı (gütücü arttıkça başarı artıyor, süre kısalıyor), başa
 
 | Varyant (kaçan / gütücü) | m = 2 | m = 3 | m = 4 | m = 5 |
 |---|---|---|---|---|
-| Metrik / metrik (makale) | 0 | 0.14 | 0.86 · 492 s | 0.82 · 393 s |
-| Sığırcık / metrik | 0 | 0.04 | 0.72 · 721 s | 0.90 · 445 s |
-| Metrik / topolojik | 0 | 0.76 | 0.92 · 247 s | 0.96 · 157 s |
-| Sığırcık / topolojik | 0 | 0.50 | 0.76 · 515 s | 0.76 · 451 s |
+| Metrik / metrik (makale) | 0 | 0.36 · 905 s | 0.86 · 473 s | 0.86 · 375 s |
+| Sığırcık / metrik | 0 | 0.12 · 979 s | 0.84 · 615 s | 0.86 · 481 s |
+| Metrik / topolojik | 0 | 0.72 · 678 s | 0.96 · 231 s | 0.90 · 210 s |
+| Sığırcık / topolojik | 0 | 0.48 · 888 s | 0.76 · 537 s | 0.88 · 384 s |
 
-k taraması (sığırcık kaçan, metrik gütücü, m = 4): k = 3: 0.44 · 887 s; k = 7: 0.74 · 658 s; k = 15: 0.64 · 683 s; metrik kaçan: 0.86 · 492 s. k = 3 açıkça kötü; k = 7 ile 15 ayırt edilemiyor.
+Güven aralıkları: `experiments/e1_starling/results/e1_summary_A.csv`. Okuma (aralıklar örtüşmüyorsa "fark var"):
+- **RQ1 (sığırcık kaçan):** başarı 4–5 gütücüde aynı aralıkta. Ama yavaş: m = 4'te 473 ± 71 s'ye karşı 615 ± 56 s (aralıklar örtüşmüyor, kıl payı). m = 3'te başarı 0.36'dan 0.12'ye düşüyor; aralıklar 0.24'te birbirine değiyor, yani zayıf bir kanıt.
+- **RQ2 (topolojik gütücü):** en net sonuç. m = 3'te başarı 0.36 → 0.72 ([0.24, 0.50] ile [0.58, 0.83], örtüşmüyor). Süre m = 4'te 473 → 231 s, m = 5'te 375 → 210 s (örtüşmüyor).
+
+k taraması (sığırcık kaçan, metrik gütücü, m = 4; seed 1000–1049): k = 3: 0.60 · 862 ± 42 s; k = 7: 0.62 · 723 ± 69 s; k = 15: 0.70 · 652 ± 71 s; metrik kaçan (seed 0–49): 0.86 · 473 s. Başarıda k'lar ayırt edilemiyor; süre için k = 3 belirgin biçimde yavaş (aralıklar örtüşmüyor), k = 7 ile 15 ayırt edilemiyor. Not: önceki ortamda k = 3 başarıda da kötüydü (0.44); bu sonuç bu ortamda tekrarlanmadı.
 
 ### Bir aradalık (RQ3): sürü yayılımı
 
-Ölçüt `spread_100s`: kaçanların sürü merkezine ortalama uzaklığı, ilk 100 s boyunca 5 s'de bir ölçülüp ortalanır. İlk 100 s'de bütün koşular sürdüğü için ölçüt koşunun ne kadar uzun sürdüğünden etkilenmez. Ölçüt eklendikten sonraki 950 koşu öncekilerle başarı, süre ve kapsama açısından birebir aynıydı.
+Ölçüt `spread_100s`: kaçanların sürü merkezine ortalama uzaklığı, ilk 100 s boyunca 5 s'de bir ölçülüp ortalanır. İlk 100 s'de bütün koşular sürdüğü için ölçüt koşunun ne kadar uzun sürdüğünden etkilenmez. Yayılım ortamdan ortama neredeyse hiç değişmiyor (iki ortamda fark ≤ 0.1 m).
 
 | k taraması (metrik gütücü, m = 4) | Yayılım, ilk 100 s (m) |
 |---|---|
 | k = 3 | 5.42 ± 0.04 |
-| k = 7 | 5.37 ± 0.08 |
-| k = 15 | 5.28 ± 0.05 |
-| Metrik kaçan | 4.95 ± 0.08 |
+| k = 7 | 5.38 ± 0.08 |
+| k = 15 | 5.26 ± 0.05 |
+| Metrik kaçan | 4.93 ± 0.09 |
 
 k arttıkça sürü biraz sıkılaşıyor; ama fark, metrik modelle olan farkın yanında küçük. Sığırcık kaçanlar metrik gütücüyle her m'de daha gevşek sürü oluşturuyor. Makale de sıkı sürünün daha kolay güdüldüğünü söylüyor (Bölüm VI); RQ1'deki yavaşlamanın en olası nedeni bu.
 
 ### Gütücü mekanizması (m = 3, metrik kaçan, 50 eşli koşu)
 
-Hipotez kısmen tuttu: topolojik gütücü sürünün karşı yanına %18 daha az geçiyor, ama iki gütücü de neredeyse hep tam hızda.
+Hipotez kısmen tuttu: topolojik gütücü sürünün karşı yanına %16 daha az geçiyor, ama iki gütücü de neredeyse hep tam hızda.
 
 | Ölçüt | Metrik gütücü | Topolojik gütücü | Eşli fark (medyan), Wilcoxon p |
 |---|---|---|---|
-| Başarı oranı | 0.14 | 0.76 | — |
-| Ortalama hız (m/s; üst sınır 1.5) | 1.442 ± 0.018 | 1.405 ± 0.018 | −0.031; p = 4.8e-06 |
-| Taraf değiştirme / 100 s | 3.10 ± 0.15 | 2.53 ± 0.18 | −0.54; p = 1.9e-05 |
+| Başarı oranı | 0.36 | 0.72 | — |
+| Ortalama hız (m/s; üst sınır 1.5) | 1.426 ± 0.021 | 1.399 ± 0.021 | −0.026; p = 2.6e-03 |
+| Taraf değiştirme / 100 s | 2.97 ± 0.17 | 2.50 ± 0.21 | −0.44; p = 1.5e-03 |
 | Boşta geçen süre payı | 0 | 0 | — |
 
 Tanımlar (eşikler bizim): hız = yol / süre; taraf değiştirme = 20 s içinde sürü merkezine göre açının 120°'den fazla değişmesi; boşta = 3 m içinde hiç kaçan görmemek. Betik: `experiments/e1_starling/herder_mechanism.py`.
@@ -118,20 +127,20 @@ Tanımlar (eşikler bizim): hız = yol / süre; taraf değiştirme = 20 s içind
 Bazı koşularda iki gütücü aynı kopuk kaçanı seçip onun iki yanında, birbirinden ~0.9 m uzakta kalıyor (gütücüler arası itme ile yönlendirme dengeleniyor). Kaçan yana kayıyor; üçü sürüden uzakta süre bitene kadar daire çiziyor.
 
 - **Uygulama hatası değil.** Makale Bölüm VI-D'de aynı durumu yerel minimum (Şekil 12) ve takip-kaçış deseni (Şekil 11d) olarak anlatıyor; kilit ancak yakında başka bir kaçan varsa çözülüyor. Karar: raporda açıklıyoruz, yöntemi değiştirmiyoruz.
-- Sıklık (tanım bizim: iki gütücü ≥ 60 s boyunca birbirine 1.5 m'den yakın, her biri en fazla 2 kaçan görüyor, sürü merkezinden 10 m'den uzak; 50 koşu): m = 3'te metrik 5/50, topolojik 8/50; m = 4'te metrik 12/50, topolojik 3/50. Kilitlenen 28 koşudan yalnızca 5'i başarılı. 3 gütücüde topolojik gütücünün üstünlüğünü açıklamıyor.
+- Sıklık (tanım bizim: iki gütücü ≥ 60 s boyunca birbirine 1.5 m'den yakın, her biri en fazla 2 kaçan görüyor, sürü merkezinden 10 m'den uzak; 50 koşu): m = 3'te metrik 10/50, topolojik 10/50; m = 4'te metrik 8/50, topolojik 5/50. Kilitlenen 33 koşudan yalnızca 6'sı başarılı. 3 gütücüde iki türde de aynı sıklıkta, yani topolojik gütücünün üstünlüğünü açıklamıyor.
 - Betik: `experiments/e1_starling/deadlock_scan.py`.
 
 ## 6. Hedef sayacı düzeltmesi (12.12.2026)
 
 Hedef kafesi dışarı çıkmaya çalışan kaçanı tam r = 5 m'ye geri koyuyor, ama kayan nokta yüzünden uzaklık 5 + 1e-15 çıkabiliyor. Eski `in_goal()` (`d ≤ r`) böyle bir kaçanı bir adım içeride, bir adım dışarıda sayıyordu (koşu başına binlerce kez). Düzeltme: `d ≤ r + 1e-9` (`GOAL_TOL`), test: `test_evader_pushed_back_to_goal_border_counts_as_in_goal`.
 
-Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörüngede eski ve yeni kriter): **hiçbir koşunun başarısı değişmedi**. Eski kriter başarıyı medyan 0.5 s, en fazla 8.8 s geç algılıyordu; başarısız koşularda kapsamayı ortalama 1.8 puan düşük gösteriyordu. E1 sayıları eski kriterle üretildi; yeniden koşuda düzelecek.
+Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörüngede eski ve yeni kriter): **hiçbir koşunun başarısı değişmedi**. Eski kriter başarıyı medyan 0.5 s, en fazla 8.8 s geç algılıyordu; başarısız koşularda kapsamayı ortalama 1.8 puan düşük gösteriyordu. Bu dosyadaki E1 sayıları düzeltilmiş kriterle üretildi.
 
 ## 7. Parçalanma ölçütü neden kullanılmıyor
 
 Önerideki tanım: aralarında R_e'den kısa mesafelerden oluşan bir zincir olan kaçanlar aynı parçadır; ölçüt koşu boyunca görülen en büyük parça sayısıdır.
 
-- E1 değerleri: R_e eşiğinde 9.7 ile 66.1 arası, gütücü sayısı arttıkça düşüyor; 2R_e eşiğinde bütün varyantlarda 1.2 ile 2.0 arası.
+- E1 değerleri: R_e eşiğinde 7.2 ile 63.1 arası, gütücü sayısı arttıkça düşüyor; 2R_e eşiğinde bütün varyantlarda 1.3 ile 2.0 arası.
 - Neden: gütücü yokken (α = 0) yalnızca dağılma çalışıyor ve yalnızca R_e içindeki komşulara etki ediyor (Denk. 2). Kaçanlar komşuları ~R_e uzaklığa gelince duruyor, yani tam eşikte; küçük kıpırdamalar bağlantıları koparıp geri bağlıyor. Toplanma yalnızca gütücü varken açık olduğu için kendi haline bırakılan sürü gerçekte bölünmüyor.
 - Makaledeki dayanak: Bölüm I'deki üç kural, Bölüm I-B, Bölüm III kısıt 2, Bölüm IV Denk. 1–2 (s. 1708).
 - Karar: raporda veriyoruz ama varyantları onunla karşılaştırmıyoruz; bir aradalık için `spread_100s` kullanıyoruz. Rapor paragrafı `report/e1_section.tex` içinde ("Fragmentation").
@@ -139,8 +148,9 @@ Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörün
 
 ## 8. Sunum (30.12.2026)
 
-- Yan yana demo: `scripts/demo_side_by_side.py` (solda metrik, sağda topolojik gütücü). Yedek video: `presentation/demo_side_by_side.mp4`.
-- **Açık:** demo şu an seed 15 ile çalışıyor ve bu seed sonuca bakılarak seçildi (yanlı). Seçim kuralı önceden belirlenen, ters örnekleri de gösteren bir demo tasarlanacak.
+- Yan yana demo: `python scripts/demo_side_by_side.py`. `presentation/demo_side_by_side.mp4` eski demodur (seed 15, eski ortam); yerine yenisi çekilecek.
+- **Seçim kuralı (12.12.2026, sonuçlara bakmadan):** 3 gütücü, ilk dört seed (0, 1, 2, 3); her satır bir seed, solda metrik, sağda topolojik gütücü. Başarısız ya da kilitlenen bir koşu çıkarsa da gösterilir. Ekranın altında bütün 50 E1 seed'inin özeti yazar (`e1_runs.csv`'den). Önceki demo seed 15'i sonuca bakarak seçmişti; bırakıldı.
+- **Video en sonda:** herkes sonuçlarını bitirince, raporun sayılarının üretildiği bilgisayarda çekilecek. E2 ve E3 kendi demolarını eklemek isterse seçim kuralını önceden buraya yazsın.
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
 - Rapor formatı, sayfa sınırı ve teslim tarihi henüz belli değil (Ninova'dan ya da asistanlardan teyit edilecek). Kılavuz her üyenin katkısının açıkça yazılmasını istiyor ("Team Roles and Individual Contributions").
 

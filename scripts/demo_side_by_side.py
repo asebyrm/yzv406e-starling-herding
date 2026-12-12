@@ -1,32 +1,54 @@
-"""Live demo: metric vs topological herders on the same start (E1's main result).
+"""Live demo: metric vs topological herders on the same starts (E1's main result).
 
-Left: the paper's herder (outmost evader among all evaders within R_h).
-Right: topological herder (outmost evader among the k_h = 7 nearest within R_h).
-Same seed, same evaders, same number of herders.
+Left column: the paper's herder (outmost evader among all evaders within R_h).
+Right column: topological herder (outmost evader among the k_h = 7 nearest).
+Each row is one seed: same evaders, same number of herders on both sides.
+
+Seed rule, fixed before looking at any result: the first four seeds (0-3).
+They are not chosen by outcome, so failures and deadlocks stay in the demo.
+Below the panels the demo prints the outcome over all 50 E1 seeds, read from
+experiments/e1_starling/results/e1_runs.csv, so the four rows can be seen
+against the whole distribution.
 
 Live window (for the presentation):
-    python scripts/demo_side_by_side.py --herders 3 --seed 15
+    python scripts/demo_side_by_side.py
 Save a backup video instead (needs ffmpeg for .mp4; .gif works without it):
-    python scripts/demo_side_by_side.py --herders 3 --seed 15 --save demo.mp4
+    python scripts/demo_side_by_side.py --save presentation/demo_side_by_side.mp4
 
-The outcome of a given seed can differ between machines (the model is
-chaotic), so check the seed on the presentation laptop beforehand; the run
-prints how each side ended.
+The outcome of a seed can differ between machines (the model is chaotic);
+the run prints how each panel ended.
 """
 import argparse
+import csv
 import os
 import sys
 
 import numpy as np
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, ROOT)
 from herding_sim import Params, Simulation  # noqa: E402
+
+RUNS = os.path.join(ROOT, "experiments", "e1_starling", "results", "e1_runs.csv")
+
+
+def e1_summary(m):
+    """Successes out of the E1 runs with metric evaders and m herders."""
+    if not os.path.exists(RUNS):
+        return ""
+    rows = [r for r in csv.DictReader(open(RUNS))
+            if r["part"] == "A" and r["evaders"] == "metric" and int(r["m"]) == m]
+    out = []
+    for rule in ("metric", "topological"):
+        rs = [r for r in rows if r["herders_rule"] == rule]
+        out.append(f"{rule} {sum(r['success'] == 'True' for r in rs)}/{len(rs)}")
+    return f"All E1 seeds, {m} herders: succeeded " + ", ".join(out)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--herders", type=int, default=3)
-    ap.add_argument("--seed", type=int, default=15)
+    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3])
     ap.add_argument("--k-h", type=int, default=7, help="neighbours of the topological herder")
     ap.add_argument("--steps-per-frame", type=int, default=10, help="10 steps = 1 s of simulated time")
     ap.add_argument("--fps", type=int, default=30)
@@ -40,30 +62,40 @@ def main():
     import matplotlib.pyplot as plt
     from matplotlib.animation import FuncAnimation
 
-    sims = [Simulation(Params(n_herders=a.herders, seed=a.seed)),
-            Simulation(Params(n_herders=a.herders, seed=a.seed, herder_k=a.k_h))]
-    titles = ["Metric herders (paper)", f"Topological herders (k = {a.k_h})"]
-    done = [None, None]
+    sims, labels = [], []
+    for seed in a.seeds:
+        sims.append(Simulation(Params(n_herders=a.herders, seed=seed)))
+        sims.append(Simulation(Params(n_herders=a.herders, seed=seed, herder_k=a.k_h)))
+        labels += [f"seed {seed}, metric", f"seed {seed}, topological"]
+    done = [None] * len(sims)
 
-    # view box shared by both panels; it only grows, so agents that wander
+    # one view box for all panels; it only grows, so agents that wander
     # off (e.g. herders chasing a straggler) stay in sight
     box = [[-14.0, 22.0], [-16.0, 16.0]]
-    fig, axes = plt.subplots(1, 2, figsize=(11, 5.6))
+    rows = len(a.seeds)
+    fig, axes = plt.subplots(rows, 2, figsize=(9, 3.1 * rows + 0.8), squeeze=False)
+    axes = axes.ravel()
     artists = []
-    for ax, sim, title in zip(axes, sims, titles):
+    for ax, sim in zip(axes, sims):
         ax.add_patch(plt.Circle(sim.c, sim.p.goal_radius, color="#1D9E75", alpha=0.15, lw=0))
-        # herders are drawn as open triangles under the evaders, so an evader
-        # that a herder sits next to (e.g. a straggler) stays visible
-        he = ax.scatter(*sim.X.T, s=80, facecolors="none", edgecolors="#D85A30",
-                        linewidths=1.6, marker="^", zorder=2)
-        ev = ax.scatter(*sim.Y.T, s=12, c="#2C2C2A", zorder=3)
-        txt = ax.text(0.02, 0.97, "", transform=ax.transAxes, va="top", fontsize=11)
-        ax.set_title(title, fontsize=12)
+        # herders as open triangles under the evaders, so an evader next to
+        # a herder stays visible
+        he = ax.scatter(*sim.X.T, s=60, facecolors="none", edgecolors="#D85A30",
+                        linewidths=1.4, marker="^", zorder=2)
+        ev = ax.scatter(*sim.Y.T, s=6, c="#2C2C2A", zorder=3)
+        txt = ax.text(0.02, 0.96, "", transform=ax.transAxes, va="top", fontsize=9)
         ax.set_aspect("equal"); ax.set_xlim(*box[0]); ax.set_ylim(*box[1])
         ax.set_xticks([]); ax.set_yticks([])
         artists.append((ev, he, txt))
-    fig.suptitle(f"{a.herders} herders, 100 evaders, same start (seed {a.seed})", fontsize=13)
-    fig.tight_layout(rect=(0, 0, 1, 0.93))
+    axes[0].set_title(f"Metric herders (paper)", fontsize=11)
+    axes[1].set_title(f"Topological herders (k = {a.k_h})", fontsize=11)
+    for r, seed in enumerate(a.seeds):
+        axes[2 * r].set_ylabel(f"seed {seed}", fontsize=10)
+    seeds_txt = ", ".join(map(str, a.seeds))
+    fig.suptitle(f"{a.herders} herders, 100 evaders; seeds {seeds_txt} "
+                 f"(fixed in advance, not chosen by result)", fontsize=11)
+    fig.text(0.5, 0.005, e1_summary(a.herders), ha="center", va="bottom", fontsize=10)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
 
     n_frames = int(a.max_time / (sims[0].p.dt * a.steps_per_frame)) + 1
 
@@ -106,8 +138,8 @@ def main():
         anim.save(a.save, fps=a.fps, dpi=100)
     else:
         plt.show()
-    for t, d in zip(titles, done):
-        print(f"{t}: " + (f"all evaders in the goal after {d:.0f} s" if d is not None else "not finished"))
+    for lab, d in zip(labels, done):
+        print(f"{lab}: " + (f"all evaders in the goal after {d:.0f} s" if d is not None else "not finished"))
 
 
 if __name__ == "__main__":
