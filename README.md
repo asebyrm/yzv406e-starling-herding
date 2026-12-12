@@ -20,19 +20,30 @@ neighbourhoods in this setting.
 ## What is inside
 
 ```
-herding_sim/            simulator (pure Python / NumPy, no ROS needed)
+herding_sim/            shared simulator core (pure Python / NumPy, no ROS needed)
   params.py             Table II parameters + documented assumptions
   aggregation.py        the six aggregation rules of Table I
   simulation.py         evader dynamics (Eq. 1-3), outmost push herders (Eq. 4-6)
   metrics.py            success, completion time, coverage, fragmentation
-scripts/
+scripts/                shared tools (baseline reproduction)
   run_single.py         one episode -> GIF animation + metrics
   reproduce_fig9.py     success rate / time vs number of herders (Fig. 9)
-tests/                  unit tests (pytest)
+experiments/
+  e1_starling/          E1, starling rule            (Ahmet Selim Bayram)
+  e2_sensing_range/     E2, sensing range sweeps     (Mehmet Karakuzu)
+  e3_concave_obstacle/  E3, U-shaped obstacle        (Ramazan Hoşgör)
+gazebo/                 Gazebo test with two-wheeled robots, part of E2 (Mehmet Karakuzu)
 ros2_ws/src/herding_ros ROS 2 node publishing the swarm to RViz
+tests/                  unit tests (pytest)
 docs/IMPLEMENTATION_NOTES.md   paper vs. our assumptions vs. results
-results/                example outputs
+results/                baseline outputs (Fig. 9, example GIF)
+report/                 final report (all members)
+presentation/           presentation, 30.12.2026 (all members)
 ```
+
+Each experiment folder has its own README with the research question, the plan
+from the proposal, and how to run it. Put your scripts and outputs in your own
+folder; changes to `herding_sim/` affect everyone, so add tests for them.
 
 ## The model in one paragraph
 
@@ -58,8 +69,8 @@ python scripts/run_single.py --herders 4 --rule SAC --seed 1 \
 python scripts/reproduce_fig9.py --rules SAC --herders 2 3 4 5 --trials 10 --kd 1.0
 
 # experiment E1 (2x2 design + k sweep), then tables and figures
-python scripts/run_e1.py --trials 50 --out results/e1_runs.csv
-python scripts/analyze_e1.py
+python experiments/e1_starling/run_e1.py --trials 50
+python experiments/e1_starling/analyze_e1.py
 ```
 
 In your own code:

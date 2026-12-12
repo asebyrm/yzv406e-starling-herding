@@ -94,7 +94,7 @@ herders). The earlier `k_d = 0.3` setting is no longer used.
 
 The model is chaotic: tiny floating-point differences between machines or
 library versions grow until the same seed gives a different run. All results
-in `results/` (E1 and `herder_mechanism_m3_runs.csv`, 12 Dec 2026) come from
+in `experiments/e1_starling/results/` (E1 and `herder_mechanism_m3_runs.csv`, 12 Dec 2026) come from
 one machine (Python with numpy 2.2.6, Claude Science VM on macOS arm64); on
 it, every seed reproduces exactly. An earlier E1 run on another machine gave
 0.28 instead of 0.14 for the 3-herder baseline, within the 95 % interval.

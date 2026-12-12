@@ -52,8 +52,8 @@ def summarise(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--runs", default="results/e1_runs.csv")
-    ap.add_argument("--outdir", default="results")
+    ap.add_argument("--runs", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "e1_runs.csv"))
+    ap.add_argument("--outdir", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "results"))
     a = ap.parse_args()
     rows = list(csv.DictReader(open(a.runs)))
 

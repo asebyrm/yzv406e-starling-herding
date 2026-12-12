@@ -10,7 +10,7 @@ Every run is appended to a CSV as soon as it finishes, so an interrupted
 sweep can be resumed: finished (part, setting, seed) rows are skipped.
 
 Example:
-    python scripts/run_e1.py --trials 50 --out results/e1_runs.csv
+    python experiments/e1_starling/run_e1.py --trials 50
 """
 import argparse
 import csv
@@ -18,7 +18,8 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", ".."))
 from herding_sim import Params, Simulation  # noqa: E402
 
 FIELDS = ["part", "evaders", "herders_rule", "k", "k_h", "m", "seed",
@@ -63,7 +64,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--trials", type=int, default=50)
     ap.add_argument("--workers", type=int, default=os.cpu_count())
-    ap.add_argument("--out", default="results/e1_runs.csv")
+    ap.add_argument("--out", default=os.path.join(HERE, "results", "e1_runs.csv"))
     ap.add_argument("--part", choices=["A", "B", "all"], default="all")
     a = ap.parse_args()
 
