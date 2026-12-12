@@ -56,6 +56,9 @@ python scripts/run_single.py --herders 4 --rule SAC --seed 1 --out results/run.g
 # experiment E1, then tables and figures
 python experiments/e1_starling/run_e1.py --trials 50
 python experiments/e1_starling/analyze_e1.py
+
+# the report as a PDF (brew install tectonic; report/main.pdf is not committed)
+cd report && tectonic main.tex
 ```
 
 In your own code:
