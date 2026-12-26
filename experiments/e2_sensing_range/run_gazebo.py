@@ -80,7 +80,7 @@ def gazebo(job, rtf, slot_id):
 
 FIELDS = ["model", "setting", "R_e", "R_h", "seed", "success", "completion_time",
           "coverage_rate", "outside", "lost", "spread_100s", "control_dt_mean",
-          "control_dt_max"]
+          "control_dt_max", "cmd_delay_mean", "cmd_delay_p99", "cmd_delay_max"]
 
 
 def main():

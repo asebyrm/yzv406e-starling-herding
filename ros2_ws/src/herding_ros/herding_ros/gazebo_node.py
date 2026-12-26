@@ -12,6 +12,10 @@ Publishes   /<robot>/cmd_vel   geometry_msgs/Twist
 
 Parameters: n_herders, n_evaders, seed, evader_k, herder_k (0 = metric),
 r_e, r_h, max_time, result (CSV file, one row appended), video (mp4 file).
+
+The clock of a run starts only when a test command has reached every robot in
+Gazebo; until then all robots stand still. During the run the node also listens
+to the commands on the Gazebo side and records their delay in simulated time.
 """
 import csv
 import os
@@ -22,6 +26,7 @@ import numpy as np
 import rclpy
 from geometry_msgs.msg import Twist
 from gz.msgs10.pose_v_pb2 import Pose_V
+from gz.msgs10.twist_pb2 import Twist as GzTwist
 from gz.transport13 import Node as GzNode
 from rclpy.node import Node
 from std_msgs.msg import String
@@ -33,7 +38,8 @@ POSES = "/world/herding/dynamic_pose/info"
 
 FIELDS = ["R_e", "R_h", "evader_k", "herder_k", "n", "m", "seed", "success",
           "completion_time", "coverage_rate", "outside", "lost", "spread_100s",
-          "control_dt_mean", "control_dt_max"]
+          "control_dt_mean", "control_dt_max", "cmd_delay_mean", "cmd_delay_p99",
+          "cmd_delay_max"]
 
 
 def declare_params(node):
@@ -62,7 +68,9 @@ class GazeboHerding(Node):
         self.poses = self.ctl.start_poses()
         self.seen = np.zeros(len(self.names), bool)
         self.t = self.t0 = self.next = None
-        self.ticks, self.spread = [], []
+        self.ticks, self.spread, self.delays = [], [], []
+        self.linked = set()             # robots that a test command has reached
+        self.sent = None                # simulated time of the last command sent
         self.finished, self.ffmpeg = threading.Event(), None
 
         self.pubs = [self.create_publisher(Twist, f"{n}/cmd_vel", 1)
@@ -79,6 +87,20 @@ class GazeboHerding(Node):
         self.gz = GzNode()
         if not self.gz.subscribe(Pose_V, POSES, self.on_poses):
             raise RuntimeError(f"cannot subscribe to {POSES}")
+        self.echo = []                  # one Gazebo node per robot, see on_echo
+        for name in self.names:
+            node = GzNode()
+            node.subscribe(GzTwist, f"/{name}/cmd_vel",
+                           lambda msg, name=name: self.on_echo(name))
+            self.echo.append(node)
+
+    def on_echo(self, name):
+        """A command arrived on the Gazebo side."""
+        if self.t0 is None:
+            self.linked.add(name)
+        elif name == self.names[-1] and self.sent is not None:
+            self.delays.append(self.t - self.sent)   # last robot commanded
+            self.sent = None
 
     def on_poses(self, msg):
         """Runs in Gazebo transport's thread; the control loop lives here."""
@@ -96,8 +118,16 @@ class GazeboHerding(Node):
                 self.seen[i] = True
         if not self.seen.all():
             return
-        if self.next is None:
+        if self.t0 is None:
+            if len(self.linked) < len(self.names):   # test command, 10 Hz
+                for pub in self.pubs:
+                    pub.publish(Twist())
+                self.next = self.t + self.p.dt
+                return
             self.t0 = self.next = self.t
+            self.get_logger().info(f"all robots linked after {self.t:.1f} s")
+            for node in self.echo[:-1]:
+                node.unsubscribe(f"/{self.names[self.echo.index(node)]}/cmd_vel")
         self.next += self.p.dt
         if self.next <= self.t:                     # fell behind: no catching up
             self.next = self.t + self.p.dt
@@ -115,6 +145,7 @@ class GazeboHerding(Node):
             m = Twist()
             m.linear.x, m.angular.z = float(a), float(b)
             pub.publish(m)
+        self.sent = self.t
         if t <= 100 and len(self.ticks) % 50 == 0:
             self.spread.append(herd_spread(self.ctl.sim.Y))
         cov = float(self.ctl.sim.in_goal().mean())
@@ -128,6 +159,7 @@ class GazeboHerding(Node):
     def finish(self, done, t, cov):
         out, lost = self.ctl.lost()
         dts = np.diff(self.ticks) if len(self.ticks) > 1 else np.array([np.nan])
+        delays = self.delays or [np.nan]
         p = self.p
         row = dict(R_e=p.R_e, R_h=p.R_h, evader_k=p.evader_k or "",
                    herder_k=p.herder_k or "", n=p.n_evaders, m=p.n_herders,
@@ -136,7 +168,10 @@ class GazeboHerding(Node):
                    coverage_rate=cov, outside=out, lost=lost,
                    spread_100s=round(float(np.mean(self.spread)), 4) if self.spread else "nan",
                    control_dt_mean=round(float(dts.mean()), 4),
-                   control_dt_max=round(float(dts.max()), 4))
+                   control_dt_max=round(float(dts.max()), 4),
+                   cmd_delay_mean=round(float(np.mean(delays)), 4),
+                   cmd_delay_p99=round(float(np.quantile(delays, .99)), 4),
+                   cmd_delay_max=round(float(np.max(delays)), 4))
         self.get_logger().info(f"finished: {row}")
         if self.result:
             new = not os.path.exists(self.result)

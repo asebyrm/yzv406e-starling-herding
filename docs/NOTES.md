@@ -8,7 +8,7 @@ Push Approach for Multirobot Herding", *IEEE T-RO* 40:1706–1723, 2024,
 doi:10.1109/TRO.2024.3359528. Yazarlar kod yayımlamadı; `herding_sim/` bizim
 yeniden yazımımız. Kapsam proje önerisindeki gibidir (10.11.2026).
 
-> **Ortam (12.12.2026):** Bu dosyadaki bütün sayılar tek ortamda üretildi:
+> **Ortam (12.12.2026):** Bu dosyadaki bütün sayılar (E2 hariç, bkz. Bölüm 11) tek ortamda üretildi:
 > Ahmet Selim'in Mac'i (macOS arm64, Python 3.10.11, numpy 2.2.6, scipy 1.15.3),
 > commit 1bf4faf'tan sonra, hedef sayacı düzeltmesiyle. Ayrıntı:
 > `experiments/e1_starling/results/environment.txt`. Daha önceki sayılar
@@ -186,3 +186,51 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 ## 10. Hız
 
 Kuvvetler matris çarpımlarıyla hesaplanıyor; parçalanma her 50 adımda (5 s) ölçülüyor. Başarısız bir 10⁴ adımlık koşu tek çekirdekte yaklaşık 7 s sürüyor.
+
+## 11. E2: algılama menzili, ROS 2 ve Gazebo (26.12.2026, Mehmet)
+
+Ortam: Mehmet'in Mac'i (M4 Pro, macOS arm64), E1 ile aynı sürümler (Python 3.10.11, numpy 2.2.6, scipy 1.15.3): `experiments/e2_sensing_range/results/environment.txt`. Bütün E2 koşuları (R_e = 2 baseline'ı dahil) burada koşuldu. R_e = 2, R_h = 3 ayarı E1'in m = 4 sayılarını aynen verdi (0.86 · 473 s ve 0.84 · 615 s).
+
+600 koşu: 6 menzil ayarı × metrik / sığırcık (k = 7) kaçan × seed 0–49, m = 4, metrik gütücü. **Kayıp kaçan** = koşu sonunda hedefin dışında ve her gütücüye R_h'den uzak.
+
+| R_e / R_h (m) | Metrik: başarı · süre · kayıp | Sığırcık: başarı · süre · kayıp |
+|---|---|---|
+| 1.5 / 2.25 | 0 · 1000 s · 68.4 | 0 · 1000 s · 66.0 |
+| 2 / 3 (makale) | 0.86 · 473 ± 71 s · 2.3 | 0.84 · 615 ± 56 s · 6.3 |
+| 3 / 4.5 | 1.00 · 8 s · 0 | 1.00 · 322 ± 25 s · 0 |
+| 4 / 6 | 1.00 · 8 s · 0 | 1.00 · 219 ± 9 s · 0 |
+| 2 / 2 | 0.42 · 687 ± 108 s · 3.0 | 0.34 · 783 ± 86 s · 5.1 |
+| 2 / 2.35 | 0.86 · 272 ± 83 s · 0.4 | 0.64 · 558 ± 93 s · 5.1 |
+
+Aralıkların tümü: `results/e2_summary.csv`.
+
+- **RQ4, R_e:** iki versiyon da çok bağlı. Başarıda hiçbir R_e'de ayırt edilemiyorlar; sürede metrik daha çok değişiyor (2 → 3 m: 473 → 8 s, sığırcık 615 → 322 s). Önerideki beklenti tuttu.
+- **8 s şüpheliydi, kontrol edildi** (`start_size.py`, ana taramadan sonra eklendi). 8 s, kaçanın hız sınırıyla mümkün olan en kısa süre. R_e = 3 m'de ilk 10 s: metrik kaçan 99 komşunun hepsini kullanıyor, yayılım 1.0 m, kaçanların %98'i gütücü görüyor, sürü tek blok hâlinde gidiyor. Sığırcıkta 7 komşu, 3.5 m, %38. Başlangıç karesinin küçüklüğünden değil: 6 m'lik kareden de metrik 25 ± 2 s (R_e = 3) ve 12 s (R_e = 4), sığırcık 288 ± 21 s ve 183 ± 11 s.
+- **Önerme 3 sınırı (R_h ≥ 2.35 m) görülüyor:** R_h 2 → 2.35 m'de başarı 0.42 → 0.86 (metrik) ve 0.34 → 0.64 (sığırcık); en az bir kaçan kaybeden koşu 26 → 3 ve 31 → 7 (50'de). Ama yeterli değil: R_e = 1.5'te sınır sağlanıyor, yine hiçbir koşu başarılı değil.
+- **Fazla menzil yardım etmiyor:** metrik kaçanla R_h = 2.35 m, 3 m'den hızlı (272'ye karşı 473 s, aralıklar örtüşmüyor). RQ2 ile aynı yönde: gütücü daha az ve daha yakın kaçana bakınca daha iyi.
+
+### ROS 2 ve RViz
+
+Düğüm dersin Pixi/RoboStack ortamında (ROS 2 Jazzy) ilk denemede derlendi ve çalıştı. Değişenler: gütücüler RViz'de koyu görünüyordu (parlak kırmızı küre yapıldı), görünüm yakınlaştırıldı. `presentation/rviz_3herders_k7_seed0.mp4`: issue'daki komut (3 gütücü, k_h = 7, seed 0), 18 kat hızlı; E1'deki koşunun aynısı (415.8 s). Görüntü RViz'in kendi çizim penceresinden alındı, yan paneller yok.
+
+### Gazebo
+
+5 gütücü + 20 metrik kaçan, iki tekerlekli robot (yarıçap 10 cm), ROS 2 Jazzy + gz-sim 8.10. Betik: `run_gazebo.py`; dönüşüm ve robot modeli: `herding_ros/robots.py`.
+
+**Kararlar**
+- **Hız dönüşümü:** `v = |u|·max(0, cos e)`, `ω = 5e` (en fazla 6 rad/s), `e` = robotun yönü ile istenen hız arasındaki açı. Makalenin gerçek robot dönüşümünün formülüne ulaşıp karşılaştırmadık; bu standart biçim bizim seçimimiz. İvme sınırları 4 m/s² ve 40 rad/s².
+- **Ayar seçimi** Gazebo koşularından önce commit'lendi: en iyi = en yüksek başarı, sonra en kısa süre (metrik, R_e = 4); en kötü = en düşük başarı, sonra en uzun süre, sonra en çok kayıp (metrik, R_e = 1.5). Ara nokta olarak makalenin ayarı.
+- Kaçanlar başta en az 0.3 m aralıklı (robotlar üst üste binemez), başlangıç yönleri rastgele. Karşılaştırma için aynı başlangıç konumlarıyla nokta-kütle koşuları yapıldı.
+- Hedef kafesi hız sınırı olarak uygulanıyor; giren kaçan sınırın 0.1 m içinde tutuluyor.
+
+| Ayar (20 koşu) | Nokta-kütle: başarı · süre | Gazebo: başarı · süre |
+|---|---|---|
+| En kötü (R_e = 1.5) | 0.35 [0.18, 0.57] · 678 ± 198 s | 0.45 [0.26, 0.66] · 640 ± 186 s |
+| Makale (R_e = 2) | 1.00 · 37 ± 11 s | 1.00 · 45 ± 5 s |
+| En iyi (R_e = 4) | 1.00 [0.84, 1.00] · 8 s | 1.00 [0.84, 1.00] · 9 s |
+
+- **Eğilim robotlarda da tutuyor.** Başarısız 11 koşunun 8'inde en az bir kaçan bütün gütücülerin menzili dışında; kimseyi görmeyen gütücü duruyor.
+- 20 kaçanla en kötü ayar bile bazen başarıyor (100 kaçanla 0/50), yani sayılar ana taramayla doğrudan karşılaştırılmaz.
+- **Gazebo koşuları birebir tekrarlanmıyor** (mesajlar eşzamansız, model kaotik); aynı seed bir koşuda başarılı, ötekinde başarısız olabiliyor.
+- **İlk toplu koşu değiştirildi:** komutların robotlara ulaştığını denetlemiyordu. Düğüme bağlantı beklemesi ve gecikme ölçümü eklendi (ortalama 6 ms, en fazla 96 ms; kontrol adımı 100 ms) ve 60 koşu baştan yapıldı; karar yeni sonuçlar görülmeden verildi. İlk toplu koşu aynı sonucu vermişti: 0.50 / 0.95 / 1.00.
+- **Video:** `presentation/gazebo_best_paper_worst_seed0.mp4`. Her ayarın seed 0'ı, tek çekim, en fazla 200 s; en kötü ayar bu sürede bitmiyor ve öyle gösteriliyor. Kural, ilk toplu koşudan sonra yazıldı.

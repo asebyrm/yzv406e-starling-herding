@@ -73,7 +73,8 @@ our strongest result: with three herders it doubles the success rate from 0.36
 to 0.72. (3) A test of starling-like evaders between the two ends studied
 in~\cite{primary}. (4) A study of a concave obstacle that finds a different
 outcome from~\cite{primary} for one rule and traces it to one term of
-that rule.
+that rule. (5) A study of both sensing ranges, with a check on simulated
+two-wheeled robots.
 
 \section{Related Work}
 
@@ -216,7 +217,7 @@ the goal
 
 \subsection{Implementation}
 
-The simulator is written in Python/NumPy, with 23 unit tests. It uses the
+The simulator is written in Python/NumPy, with 28 unit tests. It uses the
 values of Table~II of~\cite{primary}, listed in Table~\ref{tab:params}. The
 paper leaves some details open. We decided them as follows.
 \begin{itemize}
@@ -265,8 +266,26 @@ or topological evaders and metric or topological herders, with
 $m\in\{2,3,4,5\}$; then a sweep of $k\in\{3,7,15\}$ for the evaders with
 metric herders and $m=4$. This gives 950 runs.
 
-\textbf{E2: sensing range (RQ4).} \todo{Mehmet: final settings of the $R_e$
-and $R_h$ sweeps, lost-evader metric, Gazebo test}
+\textbf{E2: sensing range (RQ4).} The main sweep sets
+$R_e\in\{1.5,2,3,4\}$\,m with $R_h=1.5R_e$, the ratio of~\cite{primary}. A
+second sweep sets $R_h\in\{2,2.35,3\}$\,m with $R_e=2$\,m, because Proposition~3
+of~\cite{primary} asks for $R_h\ge2.35$\,m if no evader is to be lost. Both use
+metric and starling-like evaders and four metric herders, 600 runs in total. A
+\emph{lost} evader ends the run outside the goal and outside the range of every
+herder.
+
+\textbf{Gazebo test.} The best and the worst setting of the main sweep and the
+paper's setting are repeated in Gazebo with 5 herders and 20 evaders as
+differential-drive robots of 10\,cm radius. The rule for picking the settings
+(success rate, then time, then lost evaders) was fixed before the first Gazebo
+run. Every 0.1\,s the model computes a desired velocity $\mathbf{u}$ for each
+robot from the measured positions. With the angle $e$ from the robot's heading
+to $\mathbf{u}$, the robot gets the forward speed
+$\norm{\mathbf{u}}\max(0,\cos e)$ and the turning speed $5e$, at most
+6\,rad/s. These gains and the acceleration limits (4\,m/s$^2$,
+40\,rad/s$^2$) are our choice. Evaders start at least 0.3\,m apart and all
+headings are random. We compare 20 seeds per setting with point-mass runs from
+the same start positions.
 
 \textbf{E3: concave obstacle (RQ5).} Five evader rules from the proposal (HA;
 SAC with $k=3$, 7, 15; metric SAC) with metric herders and $m\in\{3,5\}$. We
@@ -282,9 +301,11 @@ closer to it (by at least 0.1\,m) for 100\,s. We tried the design on separate
 seeds and fixed this threshold before the main runs.
 
 \textbf{Environment.} E1 and E3 were run on one computer (macOS, arm64,
-Python 3.10, NumPy 2.2.6). The model is chaotic: tiny floating-point
-differences between machines change individual runs, so all settings that we
-compare come from the same machine.
+Python 3.10, NumPy 2.2.6), and E2 on a second one with the same versions. The
+model is chaotic: tiny floating-point differences between machines can change
+individual runs, so all settings that we compare come from the same machine.
+Here the second computer gave the same baseline results as E1. The Gazebo test
+uses ROS~2 Jazzy and Gazebo Harmonic (gz-sim 8.10).
 
 \section{Results and Discussion}
 
@@ -371,8 +392,68 @@ either.
 
 \subsection{E2: sensing range}
 
-\todo{Mehmet: RQ4 results. If E2 is not finished, say so here and move it to
-future work.}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.88\textwidth]{figures/e2_range.png}
+\caption{E2 with 4 metric herders, 50 runs per point; bars are 95\% intervals.
+Top: $R_e$ with $R_h=1.5R_e$. Bottom: $R_h$ with $R_e=2$\,m; the dotted line is
+the bound of Proposition~3 in~\cite{primary}. The two rows have different scales
+for lost evaders.}
+\label{fig:e2}
+\end{figure*}
+
+\textbf{RQ4: evader range.} Both versions depend strongly on $R_e$
+(Fig.~\ref{fig:e2}, top). At 1.5\,m no run succeeds and about two thirds of the
+evaders are lost (68 metric, 66 starling-like). From 3\,m on every run succeeds and
+none is lost. The success rates of the two versions cannot be told apart at any
+$R_e$; the times can. As we expected, the metric version changes more: between
+2 and 3\,m its time falls from 473 to 8\,s, that of the starling-like version
+from 615 to 322\,s (219\,s at 4\,m).
+
+The 8\,s are the shortest time that the speed limit of the evaders allows, so we
+checked them. During the first 10\,s at $R_e=3$\,m a metric evader averages over
+all 99 others. The herd stays within a mean distance of 1.0\,m of its centre, 98\% of the
+evaders see a herder, and the herd moves as one block. A starling-like evader
+uses 7 neighbours, the herd opens to 3.5\,m and only 38\% see a herder. This does
+not depend on the small start square: from a 6\,m square, which does not fit
+into any range we tested, the metric version still needs only 25\,s at 3\,m and
+12\,s at 4\,m, against 288 and 183\,s.
+
+\textbf{RQ4: herder range.} The bound of Proposition~3 shows up in the results
+(Fig.~\ref{fig:e2}, bottom). Raising $R_h$ from 2 to 2.35\,m lifts the success
+rate from 0.42 to 0.86 for metric and from 0.34 to 0.64 for starling-like
+evaders, and the runs that lose an evader fall from 26 to 3 and from 31 to 7 of
+50. The bound is not sufficient, though: at $R_e=1.5$\,m the herders are above
+it and still fail. A longer range than needed does not help either. With metric
+evaders $R_h=2.35$\,m is faster than 3\,m (272 against 473\,s). This agrees with
+RQ2: herders do better when they consider fewer, closer evaders.
+
+\begin{table}[t]
+\centering
+\caption{Gazebo test: 5 herders, 20 metric evaders, 20 runs per setting.
+Success rate and mean time in s (failures = 1000)}
+\label{tab:gazebo}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\toprule
+Setting & Point masses & Two-wheeled robots \\
+\midrule
+Worst, $R_e=1.5$\,m & 0.35 ($678\pm198$) & 0.45 ($640\pm186$) \\
+Paper, $R_e=2$\,m & 1.00 ($37\pm11$) & 1.00 ($45\pm5$) \\
+Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Robots with a body.} The trend holds in Gazebo
+(Table~\ref{tab:gazebo}). The worst setting succeeds in 0.45 of the runs and
+the best in all, with separate intervals, and in no setting can the robots' success
+rate or mean time be told apart from the point masses, except for the best
+setting, where they need 9 instead of 8\,s. With only 20 evaders even the worst setting
+sometimes works. When it fails, the usual reason is the one seen in the sweep:
+in 8 of the 11 failed runs at least one evader is out of every herder's range,
+and a herder that sees no evader stops. Commands reached the robots with a mean
+delay of 6\,ms and never later than one control step.
 
 \subsection{E3: concave obstacle}
 
@@ -435,8 +516,10 @@ because the paper writes it out, not because of these numbers.
 
 \subsection{Limitations}
 
-All results come from a point-mass simulation without sensor noise or
-collisions. With 50 runs a success rate is uncertain by up to about $\pm0.13$;
+All results except the Gazebo test come from a point-mass simulation without
+collisions, and none include sensor noise. The Gazebo test has only 20 evaders
+and 20 runs per setting, uses robot gains that we chose, and does not repeat
+exactly from run to run. With 50 runs a success rate is uncertain by up to about $\pm0.13$;
 earlier runs of the 3-herder baseline in two other environments gave 0.14 and
 0.28 instead of 0.36. The SAC results hold for equal weights. The obstacle is
 read off a figure, and its wall still leaks: 1--2 evaders cross it per run with
@@ -452,13 +535,14 @@ success rate with three herders and roughly halves the time with four and
 five. It also needs less from the robot, which only has to track nearby
 targets. For the evaders the starling rule makes herding slower, and at a
 concave obstacle a medium $k$ brings no benefit, since our SAC herds neither
-get stuck nor break apart.
+get stuck nor break apart. The sensing range matters more than the neighbour
+rule: with four herders no run succeeds at $R_e=1.5$\,m and every run does from
+3\,m on, with either kind of evader.
 
 Two questions stay open: why the topological herder helps as much as it does,
 and how the SAC weights decide whether a herd gets stuck. Next steps are a
 sweep of $k_h$ and of the SAC weights, topological herders at the obstacle, and
-a test with robots that have a body and real motion limits.
-\todo{adjust when E2, ROS~2 and Gazebo are settled}
+a Gazebo test with 100 evaders, starling-like evaders and sensor noise.
 
 \section{Team Roles and Individual Contributions}
 
@@ -470,8 +554,11 @@ follow-up studies of herder behaviour and of the two-herder failure); E3
 had assigned to Ramazan Ho\c{s}g\"or; shared statistics; side-by-side demo;
 this report except E2.
 
-\textbf{Mehmet Karakuzu:} \todo{Mehmet writes his own contributions: E2,
-ROS~2/RViz, Gazebo}
+\textbf{Mehmet Karakuzu:} E2 (sensing-range sweeps, 600 runs, lost-evader
+metric, follow-up on the start square, analysis); ROS~2 node and RViz view
+brought into operation; Gazebo test (robot model, conversion of desired
+velocities to wheel commands, 60 runs, comparison with the point-mass model);
+RViz and Gazebo videos; the E2 parts of this report.
 
 \textbf{Ramazan Ho\c{s}g\"or:} \todo{to be settled with him and the
 instructor}

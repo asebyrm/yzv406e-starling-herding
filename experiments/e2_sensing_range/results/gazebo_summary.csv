@@ -1,0 +1,7 @@
+model,setting,R_e,n,success,success_lo,success_hi,time,time_ci,time_median,lost,lost_ci,control_dt_max,cmd_delay_max
+point mass,worst,1.5,20,0.35,0.1812,0.5671,677.68,198.1756,1000.0,0.5,0.4822,nan,nan
+point mass,paper,2.0,20,1.0,0.8389,1.0,36.575,11.311,28.9,0.0,0.0,nan,nan
+point mass,best,4.0,20,1.0,0.8389,1.0,8.215,0.0409,8.2,0.0,0.0,nan,nan
+gazebo,worst,1.5,20,0.45,0.2582,0.6579,640.075,186.4456,1000.0,2.0,2.2751,0.104,0.096
+gazebo,paper,2.0,20,1.0,0.8389,1.0,44.68,4.815,45.6,0.0,0.0,0.104,0.096
+gazebo,best,4.0,20,1.0,0.8389,1.0,8.975,0.2872,8.8,0.0,0.0,0.104,0.096

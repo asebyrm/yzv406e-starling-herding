@@ -89,7 +89,7 @@ class HerdingSimNode(Node):
         ev.points = self._pts(s.Y)
         ma.markers.append(ev)
 
-        he = self._marker(1, Marker.CUBE_LIST, 0.5, (0.9, 0.3, 0.2, 1.0), "herders")
+        he = self._marker(1, Marker.SPHERE_LIST, 0.6, (1.0, 0.15, 0.1, 1.0), "herders")
         he.points = self._pts(s.X, 0.1)
         ma.markers.append(he)
 
