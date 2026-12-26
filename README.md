@@ -36,7 +36,7 @@ scripts/                one run with animation, Fig. 9 trend, side-by-side demo
 experiments/
   e1_starling/          E1, starling rule            (Ahmet Selim Bayram)
   e2_sensing_range/     E2, sensing range + Gazebo   (Mehmet Karakuzu)
-  e3_concave_obstacle/  E3, U-shaped obstacle        (Ramazan Hoşgör)
+  e3_concave_obstacle/  E3, concave obstacle         (Ahmet Selim Bayram)
 ros2_ws/                ROS 2 nodes: the swarm in RViz, two-wheeled robots in Gazebo
 report/                 final report (LaTeX)
 presentation/           slides, narration (script.md), demo, RViz and Gazebo videos

@@ -1,6 +1,6 @@
 # E3 — Concave obstacle
 
-**Planned owner:** Ramazan Hoşgör · **Done by:** Ahmet Selim Bayram
+**Owner:** Ahmet Selim Bayram
 
 RQ5: Can a medium k avoid both problems seen in the paper, getting stuck
 (compact groups) and breaking apart (loose groups)?

@@ -75,12 +75,12 @@ two_panels([(lab, c, mk, ls, 2.8, RE, [stat([r for r in e2 if r["evaders"] == ev
                                        ("Starling-like evaders", GREEN, "s", "--", "starling"))],
            "Evader range $R_e$ [m]", [1.5, 2, 3, 4], "e2.png", (8.2, 3.9))
 
-# stills of the Gazebo video: start of the best setting, end of the worst one
-for t, name in ((1, "gazebo_start.png"), (42, "gazebo_lost.png")):
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i",
-                    os.path.join(HERE, "..", "gazebo_best_paper_worst_seed0.mp4"),
-                    "-frames:v", "1", "-vf", "crop=1280:660:0:60", os.path.join(OUT, name)], check=True)
 # last frame of the demo video
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i",
                 os.path.join(HERE, "..", "demo_seeds0-3.mp4"),
                 "-frames:v", "1", os.path.join(OUT, "demo_end.png")], check=True)
+# posters of the embedded videos (shown in the PDF)
+for video, t, name in (("figures/obstacle.mp4", 10, "obstacle_poster.png"),
+                       ("../gazebo_best_paper_worst_seed0.mp4", 42, "gazebo_poster.png")):
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", os.path.join(HERE, video),
+                    "-frames:v", "1", os.path.join(OUT, name)], check=True)

@@ -177,7 +177,7 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 
 ## 9. Teslimler, video ve demo
 
-- **Slaytlar ve metin (26.12.2026):** `presentation/slides.pptx` (ve `.pdf`), konuşma metni `presentation/script.md` (6:30; Ahmet 3:45, Mehmet 2:45). İkisi de `presentation/build/build_slides.js` ile üretilir; grafikler sonuç dosyalarından gelir.
+- **Slaytlar ve metin (26.12.2026):** `presentation/slides.pptx` (ve `.pdf`), konuşma metni `presentation/script.md` (6:30; Ahmet 3:45, Mehmet 2:45). İkisi de `presentation/build/build_slides.js` ile üretilir; grafikler sonuç dosyalarından gelir. Maddeler tıklamayla gelir (metindeki **[click]**); demo, Gazebo ve engel videoları slaytın içinde kendiliğinden başlar. PDF, videoların yerine tek kare koyan `--static` sürümünden alınır.
 - **Demo:** `presentation/demo_seeds0-3.mp4` (`scripts/demo_side_by_side.py`, 20 s, 50 kat hızlı). **Seçim kuralı sonuçlardan önce sabitlendi:** 3 gütücü, ilk dört seed (0–3); üstte metrik, altta topolojik. Sonuç: seed 0 ve 2'de ikisi de başarılı (topolojik daha hızlı), seed 1'de yalnızca topolojik, seed 3'te yalnızca metrik. 50 seed'in tamamı: ikisi de 13, yalnızca topolojik 23, yalnızca metrik 5, hiçbiri 9. Sonuca bakılarak seçilen eski demo (seed 15) silindi.
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
 - **Teslim kuralları (duyuru, 26.12.2026):** rapor IEEE şablonunda, 5–8 sayfa, katkılar bölümü zorunlu; en fazla 7 dk video, herkes konuşur, YouTube linki `.txt` içinde; slaytlar `.pdf`; kod tek `.zip`. Derste canlı sunum yok, yalnızca Q&A. Teslim tarihi duyuru metninde yoktu, teyit edilecek.

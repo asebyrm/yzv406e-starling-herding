@@ -1,6 +1,6 @@
 # CLAUDE.md — context for anyone (or any Claude) working in this repo
 
-YZV406E Robotics (İTÜ, Fall 2026) term project, 3 people. The team writes in
+YZV406E Robotics (İTÜ, Fall 2026) term project, 2 people. The team writes in
 Turkish; code, comments and the report are in English. Scope = the project
 proposal (10.11.2026). What the project is: [README.md](README.md). Every
 decision and number: [docs/NOTES.md](docs/NOTES.md) — keep numbers only there.
@@ -9,9 +9,8 @@ decision and number: [docs/NOTES.md](docs/NOTES.md) — keep numbers only there.
 
 | Part | Owner | Folder |
 |---|---|---|
-| Simulator core, E1 (starling rule: 2×2 design + k sweep) | Ahmet Selim Bayram | `herding_sim/`, `experiments/e1_starling/` |
+| Simulator core, E1 (starling rule: 2×2 design + k sweep), E3 (concave obstacle, stuck runs), shared scripts and statistics | Ahmet Selim Bayram | `herding_sim/`, `experiments/e1_starling/`, `experiments/e3_concave_obstacle/`, `scripts/` |
 | E2 (sensing range sweeps, lost evaders), ROS 2/RViz and the Gazebo test | Mehmet Karakuzu | `experiments/e2_sensing_range/`, `ros2_ws/` |
-| E3 (U-shaped obstacle, stuck runs), shared scripts and statistics | Ramazan Hoşgör | `experiments/e3_concave_obstacle/`, `scripts/` |
 | Baseline reproduction, final report, presentation (30.12.2026) | everyone | `results/`, `report/`, `presentation/` |
 
 Tasks for each member are GitHub issues.
