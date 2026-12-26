@@ -39,7 +39,7 @@ experiments/
   e3_concave_obstacle/  E3, U-shaped obstacle        (Ramazan Hoşgör)
 ros2_ws/                ROS 2 nodes: the swarm in RViz, two-wheeled robots in Gazebo
 report/                 final report (LaTeX)
-presentation/           slides, demo, RViz and Gazebo videos
+presentation/           slides, narration (script.md), demo, RViz and Gazebo videos
 results/                baseline outputs (Fig. 9, example GIF)
 docs/NOTES.md           decisions, numbers, notes for the report
 ```

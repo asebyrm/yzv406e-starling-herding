@@ -15,7 +15,7 @@ from run_e3 import HERE, RULES
 from herding_sim import PAPER_START_DISTANCE, Params, Simulation, concave_obstacle
 
 TIMES = [1, 5, 20]     # [s]
-fig, axes = plt.subplots(2, 3, figsize=(5.4, 3.5), sharex=True, sharey=True)
+fig, axes = plt.subplots(2, 3, figsize=(5.4, 3.65), sharex=True, sharey=True)
 wall = np.array(concave_obstacle(0.1))
 for row, rule in zip(axes, ("SAC metric", "NLA")):
     s = Simulation(Params(n_herders=5, seed=0, obstacles=concave_obstacle(0.1),
@@ -29,5 +29,5 @@ for row, rule in zip(axes, ("SAC metric", "NLA")):
         ax.scatter(*s.Y.T, s=4, c="#2c2c2a", zorder=3)
         ax.set(xlim=(-5.5, 19), ylim=(-10.5, 10.5), aspect="equal", xticks=[], yticks=[])
         ax.set_title(f"{rule}, t = {t} s", fontsize=9)
-fig.tight_layout(pad=.4)
+fig.tight_layout(pad=.4, h_pad=1.2)
 fig.savefig(os.path.join(HERE, "results", "e3_snapshots.png"), dpi=220)

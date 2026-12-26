@@ -177,9 +177,8 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 
 ## 9. Teslimler, video ve demo
 
-- Yan yana demo: `python scripts/demo_side_by_side.py`. `presentation/demo_side_by_side.mp4` eski demodur (seed 15, eski ortam); yerine yenisi çekilecek.
-- **Seçim kuralı (12.12.2026, sonuçlara bakmadan):** 3 gütücü, ilk dört seed (0, 1, 2, 3); her satır bir seed, solda metrik, sağda topolojik gütücü. Başarısız ya da kilitlenen bir koşu çıkarsa da gösterilir. Ekranın altında bütün 50 E1 seed'inin özeti yazar (`e1_runs.csv`'den). Önceki demo seed 15'i sonuca bakarak seçmişti; bırakıldı.
-- **Video en sonda:** herkes sonuçlarını bitirince, raporun sayılarının üretildiği bilgisayarda çekilecek. E2 ve E3 kendi demolarını eklemek isterse seçim kuralını önceden buraya yazsın.
+- **Slaytlar ve metin (26.12.2026):** `presentation/slides.pptx` (ve `.pdf`), konuşma metni `presentation/script.md` (6:30; Ahmet 3:45, Mehmet 2:45). İkisi de `presentation/build/build_slides.js` ile üretilir; grafikler sonuç dosyalarından gelir.
+- **Demo:** `presentation/demo_seeds0-3.mp4` (`scripts/demo_side_by_side.py`, 20 s, 50 kat hızlı). **Seçim kuralı sonuçlardan önce sabitlendi:** 3 gütücü, ilk dört seed (0–3); üstte metrik, altta topolojik. Sonuç: seed 0 ve 2'de ikisi de başarılı (topolojik daha hızlı), seed 1'de yalnızca topolojik, seed 3'te yalnızca metrik. 50 seed'in tamamı: ikisi de 13, yalnızca topolojik 23, yalnızca metrik 5, hiçbiri 9. Sonuca bakılarak seçilen eski demo (seed 15) silindi.
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
 - **Teslim kuralları (duyuru, 26.12.2026):** rapor IEEE şablonunda, 5–8 sayfa, katkılar bölümü zorunlu; en fazla 7 dk video, herkes konuşur, YouTube linki `.txt` içinde; slaytlar `.pdf`; kod tek `.zip`. Derste canlı sunum yok, yalnızca Q&A. Teslim tarihi duyuru metninde yoktu, teyit edilecek.
 

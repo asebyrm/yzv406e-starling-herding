@@ -1,19 +1,20 @@
 """Live demo: metric vs topological herders on the same starts (E1's main result).
 
-Left column: the paper's herder (outmost evader among all evaders within R_h).
-Right column: topological herder (outmost evader among the k_h = 7 nearest).
-Each row is one seed: same evaders, same number of herders on both sides.
+Top row: the paper's herder (outmost evader among all evaders within R_h).
+Bottom row: topological herder (outmost evader among the k_h = 7 nearest).
+Each column is one seed: same evaders, same number of herders in both rows.
 
 Seed rule, fixed before looking at any result: the first four seeds (0-3).
 They are not chosen by outcome, so failures and deadlocks stay in the demo.
 Below the panels the demo prints the outcome over all 50 E1 seeds, read from
-experiments/e1_starling/results/e1_runs.csv, so the four rows can be seen
+experiments/e1_starling/results/e1_runs.csv, so the four columns can be seen
 against the whole distribution.
 
 Live window (for the presentation):
     python scripts/demo_side_by_side.py
 Save a backup video instead (needs ffmpeg for .mp4; .gif works without it):
-    python scripts/demo_side_by_side.py --save presentation/demo_side_by_side.mp4
+    python scripts/demo_side_by_side.py --steps-per-frame 20 --fps 25 \\
+        --save presentation/demo_seeds0-3.mp4
 
 The outcome of a seed can differ between machines (the model is chaotic);
 the run prints how each panel ended.
@@ -72,9 +73,8 @@ def main():
     # one view box for all panels; it only grows, so agents that wander
     # off (e.g. herders chasing a straggler) stay in sight
     box = [[-14.0, 22.0], [-16.0, 16.0]]
-    rows = len(a.seeds)
-    fig, axes = plt.subplots(rows, 2, figsize=(9, 3.1 * rows + 0.8), squeeze=False)
-    axes = axes.ravel()
+    fig, axes = plt.subplots(2, len(a.seeds), figsize=(12.8, 5.2), squeeze=False)
+    axes = axes.T.ravel()              # metric, topological, metric, ...
     artists = []
     for ax, sim in zip(axes, sims):
         ax.add_patch(plt.Circle(sim.c, sim.p.goal_radius, color="#1D9E75", alpha=0.15, lw=0))
@@ -83,19 +83,19 @@ def main():
         he = ax.scatter(*sim.X.T, s=60, facecolors="none", edgecolors="#D85A30",
                         linewidths=1.4, marker="^", zorder=2)
         ev = ax.scatter(*sim.Y.T, s=6, c="#2C2C2A", zorder=3)
-        txt = ax.text(0.02, 0.96, "", transform=ax.transAxes, va="top", fontsize=9)
+        txt = ax.text(0.02, 0.96, "", transform=ax.transAxes, va="top", fontsize=10)
         ax.set_aspect("equal"); ax.set_xlim(*box[0]); ax.set_ylim(*box[1])
         ax.set_xticks([]); ax.set_yticks([])
         artists.append((ev, he, txt))
-    axes[0].set_title(f"Metric herders (paper)", fontsize=11)
-    axes[1].set_title(f"Topological herders (k = {a.k_h})", fontsize=11)
+    axes[0].set_ylabel("Metric (paper)", fontsize=12)
+    axes[1].set_ylabel(f"Topological (k = {a.k_h})", fontsize=12)
     for r, seed in enumerate(a.seeds):
-        axes[2 * r].set_ylabel(f"seed {seed}", fontsize=10)
+        axes[2 * r].set_title(f"seed {seed}", fontsize=11)
     seeds_txt = ", ".join(map(str, a.seeds))
     fig.suptitle(f"{a.herders} herders, 100 evaders; seeds {seeds_txt} "
-                 f"(fixed in advance, not chosen by result)", fontsize=11)
-    fig.text(0.5, 0.005, e1_summary(a.herders), ha="center", va="bottom", fontsize=10)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+                 f"(fixed in advance, not chosen by result)", fontsize=13)
+    fig.text(0.5, 0.005, e1_summary(a.herders), ha="center", va="bottom", fontsize=12)
+    fig.tight_layout(rect=(0, 0.05, 1, 0.97), h_pad=.6, w_pad=.6)
 
     n_frames = int(a.max_time / (sims[0].p.dt * a.steps_per_frame)) + 1
 
@@ -114,7 +114,7 @@ def main():
                 ax.set_xlim(*box[0]); ax.set_ylim(*box[1])
         for i, (sim, (ev, he, txt)) in enumerate(zip(sims, artists)):
             if done[i] is None:
-                for _ in range(a.steps_per_frame):
+                for _ in range(min(a.steps_per_frame, round(a.max_time / sim.p.dt) - sim.t)):
                     sim.step()
                     if sim.in_goal().all():
                         done[i] = sim.t * sim.p.dt
@@ -135,7 +135,7 @@ def main():
                 matplotlib.rcParams["animation.ffmpeg_path"] = imageio_ffmpeg.get_ffmpeg_exe()
             except ImportError:
                 pass
-        anim.save(a.save, fps=a.fps, dpi=100)
+        anim.save(a.save, fps=a.fps, dpi=150)
     else:
         plt.show()
     for lab, d in zip(labels, done):
