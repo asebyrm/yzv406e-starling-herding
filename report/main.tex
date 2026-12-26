@@ -282,8 +282,11 @@ run. Every 0.1\,s the model computes a desired velocity $\mathbf{u}$ for each
 robot from the measured positions. With the angle $e$ from the robot's heading
 to $\mathbf{u}$, the robot gets the forward speed
 $\norm{\mathbf{u}}\max(0,\cos e)$ and the turning speed $5e$, at most
-6\,rad/s. These gains and the acceleration limits (4\,m/s$^2$,
-40\,rad/s$^2$) are our choice. Evaders start at least 0.3\,m apart and all
+6\,rad/s. The turning rule is that of the paper's real robots, which turn at
+$e/0.2$\,s~\cite{primary}. Two things differ: those robots drive at a constant
+speed, ours slow down while they face the wrong way; and those turn at most at
+0.83\,rad/s, so ours are much more agile. The turning limit and the acceleration
+limits (4\,m/s$^2$, 40\,rad/s$^2$) are our choice. Evaders start at least 0.3\,m apart and all
 headings are random. We compare 20 seeds per setting with point-mass runs from
 the same start positions.
 
@@ -518,8 +521,8 @@ because the paper writes it out, not because of these numbers.
 
 All results except the Gazebo test come from a point-mass simulation without
 collisions, and none include sensor noise. The Gazebo test has only 20 evaders
-and 20 runs per setting, uses robot gains that we chose, and does not repeat
-exactly from run to run. With 50 runs a success rate is uncertain by up to about $\pm0.13$;
+and 20 runs per setting, uses only metric herders and robots that turn much
+faster than those of~\cite{primary}, and does not repeat exactly from run to run. With 50 runs a success rate is uncertain by up to about $\pm0.13$;
 earlier runs of the 3-herder baseline in two other environments gave 0.14 and
 0.28 instead of 0.36. The SAC results hold for equal weights. The obstacle is
 read off a figure, and its wall still leaks: 1--2 evaders cross it per run with
@@ -542,7 +545,7 @@ rule: with four herders no run succeeds at $R_e=1.5$\,m and every run does from
 Two questions stay open: why the topological herder helps as much as it does,
 and how the SAC weights decide whether a herd gets stuck. Next steps are a
 sweep of $k_h$ and of the SAC weights, topological herders at the obstacle, and
-a Gazebo test with 100 evaders, starling-like evaders and sensor noise.
+a Gazebo test with topological herders, 100 evaders and sensor noise.
 
 \section{Team Roles and Individual Contributions}
 

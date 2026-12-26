@@ -218,7 +218,7 @@ Düğüm dersin Pixi/RoboStack ortamında (ROS 2 Jazzy) ilk denemede derlendi ve
 5 gütücü + 20 metrik kaçan, iki tekerlekli robot (yarıçap 10 cm), ROS 2 Jazzy + gz-sim 8.10. Betik: `run_gazebo.py`; dönüşüm ve robot modeli: `herding_ros/robots.py`.
 
 **Kararlar**
-- **Hız dönüşümü:** `v = |u|·max(0, cos e)`, `ω = 5e` (en fazla 6 rad/s), `e` = robotun yönü ile istenen hız arasındaki açı. Makalenin gerçek robot dönüşümünün formülüne ulaşıp karşılaştırmadık; bu standart biçim bizim seçimimiz. İvme sınırları 4 m/s² ve 40 rad/s².
+- **Hız dönüşümü:** `v = |u|·max(0, cos e)`, `ω = 5e` (en fazla 6 rad/s), `e` = robotun yönü ile istenen hız arasındaki açı. Dönme kuralı makalenin gerçek robotlarıyla aynı: `ω = δθ/Δt`, `Δt = 0.2 s`, yani `5·δθ` (makale s. 1718). Farklar: makalenin robotları sabit hızla gidiyor (bizimki yanlış yöne bakarken yavaşlıyor) ve en fazla 47.75°/s = 0.83 rad/s dönüyor (bizimki 6 rad/s, çok daha çevik). İvme sınırları 4 m/s² ve 40 rad/s².
 - **Ayar seçimi** Gazebo koşularından önce commit'lendi: en iyi = en yüksek başarı, sonra en kısa süre (metrik, R_e = 4); en kötü = en düşük başarı, sonra en uzun süre, sonra en çok kayıp (metrik, R_e = 1.5). Ara nokta olarak makalenin ayarı.
 - Kaçanlar başta en az 0.3 m aralıklı (robotlar üst üste binemez), başlangıç yönleri rastgele. Karşılaştırma için aynı başlangıç konumlarıyla nokta-kütle koşuları yapıldı.
 - Hedef kafesi hız sınırı olarak uygulanıyor; giren kaçan sınırın 0.1 m içinde tutuluyor.
