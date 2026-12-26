@@ -1,0 +1,6 @@
+started: 2026-12-26 15:28
+base commit: e9eabe0 + E2 files
+machine: macOS-26.7.3-arm64-arm-64bit
+python: 3.10.11
+numpy: 2.2.6
+scipy: 1.15.3
