@@ -5,6 +5,6 @@ their experiment; the individual contributions section is required by the course
 
 Build: `cd report && tectonic main.tex`. Figure 1 comes from `scripts/draw_method.py`.
 
-**Gazebo screenshots (Mehmet):** save them as `figures/gazebo_worst.png`,
-`figures/gazebo_paper.png` and `figures/gazebo_best.png` (4:3). They replace the grey
-boxes in Fig. 6 by themselves.
+**Gazebo stills (Fig. 6):** `figures/gazebo_{worst,paper,best}.png` come from the Gazebo
+video (`scripts/gazebo_stills.py`: last frame of each part). Better ones (4:3) can
+replace them under the same names.

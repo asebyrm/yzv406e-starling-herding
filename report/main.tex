@@ -8,7 +8,6 @@
 \usepackage{textcomp}
 \usepackage{xcolor}
 \usepackage{booktabs}
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \begin{document}
 
@@ -462,17 +461,17 @@ Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
 \end{tabular}
 \end{table}
 
-% Mehmet: put gazebo_worst.png, gazebo_paper.png and gazebo_best.png (4:3) into
-% report/figures/. Each one replaces its grey box; nothing to change here.
-\newcommand{\gazeboshot}[1]{\IfFileExists{figures/gazebo_#1.png}%
-{\includegraphics[width=.31\textwidth,height=.2325\textwidth,keepaspectratio]{figures/gazebo_#1.png}}%
-{\fcolorbox{gray}{gray!12}{\parbox[c][.22\textwidth][c]{.297\textwidth}{\centering\todo{gazebo\_#1.png}}}}}
+% stills from scripts/gazebo_stills.py; to use others, replace the three files (4:3)
 \begin{figure*}[t]
 \centering
-\gazeboshot{worst}\hfill\gazeboshot{paper}\hfill\gazeboshot{best}
-\caption{Gazebo test with 5 herders and 20 evaders as two-wheeled robots. Left:
-worst setting ($R_e=1.5$\,m); middle: the paper's setting ($R_e=2$\,m); right:
-best setting ($R_e=4$\,m).}
+\includegraphics[width=.32\textwidth]{figures/gazebo_worst.png}\hfill
+\includegraphics[width=.32\textwidth]{figures/gazebo_paper.png}\hfill
+\includegraphics[width=.32\textwidth]{figures/gazebo_best.png}
+\caption{Gazebo test, seed 0, seen from above; red: herders, green: evaders, blue:
+goal. Left: worst setting ($R_e=1.5$\,m), not finished after 200\,s; the circled
+evader is out of every herder's range, and not all robots are in view. Middle: the
+paper's setting ($R_e=2$\,m) and right: best setting ($R_e=4$\,m), both at the end of
+the run.}
 \label{fig:gazebo}
 \end{figure*}
 
