@@ -76,6 +76,28 @@ two_panels([(lab, c, mk, ls, 2.8, RE, [stat([r for r in e2 if r["evaders"] == ev
                                        ("Starling-like evaders", GREEN, "s", "--", "starling"))],
            "Evader range $R_e$ [m]", [1.5, 2, 3, 4], "e2.png", (8.2, 3.9))
 
+# one-panel charts of the story slides
+fig, ax = plt.subplots(figsize=(6.6, 4.6))
+for dx, lab, col, he in ((-.19, "Paper's herder", GREY, "metric"), (.19, "Our herder (7 nearest)", RED, "topological")):
+    s = np.array([stat([r for r in e1 if (r["evaders"], r["herders_rule"], int(r["m"])) == ("metric", he, m)]) for m in M])
+    ax.bar(np.array(M) + dx, 100 * s[:, 0], .36, color=col, label=lab, yerr=100 * s[:, 1:3].T, capsize=4, ecolor=INK, error_kw=dict(lw=1.3))
+ax.set(xlabel="Number of herders", xticks=M, ylim=(0, 105), yticks=[0, 50, 100], yticklabels=["0%", "50%", "100%"])
+ax.set_title("Runs that succeed", size=17)
+fig.legend(frameon=False, loc="lower center", ncol=2, fontsize=15)
+fig.tight_layout(rect=(0, .08, 1, 1))
+fig.savefig(os.path.join(OUT, "e1_story.png"), dpi=200)
+
+fig, ax = plt.subplots(figsize=(5.6, 4.2))
+for lab, c, mk, ls, ev in (("Paper's evaders", GREY, "o", "-", "metric"), ("Starling-like evaders", GREEN, "s", "--", "starling")):
+    s = np.array([stat([r for r in e2 if r["evaders"] == ev and float(r["R_e"]) == x
+                        and abs(float(r["R_h"]) - 1.5 * x) < 1e-9]) for x in RE])
+    ax.errorbar(RE, 100 * s[:, 0], yerr=100 * s[:, 1:3].T, color=c, marker=mk, ls=ls, lw=2.8, ms=8, capsize=3, elinewidth=1.4, label=lab)
+ax.set(xlabel="How far an evader sees [m]", xticks=RE, xticklabels=["1.5", "2", "3", "4"], ylim=(-4, 106), yticks=[0, 50, 100], yticklabels=["0%", "50%", "100%"])
+ax.set_title("Runs that succeed", size=17)
+ax.legend(frameon=False, loc="lower right", fontsize=15)
+fig.tight_layout()
+fig.savefig(os.path.join(OUT, "e2_story.png"), dpi=200)
+
 # last frame of the demo video
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i",
                 os.path.join(HERE, "..", "demo_seeds0-3.mp4"),

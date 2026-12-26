@@ -1,6 +1,7 @@
 // Builds presentation/slides.pptx and presentation/script.md.
 //   python presentation/build/make_figures.py
 //   python presentation/build/make_clips.py
+//   python presentation/build/make_story_clips.py open|close|run|scope
 //   (cd presentation/build && npm install pptxgenjs && node build_slides.js)
 // The text spoken on each slide is the `say` field: it goes into the speaker
 // notes and into script.md.
@@ -16,8 +17,8 @@ const p = new pptxgen();
 p.layout = "LAYOUT_WIDE";                       // 13.33 x 7.5 in
 p.title = "Herding a Starling-Like Flock";
 p.theme = { headFontFace: "Cambria", bodyFontFace: "Calibri" };
-p.defineSlideMaster({ title: "DARK", background: { color: DARK }, objects: [
-  { placeholder: { options: { name: "title", type: "title", x: .8, y: 2.0, w: 11.7, h: 1.1, fontSize: 48, bold: true, color: WHITE, align: "left", margin: 0 }, text: "" } } ] });
+p.defineSlideMaster({ title: "PHOTO", background: { color: "0A0F14" }, objects: [
+  { placeholder: { options: { name: "title", type: "title", x: .8, y: 4.8, w: 11.7, h: .9, fontSize: 48, bold: true, color: WHITE, align: "left", valign: "middle", margin: 0 }, text: "" } } ] });
 p.defineSlideMaster({ title: "CONTENT", background: { color: WHITE },
   objects: [
     { placeholder: { options: { name: "title", type: "title", x: .6, y: .62, w: 12.1, h: .8, fontSize: 32, bold: true, color: DARK, align: "left", valign: "top", margin: 0 }, text: "" } },
@@ -35,9 +36,13 @@ function slide(meta, draw) {
   if (meta.say) meta.sec = Math.round(countWords(meta.say) / WPM * 60) + 2;   // +2 s to change slides
   deck.push(meta);
   click = steps = 0;
-  const s = p.addSlide({ masterName: meta.dark ? "DARK" : "CONTENT" });
+  const s = p.addSlide({ masterName: meta.photo ? "PHOTO" : "CONTENT" });
+  if (meta.photo) {                              // a slowly zooming photo behind the text
+    video(s, F(meta.photo + ".mp4"), meta.photo + "_poster.jpg", 0, 0, 13.333, 7.5, "Photo of a starling flock at sunset");
+    T(s, meta.credit, 6.7, 7.12, 6.4, .25, { fontSize: 10, color: "A9B4BA", align: "right" });
+  }
   s.addText(meta.title, { placeholder: "title" });
-  if (!meta.dark) s.addText(meta.section.toUpperCase(), { x: .6, y: .3, w: 9, h: .28, fontSize: 13, bold: true, color: RED, charSpacing: 1.5, margin: 0, isTextBox: true });
+  if (!meta.photo) s.addText(meta.section.toUpperCase(), { x: .6, y: .3, w: 9, h: .28, fontSize: 13, bold: true, color: RED, charSpacing: 1.5, margin: 0, isTextBox: true });
   if (meta.say) s.addNotes(`${meta.who} (~${meta.sec} s)\n\n${meta.say}`);
   draw(s);
 }
@@ -50,7 +55,7 @@ const card = (s, x, y, w, h, fill = SOFT) => s.addShape(p.ShapeType.roundRect, {
 const img = (s, f, x, y, w, h, alt) => s.addImage({ objectName: nm("image"), path: F(f), x, y, w, h, sizing: { type: "contain", w, h }, altText: alt });
 // a video that starts by itself when the slide opens; the PDF shows the poster
 const video = (s, file, poster, x, y, w, h, alt) => STATIC ? img(s, poster, x, y, w, h, alt) : s.addMedia({ type: "video", path: file, x, y, w, h, altText: alt,
-  cover: "data:image/png;base64," + fs.readFileSync(F(poster)).toString("base64"), objectName: nm("video") });
+  cover: `data:image/${poster.endsWith("jpg") ? "jpeg" : "png"};base64,` + fs.readFileSync(F(poster)).toString("base64"), objectName: nm("video") });
 function item(s, n, head, body, x, y, w, col = RED) {
   s.addText(n, { objectName: nm("dot"), shape: p.ShapeType.ellipse, x, y, w: .55, h: .55, fontSize: 16, bold: true, color: WHITE, fill: { color: col }, align: "center", valign: "middle", margin: 0 });
   T(s, [{ text: head, options: { bold: true, fontSize: 20, breakLine: true } }, { text: body, options: { fontSize: 18 } }], x + .75, y - .02, w - .75, 1.25);
@@ -61,162 +66,160 @@ function stat(s, big, label, x, y, w, h, col) {
   T(s, label, x + .25, y + .92, w - .5, h - 1.0, { fontSize: 17 });
 }
 
-slide({ dark: true, title: "Herding a Starling-Like Flock", section: "Title", who: "Ahmet",
-  say: "Hello. We study how a few robots can herd a large group when every agent looks only at its nearest neighbours." },
+slide({ photo: "starlings_open", credit: "Photo: Tanya Hart, CC BY-SA 2.0, Wikimedia Commons (cropped, darkened)", title: "Herding a Starling-Like Flock", section: "Title", who: "Ahmet",
+  say: "On winter evenings, thousands of starlings turn together in the sky. No bird leads. Each one reacts to only about seven neighbours. [click] We gave this idea to a herd, and to the robots that guide it." },
   s => {
-    T(s, "Topological neighbourhoods for distributed multi-robot herding", .8, 3.2, 11.5, .6, { fontSize: 24, color: MINT });
-    T(s, "Ahmet Selim Bayram · Mehmet Karakuzu", .8, 5.6, 11.5, .45, { fontSize: 20, bold: true, color: WHITE });
-    T(s, "YZV406E Robotics · Istanbul Technical University", .8, 6.08, 11.5, .4, { fontSize: 18, color: MINT });
+    click = ++steps;
+    T(s, "What if robots looked at only seven neighbours?", .8, 5.72, 11.5, .5, { fontSize: 24, italic: true, color: MINT });
+    T(s, [{ text: "Ahmet Selim Bayram · Mehmet Karakuzu", options: { bold: true, color: WHITE } }, { text: "     YZV406E Robotics · Istanbul Technical University", options: { color: MINT } }], .8, 6.4, 11.5, .4, { fontSize: 18 });
   });
 
-slide({ title: "A few robots must move a large group they cannot control", section: "Introduction and motivation", who: "Mehmet",
-  say: "In robotic herding, a few robots, the herders, bring a large group of agents, the evaders, into a goal region. [click] The herders cannot control the evaders. The evaders only run away from them. [click] There is no central controller and no communication, [click] so each herder decides alone. This is useful for guiding animals or simple robots. Our standard task has one hundred evaders and up to five herders." },
+slide({ title: "How can a few robots move a crowd they cannot control?", section: "Introduction and motivation", who: "Mehmet",
+  say: "Here is the problem. A few robots, the herders, must bring a large group, the evaders, into a goal. [click] They cannot control the evaders. They can only come close, and the evaders run away. [click] There is no leader and no communication, so every herder decides alone. Such robots could guide animals, or keep them away from sensitive areas." },
   s => {
-    step(() => item(s, "1", "Herders push, evaders flee", "Herders cannot steer the evaders directly.", .6, 1.95, 5.3));
-    step(() => item(s, "2", "No leader, no messages", "No central controller, no communication.", .6, 3.4, 5.3));
-    step(() => item(s, "3", "Local decisions", "Each herder uses only what it senses.", .6, 4.85, 5.3));
-    img(s, "scene.png", 6.4, 1.75, 6.3, 3.565, "Start of a run: goal circle, 100 evaders 12 m away and three herders behind them");
-    T(s, "Start of a run: 100 evaders, goal radius 5 m", 6.4, 5.6, 6.3, .4, { fontSize: 16, color: GREY, italic: true, align: "center" });
+    video(s, F("herding_run.mp4"), "herding_run_poster.png", .5, 1.55, 6.9, 5.175, "Video: four herders bring 100 evaders into the goal");
+    T(s, "One real run, sped up", .5, 6.66, 6.9, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    T(s, [{ text: "▲ ", options: { color: RED } }, { text: "herders     " }, { text: "● ", options: { color: INK } }, { text: "evaders     " }, { text: "● ", options: { color: MINT } }, { text: "goal" }], 7.9, 1.85, 4.9, .45, { fontSize: 20 });
+    step(() => item(s, "1", "Push, don't steer", "Herders come close; evaders run away.", 7.9, 2.85, 4.9));
+    step(() => item(s, "2", "Everyone decides alone", "No leader, no messages, only what each robot sees.", 7.9, 4.35, 4.9));
   });
 
-slide({ title: "Outmost push: always push the evader farthest from the goal", section: "Background and related work", who: "Mehmet",
-  say: "Earlier methods use formations, or switch between collecting and driving. We build on outmost push by Zhang and colleagues, from 2024. [click] A herder looks at the evaders within three metres, [click] picks the one farthest from the goal, [click] and moves just behind it. That evader then runs towards the goal. This single rule collects and drives the herd at the same time. The authors released no code, so we reimplemented the method." },
+slide({ title: "The paper's answer: push the one farthest from the goal", section: "Background and related work", who: "Mehmet",
+  say: "Earlier methods surround the herd, or switch between collecting and driving. In 2024, Zhang and colleagues found something simpler: outmost push. [click] A herder looks around, [click] picks the evader farthest from the goal, [click] and moves just behind it. The evader runs towards the goal. The authors released no code, so we rebuilt the method." },
   s => {
     img(s, "outmost.png", .5, 1.75, 6.9, 3.57, "A herder, its sensing range, the outmost evader and the steering point behind it");
-    step(() => item(s, "1", "Look", "Find the evaders within 3 m.", 7.8, 1.9, 5));
-    step(() => item(s, "2", "Pick", "Take the one farthest from the goal.", 7.8, 3.1, 5));
-    step(() => item(s, "3", "Push", "Move 0.4 m behind it, so it flees towards the goal.", 7.8, 4.3, 5));
-    T(s, [{ text: "Related: ", options: { bold: true } }, { text: "formations (Lien 2005, Song 2021), collect-and-drive (Strömbom 2014).  " }, { text: "Base method: ", options: { bold: true } }, { text: "Zhang et al., IEEE T-RO 2024; no code released." }], .6, 6.1, 12.1, .7, { fontSize: 16, color: GREY });
+    step(() => item(s, "1", "Look", "Which evaders can I see?", 7.9, 1.95, 4.9));
+    step(() => item(s, "2", "Pick", "The one farthest from the goal.", 7.9, 3.15, 4.9));
+    step(() => item(s, "3", "Push", "Go just behind it. It runs to the goal.", 7.9, 4.35, 4.9));
+    T(s, [{ text: "The paper: ", options: { bold: true } }, { text: "Zhang et al., IEEE T-RO 2024.  " }, { text: "Before it: ", options: { bold: true } }, { text: "formations (Lien 2005, Song 2021), collect and drive (Strömbom 2014)." }], .6, 6.2, 12.1, .4, { fontSize: 16, color: GREY });
   });
 
-slide({ title: "The gap: outmost push with a starling's seven neighbours", section: "Research gap and objectives", who: "Ahmet",
-  say: "Here is the gap. In the paper, an evader reacts to one or two neighbours, or to everyone in range. But a starling reacts to about seven nearest neighbours, however dense the flock is. Values in between were not tested. So we ask three things. [click] Does the starling rule work? [click] How much does the sensing range matter? [click] And does a medium number of neighbours help at an obstacle?" },
+slide({ title: "Our question: what if they looked at only seven?", section: "Research gap and objectives", who: "Ahmet",
+  say: "But who reacts to whom? In the paper, an evader follows one or two neighbours, or everyone it can see. And a herder considers every evader it can see. [click] Starlings are in between: about seven. The paper did not test that. [click] So we asked: what happens when the evaders look at only seven neighbours? And what happens when the herders do?" },
   s => {
-    card(s, .6, 1.75, 4.6, 4.9, DARK);
-    T(s, "≈ 7", .95, 2.0, 4, 1.5, { fontSize: 80, bold: true, color: GOLD, fontFace: "Cambria" });
-    T(s, "nearest neighbours: what a starling reacts to, however dense the flock (Ballerini et al., 2008)", .95, 3.7, 3.9, 1.3, { fontSize: 19, color: WHITE });
-    T(s, "Tested before: 1–2, or everyone in range", .95, 5.5, 3.9, .8, { fontSize: 18, bold: true, color: MINT });
-    [["E1", GREEN, "Does the starling rule work?", "For evaders, for herders, and for k = 3, 7, 15"],
-     ["E2", PURPLE, "How much does the sensing range matter?", "Success, time and lost evaders"],
-     ["E3", RED, "Does a medium k help at a concave obstacle?", "Getting stuck against breaking apart"]].forEach(([n, c, h, b], i) => {
-      step(() => {
-        card(s, 5.6, 1.75 + i * 1.7, 7.1, 1.5);
-        item(s, n, h, b, 5.85, 2.02 + i * 1.7, 6.7, c);
+    s.addShape(p.ShapeType.line, { objectName: nm("line"), x: 2.2, y: 2.85, w: 8.9, h: 0, line: { color: "C9D3D7", width: 3 } });
+    const node = (x, d, big, col, size) => s.addText(big, { objectName: nm("dot"), shape: p.ShapeType.ellipse, x: x - d / 2, y: 2.85 - d / 2, w: d, h: d, fontSize: size, bold: true, color: WHITE, fill: { color: col }, align: "center", valign: "middle", margin: 0, fontFace: "Cambria" });
+    const under = (x, a, b, col) => T(s, [{ text: a, options: { bold: true, fontSize: 20, color: col, breakLine: true } }, { text: b, options: { fontSize: 18 } }], x - 1.9, 3.95, 3.8, .85, { align: "center" });
+    node(2.2, 1.4, "1–2", GREY, 28); under(2.2, "The paper", "one or two neighbours", GREY);
+    node(11.1, 1.4, "all", GREY, 28); under(11.1, "The paper", "everyone in sight", GREY);
+    step(() => { node(6.65, 1.9, "≈ 7", GOLD, 44); under(6.65, "Starlings", "Ballerini et al., 2008", "9A6E00"); });
+    step(() => {
+      [["E", GREEN, "Evaders that follow 7", "Does the herd still move well?"], ["H", RED, "Herders that consider 7", "Do they push better, or worse?"]].forEach(([n, c, h, b], i) => {
+        card(s, .6 + i * 6.2, 5.25, 5.9, 1.35);
+        item(s, n, h, b, .9 + i * 6.2, 5.55, 5.4, c);
       });
     });
   });
 
-slide({ title: "Our change: same range, but only the k nearest agents", section: "Methodology", who: "Ahmet",
-  say: "Our change is small. The sensing range stays the same, but an agent uses only its seven nearest neighbours inside it. [click] A starling-like evader does this when it moves towards the group. [click] A topological herder does it when it picks its target: here it takes a close evader instead of one at the far end. Everything else stays as in the paper. [click] We wrote the simulator in Python with the paper's parameters. The paper gives no weights for its flocking rule, called SAC, so we use equal weights." },
+slide({ title: "Our scope: a flat field, one goal, one hundred evaders", section: "Scope of the problem", who: "Mehmet",
+  say: "Here is the scope. [click] We work on a flat, two-dimensional field. [click] One hundred evaders start twelve metres from the centre of a goal that is ten metres wide. [click] Two to five herders must bring in every single one. The field is open, except in one test with an obstacle." },
+  s => {
+    img(s, "scope.png", .5, 1.6, 7.4, 4.9, "Start of a run: goal 10 m wide, 100 evaders 12 m from its centre, two to five herders");
+    step(() => item(s, "1", "Two dimensions", "Herders and evaders move on a plane.", 8.2, 1.8, 4.6, GREEN));
+    step(() => item(s, "2", "One herd, one goal", "100 evaders; only the herders know the goal.", 8.2, 3.0, 4.6, GREEN));
+    step(() => {
+      item(s, "3", "Few herders, all evaders", "Success means that all 100 are in.", 8.2, 4.3, 4.6, GREEN);
+      T(s, "Open field; one test adds an obstacle, one uses wheeled robots in Gazebo", 8.2, 5.65, 4.6, .8, { fontSize: 16, color: GREY, italic: true });
+    });
+  });
+
+slide({ title: "Our change: same eyes, but only the seven nearest count", section: "Methodology", who: "Ahmet",
+  say: "Our change is small. Left is the paper, right is ours. Everyone sees as far as before, but only the seven nearest count. [click] For an evader, this decides whom it follows. [click] For a herder, whom it pushes. The paper's herder goes to the far end of the herd; ours takes an evader close by. [click] The rest stays as in the paper, in our own Python simulator. The paper gives no weights for its flocking rule, so ours are equal." },
   s => {
     T(s, "Paper: everyone in range", .6, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: GREY, align: "center" });
-    T(s, "Ours: the 7 nearest in range", 4.1, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: DARK, align: "center" });
+    T(s, "Ours: the 7 nearest in range", 4.1, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: RED, align: "center" });
     step(() => {
       img(s, "method_evader.png", .6, 2.02, 6.9, 2.3, "An evader uses all neighbours in range (left) or only the 7 nearest (right)");
-      item(s, "E", "Starling-like evader", "Moves towards its 7 nearest neighbours within 2 m.", 7.9, 2.5, 4.9, GREEN);
+      item(s, "E", "Starling-like evader", "Follows its 7 nearest neighbours.", 7.9, 2.55, 4.9, GREEN);
     });
     step(() => {
       img(s, "method_herder.png", .6, 4.45, 6.9, 2.3, "The same herder picks the outmost evader of all it sees (left) or of the 7 nearest (right)");
-      item(s, "H", "Topological herder", "Picks its target (yellow) among the 7 nearest evaders within 3 m.", 7.9, 4.45, 4.9, RED);
+      item(s, "H", "Topological herder", "Picks its target (yellow) among the 7 nearest evaders.", 7.9, 4.45, 4.9, RED);
     });
-    step(() => item(s, "S", "Simulator", "Python/NumPy, the paper's parameters, 28 tests.", 7.9, 5.8, 4.9, PURPLE));
+    step(() => item(s, "=", "Everything else", "As in the paper; our simulator in Python.", 7.9, 5.85, 4.9, GREY));
   });
 
-slide({ title: "Three experiments, 2950 simulation runs, and a robot test", section: "Experimental setup", who: "Mehmet",
-  say: "We ran three experiments with fifty random starts per setting, and we fixed the seeds in advance. The baseline is the paper's method. A run succeeds when all evaders are in the goal within one thousand seconds. A failed run counts as one thousand seconds. We also tested the sensing range in Gazebo, with two-wheeled robots that must turn before they drive." },
+slide({ title: "Three questions, and a check with robots", section: "Experimental setup", who: "Mehmet",
+  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? [click] Then we checked the second one with wheeled robots in Gazebo. In our simulator, the paper's rule and ours get the same fifty random starts. A run succeeds only when all evaders are in the goal in time." },
   s => {
-    const h = t => ({ text: PAD + t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
-    const c = (t, o = {}) => ({ text: PAD + t, options: o });
-    s.addTable([
-      [h(""), h("What we vary"), h("Herders"), h("Runs")],
-      [c("E1", { bold: true, color: GREEN }), c("Metric or topological evaders and herders; k = 3, 7, 15"), c("2–5"), c("950")],
-      [c("E2", { bold: true, color: PURPLE }), c("Evader range 1.5–4 m; herder range 2–3 m"), c("4"), c("600")],
-      [c("E3", { bold: true, color: RED }), c("7 evader rules, with and without the obstacle"), c("3, 5"), c("1400")],
-      [c("Gazebo", { bold: true }), c("Best, paper's and worst range; 20 evaders, two-wheeled robots"), c("5"), c("60")],
-    ], { x: .6, y: 1.8, w: 12.1, colW: [1.4, 7.9, 1.4, 1.4], rowH: .58, fontSize: 19, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .02, 0, .02] });
-    [["Success rate", "All 100 evaders in the goal within 1000 s"], ["Completion time", "A failed run counts as 1000 s"], ["Fair comparison", "50 starts per setting, seeds fixed in advance, 95% intervals"]].forEach(([a, b], i) => {
-      card(s, .6 + i * 4.1, 5.15, 3.9, 1.5);
-      T(s, [{ text: a, options: { bold: true, fontSize: 19, breakLine: true } }, { text: b, options: { fontSize: 17 } }], .85 + i * 4.1, 5.32, 3.45, 1.25);
-    });
+    [["E1", GREEN, "Does the starling rule work?", "Paper against ours, with 2 to 5 herders"], ["E2", PURPLE, "How far must they see?", "Short, normal and long sensing ranges"],
+     ["E3", RED, "What about an obstacle?", "A V-shaped wall in front of the goal"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
+      const x = .6 + (i % 2) * 6.2, y = 1.8 + (i >> 1) * 1.75;
+      card(s, x, y, 5.9, 1.5);
+      item(s, n, h, b, x + .3, y + .38, 5.4, c);
+    }));
+    [["same 50 starts", "for the paper's rule and ours"], ["2950 runs", "in our simulator, plus 60 in Gazebo"], ["all or nothing", "all 100 in the goal within 1000 s"]].forEach(([a, b], i) =>
+      T(s, [{ text: a, options: { bold: true, fontSize: 20, color: DARK, breakLine: true } }, { text: b, options: { fontSize: 16, color: GREY } }], .6 + i * 4.1, 5.7, 3.9, .9, { align: "center" }));
   });
 
-slide({ title: "Topological herders double the success with three herders", section: "Results · E1", who: "Ahmet",
-  say: "First, we reproduce the paper's trend: more herders give more success, although with four and five herders we stay below the paper. Our main result is the red line. When herders look only at their seven nearest evaders, [click] success with three herders doubles, from 36 to 72 percent. [click] With four herders, the time falls by half. For evaders, the same rule does not help. [click] In green, their herd is looser, and herding takes longer. Three neighbours are the slowest; seven and fifteen are similar." },
-  s => {
-    img(s, "e1.png", .5, 1.6, 8.5, 3.973 * 1.0, "Success rate and completion time against the number of herders for the four variants");
-    T(s, "50 runs per point; bars are 95% intervals", .5, 5.75, 8.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
-    step(() => stat(s, "0.36 → 0.72", "success with 3 herders when the herders are topological", 9.3, 1.65, 3.5, 1.65, RED));
-    step(() => stat(s, "473 → 231 s", "time with 4 herders when the herders are topological", 9.3, 3.45, 3.5, 1.65, RED));
-    step(() => stat(s, "473 → 615 s", "slower with starling-like evaders (4 herders)", 9.3, 5.25, 3.5, 1.55, GREEN));
-    click = 3;
-    card(s, .6, 6.2, 8.4, .6);
-    T(s, [{ text: "Evaders with k = 3, 7, 15: ", options: { bold: true, color: GREEN } }, { text: "848, 615, 692 s. Only k = 3 is clearly slower." }], .85, 6.2, 8.0, .6, { fontSize: 18, valign: "middle" });
-  });
-
-slide({ title: "Same starts, both herders: usually better, not always", section: "Results · E1 demo", who: "Ahmet",
-  say: "Here are four starts with three herders. We fixed these seeds before looking at results. The paper's herder is on top, ours is below. In seeds zero and two both finish, and ours is faster. In seed one only ours finishes, and in seed three only the paper's. [click] So ours is better on average, but not in every run." },
+slide({ title: "Watch: the paper on top, ours below", section: "Results · side by side", who: "Ahmet",
+  say: "Let us watch. Three herders, four different starts. The paper is on top, ours is below. In the first and third columns both finish, and ours is faster. In the second, only ours finishes. But in the fourth, only the paper's does. [click] We fixed these starts before seeing any result. Over all fifty, only ours finishes 23 times, and only the paper's 5 times." },
   s => {
     video(s, path.join(OUT, "demo_seeds0-3.mp4"), "demo_end.png", .6, 1.4, 12.1, 4.916, "Demo video: four seeds, metric herders above, topological herders below");
     click++;
-    T(s, "All 50 starts:", .6, 6.42, 1.8, .5, { fontSize: 18, bold: true, valign: "middle" });
-    [["both finish", "13"], ["only topological", "23"], ["only metric", "5"], ["neither", "9"]].forEach(([a, b], i) => {
-      T(s, [{ text: b + "  ", options: { fontSize: 26, bold: true, color: i == 1 ? RED : DARK, fontFace: "Cambria" } }, { text: a, options: { fontSize: 18 } }], 2.6 + i * 2.6, 6.42, 2.5, .5, { valign: "middle" });
+    T(s, [{ text: "All 50 starts:   ", options: { bold: true } }, { text: "only ours finishes ", options: {} }, { text: "23", options: { bold: true, color: RED, fontSize: 26, fontFace: "Cambria" } }, { text: " times,  only the paper's ", options: {} },
+      { text: "5", options: { bold: true, color: GREY, fontSize: 26, fontFace: "Cambria" } }, { text: " times", options: {} }], .6, 6.42, 12.1, .5, { fontSize: 20, align: "center", valign: "middle" });
+  });
+
+slide({ title: "Same idea, two outcomes", section: "Results · E1", who: "Ahmet",
+  say: "This is our main result. Grey is the paper, red is ours. [click] With three herders, success doubles, from 36 to 72 percent. With four, the work takes half the time. [click] But there is a twist. When the evaders use the same rule, their herd gets looser, and herding takes longer. Three or fifteen neighbours were no better. So the same idea helps those who push, and slows down those who are pushed." },
+  s => {
+    img(s, "e1_story.png", .5, 1.65, 6.6, 4.6, "Success rate with two to five herders: the paper's herder against ours");
+    T(s, "50 runs per bar; lines show 95% intervals", .5, 6.3, 6.6, .35, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    step(() => {
+      card(s, 7.5, 1.65, 5.2, 2.5);
+      T(s, "Herders look at 7: better", 7.8, 1.82, 4.7, .4, { fontSize: 20, bold: true, color: RED });
+      T(s, [{ text: "36%", options: { color: GREY } }, { text: " → ", options: { color: GREY } }, { text: "72%", options: { color: RED } }], 7.8, 2.25, 4.7, .95, { fontSize: 50, bold: true, fontFace: "Cambria", valign: "middle" });
+      T(s, "success with 3 herders; half the time with 4", 7.8, 3.35, 4.7, .6, { fontSize: 18 });
+    });
+    step(() => {
+      card(s, 7.5, 4.4, 5.2, 2.2);
+      T(s, "Evaders look at 7: slower", 7.8, 4.57, 4.7, .4, { fontSize: 20, bold: true, color: GREEN });
+      T(s, "A looser herd", 7.8, 5.0, 4.7, .7, { fontSize: 34, bold: true, color: GREEN, fontFace: "Cambria", valign: "middle" });
+      T(s, "takes about 30% longer with 4 herders", 7.8, 5.85, 4.7, .5, { fontSize: 18 });
     });
   });
 
-slide({ title: "The sensing range matters more than the neighbour rule", section: "Results · E2 and Gazebo", who: "Mehmet",
-  say: "Next, the sensing range. If evaders see only one and a half metres, no run succeeds, and two thirds of them are lost: no herder sees them any more. From three metres on, every run succeeds. [click] For herders, the paper proves a minimum range of 2.35 metres. Below it, success falls to 42 percent. But seeing farther is not faster. [click] In Gazebo, the trend is the same. The robot alone outside the goal is a lost evader." },
+slide({ title: "How far they see matters most", section: "Results · E2 and Gazebo", who: "Mehmet",
+  say: "Next: how far must they see? [click] If evaders see only one and a half metres, the herd falls apart and no run succeeds. From three metres on, every run does. [click] For herders, farther is not always better: a shorter range was faster. That fits our idea of fewer, closer targets. [click] In Gazebo, wheeled robots show the same trend. The one left outside is a lost evader." },
   s => {
-    img(s, "e2.png", .5, 1.55, 7.3, 3.472, "Success rate and time against the evader range for metric and starling-like evaders");
-    T(s, "4 herders, 50 runs per point; bars are 95% intervals", .5, 5.1, 7.3, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
-    click++;
-    card(s, .6, 5.6, 7.1, 1.15);
-    T(s, [{ text: "Herder range: ", options: { bold: true } }, { text: "success 0.42 at 2 m, 0.86 at 2.35 m (the paper's proven minimum). 3 m is not faster: 473 s against 272 s." }], .85, 5.72, 6.65, .95, { fontSize: 18 });
-    click = 0;
-    video(s, path.join(OUT, "gazebo_best_paper_worst_seed0.mp4"), "gazebo_poster.png", 8.2, 1.45, 4.5, 2.531, "Gazebo video: best, paper's and worst range");
-    T(s, "Gazebo: 5 herders (red), 20 evaders (green)", 8.2, 4.05, 4.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
-    click = 2;
-    const hh = t => ({ text: PAD + t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
-    s.addTable([[hh("Evader range"), hh("Points"), hh("Robots")], ...[["1.5 m", "0.35", "0.45"], ["2 m (paper)", "1.00", "1.00"], ["4 m", "1.00", "1.00"]].map(q => q.map(v => PAD + v))],
-      { objectName: nm("table"), x: 8.2, y: 4.55, w: 4.5, colW: [2.1, 1.2, 1.2], rowH: .46, fontSize: 17, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .02, 0, .02] });
-    T(s, "Success rate, 5 herders and 20 evaders", 8.2, 6.45, 4.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
+    img(s, "e2_story.png", .5, 1.6, 5.3, 3.975, "Success rate against the evader range for both kinds of evaders");
+    step(() => T(s, [{ text: "Too short: ", options: { bold: true, color: RED } }, { text: "herd falls apart. " }, { text: " Enough: ", options: { bold: true, color: GREEN } }, { text: "all finish." }], .6, 5.8, 5.6, .4, { fontSize: 18 }));
+    video(s, path.join(OUT, "gazebo_best_paper_worst_seed0.mp4"), "gazebo_poster.png", 6.3, 1.65, 6.4, 3.6, "Gazebo video: best, paper's and worst range");
+    T(s, "Gazebo: 5 herders (red), 20 evaders (green)", 6.3, 5.3, 6.4, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    step(() => T(s, [{ text: "Herders: ", options: { bold: true, color: RED } }, { text: "farther is not always better." }], .6, 6.3, 5.6, .4, { fontSize: 18 }));
+    step(() => {
+      card(s, 6.3, 5.75, 6.4, .95);
+      T(s, [{ text: "Robots succeed: ", options: { bold: true } }, { text: "45% at 1.5 m, 100% at 2 m and at 4 m" }], 6.55, 5.75, 5.95, .95, { fontSize: 19, valign: "middle" });
+    });
   });
 
-slide({ title: "At an obstacle, our flock flows around instead of getting stuck", section: "Results · E3", who: "Ahmet",
-  say: "The third experiment adds the paper's V-shaped obstacle. In the paper, compact herds get stuck in it. We hoped a medium number of neighbours would avoid this. [click] But our SAC flock almost never gets stuck, whatever the number, so a medium number has no advantage. [click] More compact rules do get stuck, in 47 of 200 runs. [click] The reason is separation. Without it, 29 evaders instead of 4 sit inside the V after ten seconds." },
+slide({ title: "The trap that did not catch our herd", section: "Results · E3", who: "Ahmet",
+  say: "Last question: an obstacle. In the paper, herds get stuck in this V. We hoped a medium number of neighbours would help. [click] But our flock flows around it with any number of neighbours. [click] Only very compact herds get stuck. [click] The reason is personal space: our evaders keep a distance, so the herd is too wide for the trap. In the paper this flocking rule does get stuck, probably because its weights are different." },
   s => {
     video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 7.7, 4.377, "Video: the SAC herd flows around the V, the more compact NLA herd is held in it");
-    T(s, "Same start (seed 0), 5 herders, twice real time", .5, 6.05, 7.7, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
-    step(() => stat(s, "2 of 500", "runs stuck with loose rules (SAC and HA, any k)", 8.5, 1.65, 4.2, 1.55, GREEN));
-    step(() => stat(s, "47 of 200", "runs stuck with compact rules (LCH and NLA)", 8.5, 3.35, 4.2, 1.55, RED));
-    step(() => stat(s, "4 → 29", "evaders inside the V after 10 s without the separation term", 8.5, 5.05, 4.2, 1.65, PURPLE));
+    T(s, "Same start, 5 herders, twice real time", .5, 6.05, 7.7, .35, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    step(() => stat(s, "2 of 500", "runs stuck: loose herds, any number of neighbours", 8.5, 1.65, 4.2, 1.55, GREEN));
+    step(() => stat(s, "47 of 200", "runs stuck: compact herds", 8.5, 3.35, 4.2, 1.55, RED));
+    step(() => stat(s, "Why?", "Evaders that keep a distance make a herd too wide for the V", 8.5, 5.05, 4.2, 1.65, PURPLE));
   });
 
-slide({ title: "Why it helps, and what we cannot claim yet", section: "Discussion", who: "Ahmet",
-  say: "Why do topological herders work better? [click] They cross to the other side of the herd sixteen percent less often. That fits our idea, but it is too small to explain the whole gain, so this question stays open. [click] There are also limits. We tested topological herders only with point agents, not in Gazebo. Our SAC weights may differ from the paper's. And there is no sensor noise." },
+slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",
+  say: "So why does looking at fewer help? [click] Our herders cross to the other side of the herd less often. But the difference is small, so this question is still open. [click] There are limits, too. Our herders were not tested on robots. There is no sensor noise. And with four or five herders, our copy of the paper's method is weaker than the original." },
   s => {
-    click++;
-    card(s, .6, 1.75, 5.9, 4.75);
-    T(s, "What we know", .95, 2.0, 5.2, .45, { fontSize: 22, bold: true, color: GREEN });
-    T(s, [{ text: "Fewer, closer targets are better for a herder: E1 (7 nearest) and E2 (shorter range) agree.", options: { bullet: true, breakLine: true, paraSpaceAfter: 10 } },
-          { text: "Topological herders cross the herd 16% less often.", options: { bullet: true, breakLine: true, paraSpaceAfter: 10 } },
-          { text: "That explains only part of the gain.", options: { bullet: true } }], .95, 2.65, 5.2, 3.7, { fontSize: 23 });
-    click++;
-    card(s, 6.8, 1.75, 5.9, 4.75);
-    T(s, "Limitations", 7.15, 2.0, 5.2, .45, { fontSize: 22, bold: true, color: RED });
-    T(s, [{ text: "Topological herders were tested only with point agents, not in Gazebo.", options: { bullet: true, breakLine: true, paraSpaceAfter: 10 } },
-          { text: "The paper gives no SAC weights; ours are equal.", options: { bullet: true, breakLine: true, paraSpaceAfter: 10 } },
-          { text: "No sensor noise; the model is chaotic, so single runs say little.", options: { bullet: true } }], 7.15, 2.65, 5.2, 3.7, { fontSize: 23 });
+    [["What we think", GREEN, ["Closer targets, fewer trips to the other side of the herd (16% fewer)", "This explains only a part", "The rest is an open question"]],
+     ["What we cannot claim", RED, ["Our herders were not tested in Gazebo", "No sensor noise", "With 4–5 herders our baseline is below the paper's: it gives no flocking weights"]]].forEach(([h, c, b], i) => step(() => {
+      card(s, .6 + i * 6.2, 1.75, 5.9, 4.75);
+      T(s, h, .95 + i * 6.2, 2.0, 5.2, .45, { fontSize: 24, bold: true, color: c });
+      T(s, b.map((t, k) => ({ text: t, options: { bullet: true, breakLine: k < b.length - 1, paraSpaceAfter: 12 } })), .95 + i * 6.2, 2.75, 5.2, 3.6, { fontSize: 23 });
+    }));
   });
 
-slide({ dark: true, title: "Look at fewer evaders, herd better", section: "Conclusion", who: "Mehmet",
-  say: "To conclude: [click] a herder that looks only at its seven nearest evaders uses less information and herds better. [click] For evaders the same rule slows things down, and the sensing range matters most. [click] Next, we want to test topological herders on robots. Thank you for watching." },
+slide({ photo: "starlings_close", credit: "Photo: Christoffer A. Rasmussen, public domain, Wikimedia Commons (cropped, darkened)", title: "Look at fewer, herd better", section: "Conclusion", who: "Mehmet",
+  say: "To sum up. [click] The paper showed robots a simple rule: push the farthest one. [click] We asked them to look at only seven. [click] With three robots, that doubled the success. Next, we want to try it on wheeled robots. Sometimes, seeing less is enough. Thank you for watching." },
   s => {
-    [["Herders", "7 nearest evaders: success doubles with 3 herders"], ["Evaders", "7 nearest neighbours: looser herd, slower"], ["Range", "Matters most: 0 to 100% success from 1.5 to 3 m"], ["Next", "Topological herders in Gazebo; other values of k"]].forEach(([a, b], i) => {
-      click = [1, 2, 2, 3][i];
-      T(s, a, .8, 3.45 + i * .68, 1.9, .5, { fontSize: 22, bold: true, color: GOLD });
-      T(s, b, 2.7, 3.45 + i * .68, 9.8, .5, { fontSize: 22, color: WHITE });
-    });
+    [["The paper", "Push the farthest one."], ["Our idea", "Look at only the seven nearest."], ["What came out", "Success doubled with 3 robots."]].forEach(([a, b], i) => step(() =>
+      T(s, [{ text: a, options: { bold: true, fontSize: 18, color: GOLD, breakLine: true } }, { text: b, options: { fontSize: 20, color: WHITE } }], .8 + i * 4.05, 5.85, 3.9, .85)));
   });
 
 slide({ title: "References", section: "Sources" }, s => {
@@ -225,7 +228,8 @@ slide({ title: "References", section: "Sources" }, s => {
     "C. W. Reynolds, “Flocks, herds and schools: A distributed behavioral model,” SIGGRAPH Comput. Graph., vol. 21, no. 4, pp. 25–34, 1987.",
     "D. Strömbom et al., “Solving the shepherding problem,” J. R. Soc. Interface, vol. 11, no. 100, 2014.",
     "J.-M. Lien et al., “Shepherding behaviors with multiple shepherds,” IEEE ICRA, pp. 3402–3407, 2005.",
-    "H. Song et al., “Herding by caging,” Auton. Robots, vol. 45, pp. 613–631, 2021."].map((t, i, a) => ({ text: `[${i + 1}]  ${t}`, options: { breakLine: i < a.length - 1, paraSpaceAfter: 12 } })), .6, 1.8, 12.1, 4.8, { fontSize: 18 });
+    "H. Song et al., “Herding by caging,” Auton. Robots, vol. 45, pp. 613–631, 2021.",
+    "Photos (Wikimedia Commons): “Studland starlings”, Tanya Hart, CC BY-SA 2.0; “Sort sol ved Ørnsø 2007”, C. A. Rasmussen, public domain."].map((t, i, a) => ({ text: `[${i + 1}]  ${t}`, options: { breakLine: i < a.length - 1, paraSpaceAfter: 12 } })), .6, 1.8, 12.1, 4.8, { fontSize: 18 });
 });
 
 if (STATIC) p.writeFile({ fileName: STATIC });
