@@ -19,5 +19,6 @@ setup(
     maintainer_email="todo@example.com",
     description="ROS 2 / RViz wrapper for the outmost push herding simulator",
     license="MIT",
-    entry_points={"console_scripts": ["sim_node = herding_ros.sim_node:main"]},
+    entry_points={"console_scripts": ["sim_node = herding_ros.sim_node:main",
+        "gazebo_node = herding_ros.gazebo_node:main"]},
 )

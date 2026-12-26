@@ -9,28 +9,13 @@ Parameters (ros2 param / launch file)
   n_herders, n_evaders, aggregation, k_d, seed, rate_hz, steps_per_tick,
   evader_k, herder_k (0 = original metric rule)
 """
-import os
-import sys
-
 import rclpy
 from geometry_msgs.msg import Point
 from rclpy.node import Node
 from std_msgs.msg import String
 from visualization_msgs.msg import Marker, MarkerArray
 
-# Make the repository's herding_sim package importable when the node runs
-# from the colcon workspace (repo_root/ros2_ws/src/herding_ros/...).
-# realpath follows colcon's --symlink-install links back to the source tree;
-# an installed copy sits up to 7 levels below the repository root.
-_here = os.path.dirname(os.path.realpath(__file__))
-for up in range(1, 10):
-    cand = os.path.abspath(os.path.join(_here, *([".."] * up)))
-    if os.path.isdir(os.path.join(cand, "herding_sim")):
-        sys.path.insert(0, cand)
-        break
-if os.environ.get("HERDING_SIM_PATH"):
-    sys.path.insert(0, os.environ["HERDING_SIM_PATH"])
-
+import herding_ros.paths  # noqa: E402,F401  (puts herding_sim on sys.path)
 from herding_sim import Params, Simulation  # noqa: E402
 
 
@@ -104,7 +89,7 @@ class HerdingSimNode(Node):
         ev.points = self._pts(s.Y)
         ma.markers.append(ev)
 
-        he = self._marker(1, Marker.CUBE_LIST, 0.5, (0.9, 0.3, 0.2, 1.0), "herders")
+        he = self._marker(1, Marker.SPHERE_LIST, 0.6, (1.0, 0.15, 0.1, 1.0), "herders")
         he.points = self._pts(s.X, 0.1)
         ma.markers.append(he)
 

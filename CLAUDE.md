@@ -50,7 +50,7 @@ Tasks for each member are GitHub issues.
 - E1 rerun in one environment (12 Dec 2026, this Mac); see docs/NOTES.md.
 - Demo: seed rule fixed (seeds 0-3); video to be made at the end.
 - E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
-- ROS 2/RViz node never run; E2 and Gazebo not started.
+- E2, ROS 2/RViz and the Gazebo test done (26 Dec 2026, by Mehmet); see docs/NOTES.md, section 11.
 - Report is in the course's IEEE template (`report/main.tex`, 5-8 pages); red TODOs
   are open. Video (max 7 min) + Q&A replace the live talk; deadline to be confirmed.
 
@@ -62,4 +62,6 @@ python -m pytest -q tests
 python scripts/run_single.py --herders 4 --rule SAC --seed 1 --out results/run.gif
 python experiments/e1_starling/run_e1.py --trials 50
 python experiments/e1_starling/analyze_e1.py
+python experiments/e2_sensing_range/run_e2.py --trials 50   # OMP_NUM_THREADS=1
+python experiments/e2_sensing_range/analyze_e2.py
 ```

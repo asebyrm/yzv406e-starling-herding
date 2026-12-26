@@ -37,9 +37,9 @@ experiments/
   e1_starling/          E1, starling rule            (Ahmet Selim Bayram)
   e2_sensing_range/     E2, sensing range + Gazebo   (Mehmet Karakuzu)
   e3_concave_obstacle/  E3, U-shaped obstacle        (Ramazan Hoşgör)
-ros2_ws/                ROS 2 node that shows the swarm in RViz
+ros2_ws/                ROS 2 nodes: the swarm in RViz, two-wheeled robots in Gazebo
 report/                 final report (LaTeX)
-presentation/           backup video of the demo
+presentation/           slides, demo, RViz and Gazebo videos
 results/                baseline outputs (Fig. 9, example GIF)
 docs/NOTES.md           decisions, numbers, notes for the report
 ```
@@ -70,25 +70,37 @@ sim = Simulation(Params(n_herders=4, aggregation="SAC", seed=0))  # paper values
 print(sim.run())   # {'success': ..., 'completion_time': ..., 'coverage_rate': ...}
 ```
 
-## ROS 2 + RViz
+## ROS 2: RViz and Gazebo
 
-**Not run yet.** Written for ROS 2 Jazzy. The node imports `herding_sim` from
-the repository root, so keep the folder layout or set `HERDING_SIM_PATH`.
+Runs on ROS 2 Jazzy and Gazebo Harmonic, tested in the course's Pixi/RoboStack
+environment on macOS (26 Dec 2026). The nodes import `herding_sim` from the
+repository root, so keep the folder layout or set `HERDING_SIM_PATH`.
 
 ```bash
-cd ros2_ws
-colcon build --symlink-install
-source install/setup.bash      # setup.zsh on macOS
+cd <ROS2_macOS folder> && pixi shell
+cd <repo>/ros2_ws && colcon build --symlink-install
+source install/setup.bash      # setup.zsh in zsh
+
+# the simulator in RViz
 ros2 launch herding_ros herding.launch.py n_herders:=3 herder_k:=7 seed:=0
+
+# 5 herders and 20 evaders as two-wheeled robots in Gazebo
+ros2 launch herding_ros gazebo.launch.py r_e:=2.0 r_h:=3.0 seed:=0
 ```
+
+RViz shows evaders in green, herders in red, their steering points in orange
+and the goal as a disc.
 
 | Topic | Type | Content |
 |---|---|---|
-| `/herding/markers` | `visualization_msgs/MarkerArray` | evaders (green), herders (red), steering points (orange), goal |
+| `/herding/markers` | `visualization_msgs/MarkerArray` | evaders, herders, steering points, goal (RViz node) |
 | `/herding/status` | `std_msgs/String` | time, coverage, done flag |
+| `/evader_<i>/cmd_vel`, `/herder_<i>/cmd_vel` | `geometry_msgs/Twist` | forward and turning speed (Gazebo node) |
 
-Launch arguments: `n_herders`, `n_evaders`, `aggregation`, `k_d`, `seed`,
-`evader_k`, `herder_k` (0 = the paper's metric rule).
+Arguments of both launch files: `n_herders`, `n_evaders`, `seed`, `evader_k`,
+`herder_k` (0 = the paper's metric rule). RViz only: `aggregation`, `k_d`.
+Gazebo only: `r_e`, `r_h`, `max_time`, `gui` (false = server only), `rtf`
+(real-time factor), `result` (CSV file) and `video` (mp4 file, filmed from above).
 
 ## License
 

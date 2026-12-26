@@ -8,7 +8,9 @@ Visualization Manager:
       Name: Grid
       Enabled: true
       Cell Size: 1
-      Plane Cell Count: 60
+      Plane Cell Count: 40
+      Alpha: 0.25
+      Color: 160; 160; 164
       Reference Frame: <Fixed Frame>
     - Class: rviz_default_plugins/MarkerArray
       Name: Herding
@@ -25,9 +27,9 @@ Visualization Manager:
     Current:
       Class: rviz_default_plugins/TopDownOrtho
       Name: Current View
-      X: 6
+      X: 5
       Y: 0
-      Scale: 18
+      Scale: 45
 Window Geometry:
   Width: 1200
   Height: 800

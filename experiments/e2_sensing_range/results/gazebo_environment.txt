@@ -1,0 +1,7 @@
+started: 2026-12-26 15:54
+machine: macOS-26.7.3-arm64-arm-64bit
+python: 3.12.15
+numpy: 2.5.3
+ros: jazzy
+gz sim: 8.10.0
+real-time factor asked: 5.0, 5 runs at once

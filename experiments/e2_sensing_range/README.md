@@ -5,18 +5,43 @@
 RQ4: How much do the metric and starling versions depend on the sensing range,
 and how many evaders are lost?
 
-Plan (from the proposal):
-- Main sweep: R_e ∈ {1.5, 2, 3, 4} m with R_h = 1.5 R_e, m = 4 herders.
-- Small sweep: R_h ∈ {2, 2.35, 3} m with R_e = 2 m (checks the bound of Proposition 3).
-- New metric: lost evaders (end outside the goal and outside every herder's range).
-- Best and worst settings repeated in Gazebo (see "Gazebo test" below).
+- Main sweep: R_e ∈ {1.5, 2, 3, 4} m with R_h = 1.5 R_e, metric and starling (k = 7) evaders, m = 4 herders.
+- Bound sweep: R_h ∈ {2, 2.35, 3} m with R_e = 2 m (Proposition 3 asks for R_h ≥ 2.35 m).
+- Lost evaders: outside the goal and out of every herder's range at the end of a run.
+- Gazebo test: 5 herders and 20 evaders as two-wheeled robots.
 
-Put the run and analysis scripts here and outputs in `results/`.
-Use `experiments/e1_starling/run_e1.py` as a template; `Params(R_e=..., R_h=...)` sets the ranges.
+Results and decisions: `docs/NOTES.md`, section 11.
 
-## Gazebo test
+| File | What it does |
+|---|---|
+| `run_e2.py` | Both sweeps, 600 runs, resumable (about 4 min on 8 workers) |
+| `analyze_e2.py` | `results/e2_summary.csv` and `results/e2_range.png` |
+| `start_size.py` | Follow-up: why metric evaders finish in 8 s once R_e ≥ 3 m; same sweep from a 6 m start square |
+| `run_gazebo.py` | Gazebo test: best, worst and paper setting, 20 seeds, against the point-mass model |
+| `analyze_gazebo.py` | `results/gazebo_summary.csv` and `results/gazebo_vs_points.png` |
+| `results/environment.txt`, `gazebo_environment.txt` | Machine and versions |
 
-5 herders and 20 evaders as two-wheeled (differential-drive) robots; each desired
-velocity from the simulator is turned into forward and turning speeds, as the
-paper does for its real robots. Start from the ROS 2 node in `ros2_ws/`
-(velocities come from `Simulation.evader_velocity()` and `herder_velocity()`).
+```bash
+export OMP_NUM_THREADS=1
+python experiments/e2_sensing_range/run_e2.py --trials 50
+python experiments/e2_sensing_range/analyze_e2.py
+python experiments/e2_sensing_range/start_size.py
+
+# in the ROS 2 environment, after building ros2_ws (see the main README)
+python experiments/e2_sensing_range/run_gazebo.py --trials 20 --parallel 5
+python experiments/e2_sensing_range/analyze_gazebo.py
+```
+
+## How the robots are driven
+
+The model runs unchanged on the measured robot poses, every 0.1 s of simulated
+time. `herding_ros/robots.py` turns each desired velocity u into
+
+    v = |u| max(0, cos e),   w = 5 e  (at most 6 rad/s),   e = angle from the heading to u
+
+so a robot turns towards u and drives only the part of u along its heading. The
+gains and the robot's size and acceleration limits are our choices. Differences
+from the point-mass runs of the sweeps: 20 evaders and 5 herders instead of 100
+and 4, evaders start at least 0.3 m apart (robots cannot overlap), and headings
+at the start are random. The point-mass runs in `gazebo_runs.csv` use the same
+counts, start positions and seeds as the Gazebo runs.
