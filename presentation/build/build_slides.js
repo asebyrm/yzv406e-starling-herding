@@ -1,7 +1,7 @@
 // Builds presentation/slides.pptx and presentation/script.md.
 //   python presentation/build/make_figures.py
 //   python presentation/build/make_clips.py
-//   python presentation/build/make_story_clips.py open|close|run|scope
+//   python presentation/build/make_story_clips.py open|close|run|duel|scope
 //   (cd presentation/build && npm install pptxgenjs && node build_slides.js)
 // The text spoken on each slide is the `say` field: it goes into the speaker
 // notes and into script.md.
@@ -140,10 +140,10 @@ slide({ title: "Our change: same eyes, but only the seven nearest count", sectio
   });
 
 slide({ title: "Three questions, and a check with robots", section: "Experimental setup", who: "Mehmet",
-  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? [click] Then we checked the second one with wheeled robots in Gazebo. In our simulator, the paper's rule and ours get the same fifty random starts. A run succeeds only when all evaders are in the goal in time." },
+  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? As in the paper, it is not a solid wall, but points that push. [click] Then we checked the second one with wheeled robots in Gazebo. The paper's rule and ours get the same fifty random starts. A run succeeds only when all evaders are in the goal in time." },
   s => {
     [["E1", GREEN, "Does the starling rule work?", "Paper against ours, with 2 to 5 herders"], ["E2", PURPLE, "How far must they see?", "Short, normal and long sensing ranges"],
-     ["E3", RED, "What about an obstacle?", "A V-shaped wall in front of the goal"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
+     ["E3", RED, "What about an obstacle?", "A V of points that push, as in the paper"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
       const x = .6 + (i % 2) * 6.2, y = 1.8 + (i >> 1) * 1.75;
       card(s, x, y, 5.9, 1.5);
       item(s, n, h, b, x + .3, y + .38, 5.4, c);
@@ -152,13 +152,15 @@ slide({ title: "Three questions, and a check with robots", section: "Experimenta
       T(s, [{ text: a, options: { bold: true, fontSize: 20, color: DARK, breakLine: true } }, { text: b, options: { fontSize: 16, color: GREY } }], .6 + i * 4.1, 5.7, 3.9, .9, { align: "center" }));
   });
 
-slide({ title: "Watch: the paper on top, ours below", section: "Results · side by side", who: "Ahmet",
-  say: "Let us watch. Three herders, four different starts. The paper is on top, ours is below. In the first and third columns both finish, and ours is faster. In the second, only ours finishes. But in the fourth, only the paper's does. [click] We fixed these starts before seeing any result. Over all fifty, only ours finishes 23 times, and only the paper's 5 times." },
+slide({ title: "Watch: same start, two ways to choose a target", section: "Results · side by side", who: "Ahmet",
+  say: "Let us watch one start, twice. Three herders on each side. On the left is the paper, on the right is ours. On the left, the herders run around the herd until the time is up. On the right, all one hundred are in. [click] This is an example of the most common outcome. Over fifty starts, only ours finishes 23 times, and only the paper's 5 times." },
   s => {
-    video(s, path.join(OUT, "demo_seeds0-3.mp4"), "demo_end.png", .6, 1.4, 12.1, 4.916, "Demo video: four seeds, metric herders above, topological herders below");
-    click++;
-    T(s, [{ text: "All 50 starts:   ", options: { bold: true } }, { text: "only ours finishes ", options: {} }, { text: "23", options: { bold: true, color: RED, fontSize: 26, fontFace: "Cambria" } }, { text: " times,  only the paper's ", options: {} },
-      { text: "5", options: { bold: true, color: GREY, fontSize: 26, fontFace: "Cambria" } }, { text: " times", options: {} }], .6, 6.42, 12.1, .5, { fontSize: 20, align: "center", valign: "middle" });
+    video(s, F("duel.mp4"), "duel_poster.png", .6, 1.4, 12.1, 4.302, "Demo video: the same start with the paper's herders and with ours");
+    step(() => {
+      [["23", "only ours finishes", RED], ["13", "both finish", GREEN], ["9", "neither finishes", GREY], ["5", "only the paper's finishes", GREY]].forEach(([n, l, c], i) =>
+        T(s, [{ text: n + "  ", options: { bold: true, fontSize: 28, color: c, fontFace: "Cambria" } }, { text: l, options: { fontSize: 17 } }], .6 + i * 3.03, 5.85, 3.0, .5, { align: "center", valign: "middle" }));
+      T(s, "All 50 starts with 3 herders. The video shows the first start of the most common outcome.", .6, 6.42, 12.1, .35, { fontSize: 14, italic: true, color: GREY, align: "center" });
+    });
   });
 
 slide({ title: "Same idea, two outcomes", section: "Results · E1", who: "Ahmet",
@@ -195,13 +197,13 @@ slide({ title: "How far they see matters most", section: "Results · E2 and Gaze
   });
 
 slide({ title: "The trap that did not catch our herd", section: "Results · E3", who: "Ahmet",
-  say: "Last question: an obstacle. In the paper, herds get stuck in this V. We hoped a medium number of neighbours would help. [click] But our flock flows around it with any number of neighbours. [click] Only very compact herds get stuck. [click] The reason is personal space: our evaders keep a distance, so the herd is too wide for the trap. In the paper this flocking rule does get stuck, probably because its weights are different." },
+  say: "Last question: an obstacle. Can this V trap the herd? [click] Our evaders keep a distance, and this loose herd flows around the V, with any number of neighbours. [click] A tight herd gets stuck much more often. Some evaders leak through, because the wall is only points that push. [click] So personal space keeps a herd out of the trap. In the paper this flocking rule does get stuck, probably because its weights are different." },
   s => {
-    video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 7.7, 4.377, "Video: the SAC herd flows around the V, the more compact NLA herd is held in it");
-    T(s, "Same start, 5 herders, twice real time", .5, 6.05, 7.7, .35, { fontSize: 14, color: GREY, italic: true, align: "center" });
-    step(() => stat(s, "2 of 500", "runs stuck: loose herds, any number of neighbours", 8.5, 1.65, 4.2, 1.55, GREEN));
-    step(() => stat(s, "47 of 200", "runs stuck: compact herds", 8.5, 3.35, 4.2, 1.55, RED));
-    step(() => stat(s, "Why?", "Evaders that keep a distance make a herd too wide for the V", 8.5, 5.05, 4.2, 1.65, PURPLE));
+    video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 7.7, 4.377, "Video: a loose herd (SAC) flows around the V, a tight herd (NLA) is held in it");
+    T(s, "Same start, 5 herders, twice real time. As in the paper, the wall is made of points that push;\na squeezed herd can leak through.", .5, 6.05, 7.7, .6, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    step(() => stat(s, "2 of 500", "runs stuck: loose herds (HA, SAC), any number of neighbours", 8.5, 1.65, 4.2, 1.55, GREEN));
+    step(() => stat(s, "47 of 200", "runs stuck: tight herds (LCH, NLA)", 8.5, 3.35, 4.2, 1.55, RED));
+    step(() => stat(s, "Why?", "A herd that keeps its distance is too wide for the V", 8.5, 5.05, 4.2, 1.65, PURPLE));
   });
 
 slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",

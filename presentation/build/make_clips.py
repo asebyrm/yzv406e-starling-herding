@@ -22,7 +22,7 @@ from herding_sim import PAPER_START_DISTANCE, Params, Simulation, concave_obstac
 wall = np.array(concave_obstacle(0.1))
 fig, axes = plt.subplots(1, 2, figsize=(9.5, 5.4))
 panels = []
-for ax, rule, name in zip(axes, ("SAC metric", "NLA"), ("SAC: flows around", "NLA (more compact): gets stuck")):
+for ax, rule, name in zip(axes, ("SAC metric", "NLA"), ("Loose herd: flows around", "Tight herd: gets stuck")):
     s = Simulation(Params(n_herders=5, seed=0, obstacles=concave_obstacle(0.1),
                           init_distance=PAPER_START_DISTANCE, **RULES[rule]))
     ax.add_patch(plt.Circle(s.c, s.p.goal_radius, color="#2E8B7A", alpha=.15, lw=0))

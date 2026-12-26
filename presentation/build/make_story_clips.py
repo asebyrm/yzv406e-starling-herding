@@ -1,6 +1,6 @@
 """Clips and stills for the story slides (needs ffmpeg and Pillow).
 
-    python presentation/build/make_story_clips.py open|close|run|scope   (one each)
+    python presentation/build/make_story_clips.py open|close|run|duel|scope   (one each)
 
 open, close: slow zoom over a starling photo, darkened at the bottom for text.
   starlings_open.jpg   "Studland starlings", Tanya Hart, CC BY-SA 2.0
@@ -92,6 +92,70 @@ def run():
     out.wait()
 
 
+def duel():
+    """The same start with the paper's herders (left) and ours (right).
+
+    Start chosen by rule, and the slide says so: the first seed of the most
+    common outcome over E1's 50 seeds with 3 herders (only ours finishes, 23 of 50).
+    """
+    import csv
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from herding_sim import Params, Simulation
+    ok = {}
+    for r in csv.DictReader(open(os.path.join(HERE, "../../experiments/e1_starling/results/e1_runs.csv"))):
+        if r["part"] == "A" and r["evaders"] == "metric" and r["m"] == "3":
+            ok.setdefault(int(r["seed"]), {})[r["herders_rule"]] = r["success"] == "True"
+    groups = {}
+    for seed in sorted(ok):
+        groups.setdefault((ok[seed]["metric"], ok[seed]["topological"]), []).append(seed)
+    seed = max(groups.values(), key=len)[0]
+    print({k: len(v) for k, v in groups.items()}, "seed", seed)
+    sims = [Simulation(Params(n_herders=3, seed=seed)), Simulation(Params(n_herders=3, seed=seed, herder_k=7))]
+    runs, done = [], []
+    for s in sims:
+        fr = [(s.Y.copy(), s.X.copy(), 0)]
+        while not s.in_goal().all() and s.t < 10000:
+            s.step()
+            fr.append((s.Y.copy(), s.X.copy(), int(s.in_goal().sum())))
+        runs.append(fr)
+        done.append(s.t * .1 if s.in_goal().all() else None)
+    print("finished at", done, "in goal", [f[-1][2] for f in runs])
+    Q = [np.concatenate([np.concatenate(f[:2]) for f in fr]) for fr in runs]
+    print("extent", [(q.min(0).round(1), q.max(0).round(1)) for q in Q])
+    fps, seconds = 25, 20
+    idx = (np.linspace(0, 1, fps * seconds) ** 1.5 * 10000).astype(int)
+    fig = plt.figure(figsize=(18, 6.4), dpi=100)
+    lo, hi = np.min([q.min(0) for q in Q], 0) - 1, np.max([q.max(0) for q in Q], 0) + 1
+    h = max(hi[1] - lo[1], (hi[0] - lo[0]) * 5.7 / 8.9)
+    mid = (lo + hi) / 2
+    art = []
+    for i, (name, col) in enumerate((("Paper: every evader in range", "#626E76"), ("Ours: the 7 nearest", RED))):
+        ax = fig.add_axes([i * .5 + .003, .005, .494, .89])
+        ev, he = scene(ax, Simulation(Params(n_herders=3, seed=seed)), .8)
+        ax.axis("on")
+        for sp in ax.spines.values():
+            sp.set(color="#C9D3D7", lw=1.5)
+        ax.set(xlim=(mid[0] - h * 4.45 / 5.7, mid[0] + h * 4.45 / 5.7), ylim=(mid[1] - h / 2, mid[1] + h / 2))
+        fig.text(i * .5 + .25, .945, name, fontsize=25, weight="bold", color=col, ha="center", va="center")
+        art.append((ev, he, ax.text(.98, .95, "", transform=ax.transAxes, fontsize=23, ha="right", va="top", color=INK, linespacing=1.4)))
+    out = encoder("duel", 1800, 640, fps)
+    for i in list(idx) + [10000] * fps:
+        for (ev, he, tx), fr, d in zip(art, runs, done):
+            Y, X, n = fr[min(i, len(fr) - 1)]
+            ev.set_offsets(Y)
+            he.set_offsets(X)
+            over = d is not None and i >= len(fr) - 1
+            tx.set_text(f"all in after {d:.0f} s" if over else f"{n} of 100 in\n{i * .1:.0f} s" + ("  (time is up)" if i == 10000 else ""))
+            tx.set_color(GREEN if over else INK)
+        fig.canvas.draw()
+        out.stdin.write(np.asarray(fig.canvas.buffer_rgba())[..., :3].tobytes())
+    fig.savefig(os.path.join(FIG, "duel_poster.png"))
+    out.stdin.close()
+    out.wait()
+
+
 def scope():
     import matplotlib
     matplotlib.use("Agg")
@@ -127,6 +191,6 @@ def scope():
 
 JOBS = {"open": lambda: zoom("open", (.5, .60, .98), (.47, .56, .80), .55),
         "close": lambda: zoom("close", (.5, .52, .80), (.5, .58, .99), .80, 24),
-        "run": run, "scope": scope}
+        "run": run, "duel": duel, "scope": scope}
 if __name__ == "__main__":
     JOBS[sys.argv[1]]()

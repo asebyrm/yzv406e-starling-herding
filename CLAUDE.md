@@ -47,7 +47,7 @@ Tasks for each member are GitHub issues.
 ## Open (12 Dec 2026)
 
 - E1 rerun in one environment (12 Dec 2026, this Mac); see docs/NOTES.md.
-- Slides, narration and demo video (seeds 0-3, fixed in advance) are in `presentation/`;
+- Slides and narration are in `presentation/` (slide 8 shows seed 1, rule in docs/NOTES.md, section 9);
   edit `presentation/build/build_slides.js`, not the .pptx.
 - E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
 - E2, ROS 2/RViz and the Gazebo test done (26 Dec 2026, by Mehmet); see docs/NOTES.md, section 11.
