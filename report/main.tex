@@ -1,76 +1,494 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.5cm]{geometry}
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{amsmath}
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage[T1]{fontenc} % Times with bold/italic in Tectonic too
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
 \usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
 \usepackage{booktabs}
-
-\title{YZV406E Robotics -- Final Report\\[0.5em]
-  {Herding a Starling-Like Flock: Topological Neighbourhoods\\
-   for Distributed Multi-Robot Herding}}
-\author{
-  Ahmet Selim Bayram\\150230726
-  \and
-  Mehmet Karakuzu\\150230026
-  \and
-  Ramazan Ho\c{s}g\"or\\150210301
-}
-\date{\today}
-
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
 \begin{document}
+
+\title{
+YZV406E Robotics \\
+Project Report\\
+Herding a Starling-Like Flock: Topological Neighbourhoods for Distributed Multi-Robot Herding
+}
+
+\author{\IEEEauthorblockN{Ahmet Selim Bayram}
+\IEEEauthorblockA{\textit{AI and Data Engineering Dept.} \\
+\textit{Istanbul Technical University}\\
+\todo{e-mail}\\ 150230726}
+\and
+\IEEEauthorblockN{Mehmet Karakuzu}
+\IEEEauthorblockA{\textit{AI and Data Engineering Dept.} \\
+\textit{Istanbul Technical University}\\
+\todo{e-mail}\\ 150230026}
+\and
+\IEEEauthorblockN{Ramazan Ho\c{s}g\"or}
+\IEEEauthorblockA{\textit{AI and Data Engineering Dept.} \\
+\textit{Istanbul Technical University}\\
+\todo{e-mail}\\ 150210301}
+}
 
 \maketitle
 
-% TODO (all): introduction, method summary and conclusion.
-% Each experiment owner writes one section file and adds it below.
+\section{Project Description}
 
-\input{e1_section}
-% \input{e2_section}   % Mehmet Karakuzu
-\input{e3_section}
+In robotic herding, a few robots (\emph{herders}) must move a much larger
+group of agents (\emph{evaders}) into a goal region. The herders cannot
+control the evaders; the evaders only run away from them. There is no central
+controller and no communication, so each herder must decide from its own
+sensing which evader to push. Possible uses include guiding animals or groups
+of simple robots and keeping animals away from sensitive areas.
+
+We build on the \emph{outmost push} method of Zhang et al.~\cite{primary}.
+Each herder pushes the evader that is farthest from the goal among those it
+can see. This single rule collects and drives the herd at the same time. In
+that work an evader reacts either to one or two neighbours or to
+\emph{everyone} within its sensing range, and a herder considers every evader
+in range. Starlings do neither: each bird
+reacts to about seven nearest neighbours, however dense the flock
+is~\cite{ballerini2008}. We ask what happens to outmost push herding when
+evaders and herders use only their $k$ nearest neighbours, still within their
+original sensing range.
+
+\textbf{Research questions.}
+\begin{itemize}
+\item RQ1: Does outmost push still work with starling-like evaders?
+\item RQ2: Does a topological herder change the result?
+\item RQ3: How does $k\in\{3,7,15\}$ affect cohesion and success?
+\item RQ4: How much do the metric and starling versions depend on the sensing
+range?
+\item RQ5: Can a medium $k$ avoid both getting stuck and breaking apart at a
+concave obstacle?
+\end{itemize}
+
+\textbf{Contributions.} (1) A reimplementation of outmost push herding, for
+which the authors released no code. (2) A range-limited topological herder, which is
+our strongest result: with three herders it doubles the success rate from 0.36
+to 0.72. (3) A test of starling-like evaders between the two ends studied
+in~\cite{primary}. (4) A study of a concave obstacle that finds a different
+outcome from~\cite{primary} for one rule and traces it to one term of
+that rule.
+
+\section{Related Work}
+
+\textbf{Herding with robots.} Lien et al. studied steering behaviours for a
+single herder~\cite{lien2004} and later for several herders that arrange
+themselves in a formation~\cite{lien2005}. Song et al. enclose the herd in a
+full circle of robots~\cite{song2021}; such formations can need many herders.
+Str\"ombom et al.~\cite{strombom2014} switch one herder between collecting
+stray animals and driving the group's centre of mass. Auletta et
+al.~\cite{auletta2022} consider evaders that do not aggregate at all and let
+herders choose their targets with local rules. Outmost
+push~\cite{primary} needs neither a formation nor the centre of mass: pushing
+the farthest visible evader, together with repulsion between herders, is
+enough.
+
+\textbf{Neighbourhoods in flocks.} Reynolds' boids~\cite{reynolds1987} combine
+separation, alignment and cohesion with neighbours in a fixed range, a
+\emph{metric} rule. Field data on starlings point to a \emph{topological}
+rule with a fixed number of neighbours~\cite{ballerini2008}, and in simulation
+such interaction keeps flocks more cohesive than a metric
+one~\cite{camperi2012}. Limited, selective interaction is also used in swarm
+robotics, for example with visual attention~\cite{zheng2024}.
+
+\textbf{Nearest neighbours in herding.} This idea is not new. In the model of
+Str\"ombom et al. each sheep moves towards its $n$ nearest neighbours, and
+their local shepherd sees only the nearest sheep~\cite{strombom2014}. Lee and
+Kim~\cite{leekim2017} let each robot steer its nearest sheep, and in Hu et
+al.~\cite{hu2022} robots react to the sheep that hide the goal from them. We
+do not claim topological interaction as our idea. What is new here is a
+controlled test of it inside the outmost push method, with unchanged sensing
+ranges.
+
+\section{Problem Definition}
+
+There are $m$ herders at $\mathbf{x}_i\in\mathbb{R}^2$ and $n\gg m$ evaders at
+$\mathbf{y}_j\in\mathbb{R}^2$. The goal is a disc with centre $\mathbf{c}$ and
+radius $r$. We control the velocities $\dot{\mathbf{x}}_i$, with
+$\norm{\dot{\mathbf{x}}_i}\le v_h$. Evader $j$ sees the evaders
+$\mathcal{N}_j=\{l\ne j:\norm{\mathbf{y}_l-\mathbf{y}_j}\le R_e\}$, and herder
+$i$ sees $\mathcal{E}_i=\{j:\norm{\mathbf{y}_j-\mathbf{x}_i}\le R_h\}$.
+A run \emph{succeeds} if there is a time $t\le T$ at which
+$\norm{\mathbf{y}_j(t)-\mathbf{c}}\le r$ for every $j$. The herder controller
+may use only $\mathcal{E}_i$, nearby herders and obstacles, and the position
+of the goal.
+
+The size of $\mathcal{N}_j$ and $\mathcal{E}_i$ depends on crowding. An evader
+in a dense group averages over many neighbours, one at the edge over two or
+three. We replace these sets by at most $k$ nearest members and measure how
+the outcome changes.
+
+\section{Methodology}
+
+\subsection{Evaders}
+
+Agents are points with first-order dynamics. As in~\cite{primary},
+\begin{equation}
+\dot{\mathbf{y}}_j=k_d\mathbf{f}^{dis}_j+k_o\mathbf{f}^{obs}_j
++\alpha_j\bigl(k_e\mathbf{f}^{esc}_j+k_a\mathbf{f}^{agg}_j\bigr),
+\label{eq:evader}
+\end{equation}
+clipped to speed $v_e$. $\alpha_j=1$ if a herder is within $R_e$ and 0
+otherwise. Dispersion, obstacle avoidance and escape share one power law, for
+example
+\begin{equation}
+\mathbf{f}^{dis}_j=\frac{1}{|\mathcal{N}_j|}\sum_{l\in\mathcal{N}_j}
+\frac{\mathbf{y}_j-\mathbf{y}_l}{\norm{\mathbf{y}_j-\mathbf{y}_l}^3}.
+\label{eq:dis}
+\end{equation}
+Without a herder nearby, evaders spread out until they no longer see each
+other; with one nearby, they flee and move together.
+
+The aggregation term $\mathbf{f}^{agg}_j$ follows one of six rules
+in~\cite{primary}. Our main rule is SAC (separation, alignment, cohesion),
+\begin{equation}
+\mathbf{f}^{agg}_j=w_s\hat{\mathbf{s}}_j+w_a\hat{\mathbf{a}}_j
+-\frac{w_c}{|\mathcal{N}_j|}\sum_{l\in\mathcal{N}_j}(\mathbf{y}_j-\mathbf{y}_l),
+\label{eq:sac}
+\end{equation}
+where $\hat{\mathbf{s}}_j$ is the unit vector away from neighbours closer than
+1\,m and $\hat{\mathbf{a}}_j$ the neighbours' mean heading. In E3 we also use
+HA (towards the midpoint of the two nearest neighbours), NLA (the last term
+of~\eqref{eq:sac} alone) and LCH (a sum of directions to neighbours, weighted
+by $e^{-d}$ for distance $d$ in metres).
+
+\subsection{Herders}
+
+Herder $i$ picks the outmost evader it sees and moves to a point just behind
+it:
+\begin{align}
+\mathbf{s}^{out}_i&=\arg\max_{\mathbf{y}_j,\,j\in\mathcal{E}_i}
+\norm{\mathbf{y}_j-\mathbf{c}},\label{eq:out}\\
+\mathbf{s}_i&=\mathbf{s}^{out}_i+\delta R_e
+\frac{\mathbf{s}^{out}_i-\mathbf{c}}{\norm{\mathbf{s}^{out}_i-\mathbf{c}}},\\
+\dot{\mathbf{x}}_i&=k_o\mathbf{f}^{obs}_i+k_v\mathbf{f}^{ove}_i
+-k_s(\mathbf{x}_i-\mathbf{s}_i),
+\end{align}
+where $\mathbf{f}^{ove}_i$ is the same power law among herders, which spreads
+them around the herd. A herder that sees no evader gets no steering force.
+
+\subsection{Our change: topological neighbourhoods}
+
+Let $\mathrm{kNN}_k(\mathbf{p},S)$ be the $k$ members of $S$ closest to
+$\mathbf{p}$, or all of $S$ if it has fewer.
+\begin{itemize}
+\item \emph{Starling-like evader:} \eqref{eq:sac} uses
+$\mathrm{kNN}_k(\mathbf{y}_j,\mathcal{N}_j)$ instead of $\mathcal{N}_j$.
+Dispersion and escape are unchanged.
+\item \emph{Topological herder:} \eqref{eq:out} searches only
+$\mathrm{kNN}_{k_h}(\mathbf{x}_i,\mathcal{E}_i)$.
+\end{itemize}
+We use $k=k_h=7$ unless stated otherwise. Agents never see farther than in
+the original method, only fewer of the agents in range, so the comparison is
+fair. Fig.~\ref{alg:step} shows one simulation step.
+
+\begin{figure}[t]
+\hrule\vspace{3pt}
+\small
+\begin{algorithmic}[1]
+\FOR{each evader $j$}
+\STATE $\mathcal{N}_j\leftarrow$ evaders within $R_e$
+\STATE $\mathcal{A}_j\leftarrow \mathrm{kNN}_k(\mathbf{y}_j,\mathcal{N}_j)$
+\COMMENT{metric: $\mathcal{N}_j$}
+\STATE $\dot{\mathbf{y}}_j\leftarrow$ \eqref{eq:evader}, aggregation over
+$\mathcal{A}_j$; clip to $v_e$
+\ENDFOR
+\FOR{each herder $i$}
+\STATE $\mathcal{E}_i\leftarrow \mathrm{kNN}_{k_h}(\mathbf{x}_i,$ evaders
+within $R_h)$ \COMMENT{metric: all}
+\STATE $\dot{\mathbf{x}}_i\leftarrow$ push the outmost evader of
+$\mathcal{E}_i$; clip to $v_h$
+\ENDFOR
+\STATE move all agents by $\Delta t$ times their velocity
+\STATE put evaders that left the goal back on its border; move herders out of
+the goal
+\end{algorithmic}
+\vspace{3pt}\hrule
+\caption{One simulation step.}
+\label{alg:step}
+\end{figure}
+
+\subsection{Implementation}
+
+The simulator is written in Python/NumPy, with 23 unit tests. It uses the
+values of Table~II of~\cite{primary}, listed in Table~\ref{tab:params}. The
+paper leaves some details open. We decided them as follows.
+\begin{itemize}
+\item \emph{Goal pen.} An evader that has entered the goal stays inside and
+herders stay outside, following the soft boundary described
+in~\cite{primary}. Without it none of 200 baseline runs succeeded, because the
+collected herd spreads out again and does not fit into the goal.
+\item \emph{Cohesion} in~\eqref{eq:sac} has the form written out in App.~B
+of~\cite{primary}, its only explicit aggregation formula.
+\item \emph{SAC weights} are not given in~\cite{primary}; we use
+$w_s=w_a=w_c=1$.
+\item \emph{Counting.} Rounding can leave an evader on the goal border at
+$r+10^{-15}$\,m, so we count evaders within $r+10^{-9}$\,m as inside.
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Parameters (values from \cite{primary})}
+\label{tab:params}
+\begin{tabular}{llll}
+\toprule
+$R_e$, $R_h$ & 2, 3\,m & $v_e$, $v_h$ & 1, 1.5\,m/s \\
+$k_a$, $k_d$, $k_e$ & 2, 1, 3 & $k_v$, $k_s$, $k_o$ & 1, 3, 1 \\
+$\delta$ & 0.2 & $\Delta t$ & 0.1\,s \\
+$r$ & 5\,m & $T$ & $10^4$ steps (1000\,s) \\
+start distance & 12\,m & start square & 2\,m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experiments}
+
+All experiments use $n=100$ evaders and 50 random starts per setting (seeds
+fixed in advance). The baseline is the original method: metric evaders and
+metric herders.
+
+\textbf{Metrics.} \emph{Success rate}; \emph{completion time}, where a failed
+run counts as 1000\,s as in~\cite{primary}; and \emph{herd spread}, the mean
+distance of the evaders to their centre over the first 100\,s, when almost all
+runs are still in progress. Rates have Wilson 95\% intervals and means
+$\pm1.96$ standard errors. We say that two settings differ only if their
+intervals do not overlap.
+
+\textbf{E1: does the starling rule work? (RQ1--RQ3)} A $2\times2$ design, metric
+or topological evaders and metric or topological herders, with
+$m\in\{2,3,4,5\}$; then a sweep of $k\in\{3,7,15\}$ for the evaders with
+metric herders and $m=4$. This gives 950 runs.
+
+\textbf{E2: sensing range (RQ4).} \todo{Mehmet: final settings of the $R_e$
+and $R_h$ sweeps, lost-evader metric, Gazebo test}
+
+\textbf{E3: concave obstacle (RQ5).} Five evader rules from the proposal (HA;
+SAC with $k=3$, 7, 15; metric SAC) with metric herders and $m\in\{3,5\}$. We
+add LCH and NLA, which get stuck in~\cite{primary}, to check that the obstacle
+can trap a compact herd. Each setting is run with and without the obstacle,
+1400 runs in total. The obstacle is read off Fig.~10(b) of~\cite{primary},
+which gives no coordinates: a wide V with its corner at $(8,8)$ and its ends
+at $(7,11)$ and $(11,7)$. As in that figure, the herd starts 15\,m from the
+goal. The original nine points are 0.79\,m apart. In our model whole NLA and
+LCH herds slip between them, so we fill the outline with points 0.1\,m apart.
+A run is \emph{stuck} if the herd centre, while outside the goal, gets no
+closer to it (by at least 0.1\,m) for 100\,s. We tried the design on separate
+seeds and fixed this threshold before the main runs.
+
+\textbf{Environment.} E1 and E3 were run on one computer (macOS, arm64,
+Python 3.10, NumPy 2.2.6). The model is chaotic: tiny floating-point
+differences between machines change individual runs, so all settings that we
+compare come from the same machine.
+
+\section{Results and Discussion}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.86\textwidth]{figures/e1_success_time.png}
+\caption{E1: success rate and completion time (failures counted as 1000\,s)
+against the number of herders. 50 runs per point; bars are 95\% intervals.}
+\label{fig:e1}
+\end{figure*}
+
+\subsection{Baseline}
+
+For $m=2,3,4,5$ herders the baseline succeeds in 0, 0.36, 0.86 and 0.86 of
+the runs, against about 0, 0.25, 1 and 1 read from Fig.~9
+of~\cite{primary}. The trend is reproduced: more herders give higher success
+and shorter times. With 4 and 5 herders we stay below the paper. A likely
+reason is what the paper does not report, such as the SAC weights.
+
+\begin{table}[t]
+\centering
+\caption{E1: success rate (mean completion time in s, failures = 1000)}
+\label{tab:e1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccc}
+\toprule
+Evaders / herders & $m=3$ & $m=4$ & $m=5$ \\
+\midrule
+Metric / metric \cite{primary} & 0.36 (905) & 0.86 (473) & 0.86 (375) \\
+Starling / metric & 0.12 (979) & 0.84 (615) & 0.86 (481) \\
+Metric / topological & \textbf{0.72 (678)} & \textbf{0.96 (231)} & \textbf{0.90 (210)} \\
+Starling / topological & 0.48 (888) & 0.76 (537) & 0.88 (384) \\
+\bottomrule
+\end{tabular}
+\\[2pt]\footnotesize With $m=2$ no run succeeded in any variant.
+\end{table}
+
+\subsection{E1: starling-like evaders and topological herders}
+
+\textbf{RQ1.} Outmost push still works with starling-like evaders, but more
+slowly (Fig.~\ref{fig:e1}, Table~\ref{tab:e1}). With 4 herders the success
+rate is about the same (0.84 against 0.86), while the time grows from 473 to
+615\,s. With 3 herders success drops from 0.36 to 0.12, but the intervals
+touch, so this is weak evidence. Starling-like evaders form a looser herd
+(spread 5.36 against 4.93\,m for $m=4$). A loose herd is harder to
+steer~\cite{primary}, which is the most likely reason for the slowdown.
+
+\textbf{RQ2.} The topological herder is our clearest result. With 3 herders
+success rises from 0.36 to 0.72. With 4 herders the time falls from 473 to
+231\,s and with 5 from 375 to 210\,s.
+
+\textbf{RQ3.} With metric herders and $m=4$ the success rates for $k=3$, 7 and
+15 are 0.60, 0.62 and 0.70 and cannot be told apart (Fig.~\ref{fig:k}). Too few
+neighbours make herding slower: 862\,s for $k=3$ against 723\,s for $k=7$ and
+652\,s for $k=15$. The spread shrinks slightly with $k$ (5.42, 5.38, 5.26\,m)
+and is smallest for metric evaders (4.93\,m). So here, unlike in free
+flocks~\cite{camperi2012}, the topological rule does not make the group more
+cohesive. One difference is that our evaders aggregate only while a herder is
+near, and that $k$ only removes neighbours from the metric set.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.86\textwidth]{figures/e1_k_sweep.png}
+\caption{E1: evaders with $k$ nearest neighbours, metric herders, $m=4$, 50
+runs per setting. The third axis does not start at zero.}
+\label{fig:k}
+\end{figure*}
+
+\textbf{Why does the topological herder help?} We expected that a metric
+herder, which considers every evader in range, often switches to a target on
+the far side of the herd. In 50 paired runs with 3 herders both types move at
+almost full speed (1.43 and 1.40\,m/s), but the metric herder crosses to the
+opposite side more often: 3.0 against 2.5 times per 100\,s (paired Wilcoxon
+test, $p=0.002$). This supports the explanation only in part. A difference of
+16\% is unlikely to explain a doubled success rate.
+
+\textbf{A known failure.} In some runs two herders lock onto the same stray
+evader from both sides and circle with it until time runs out. The paper
+describes this as a local minimum of the method~\cite{primary}. By our
+definition (at least 60\,s within 1.5\,m of each other, each seeing at most two
+evaders, more than 10\,m from the herd centre) it occurs with 3 herders in 10
+of 50 runs for both herder types, so it does not explain the advantage
+either.
+
+\subsection{E2: sensing range}
+
+\todo{Mehmet: RQ4 results. If E2 is not finished, say so here and move it to
+future work.}
+
+\subsection{E3: concave obstacle}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=.95\textwidth]{figures/e3_obstacle_m5.png}
+\caption{E3 with 5 herders, with and without the obstacle; 50 runs per point,
+bars are 95\% intervals. Right of the grey line: the two averaging rules added
+as a check.}
+\label{fig:e3}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/e3_snapshots.png}
+\caption{The same start (seed 0, 5 herders) with two rules. The SAC herd
+(top) spreads and flows around the obstacle; most of the NLA herd (bottom) is
+held in it. Triangles: herders. Green: goal.}
+\label{fig:snap}
+\end{figure}
+
+\textbf{RQ5.} A medium $k$ shows no advantage, because with SAC evaders
+neither of the two problems appears in our simulator.
+
+\emph{Getting stuck.} Only 2 of 500 obstacle runs with HA or SAC are stuck,
+against 47 of 200 with LCH and NLA (Fig.~\ref{fig:e3}, right). The result does
+not depend on the threshold: with 150\,s or more, no HA or SAC run is stuck
+while LCH and NLA runs still are.
+
+\emph{Breaking apart.} The mean largest number of separate groups (evaders
+linked by distances below $2R_e$) while the herd is outside the goal is only
+1.2--1.5 for HA and SAC.
+
+\emph{Cost of the obstacle.} With 5 herders every rule succeeds less often
+with the obstacle, for example 0.54 instead of 0.92 for $k=7$. Among HA and
+SAC only this drop is clear. With the obstacle the four SAC variants reach
+0.54--0.62 and cannot be told apart. With 3 herders HA and SAC rarely succeed
+from 15\,m even without the obstacle (at most 0.22), so these runs say little.
+
+\textbf{An unexpected difference.} In~\cite{primary} SAC herds also get stuck;
+ours do not (Fig.~\ref{fig:snap}). We switched off the terms
+of~\eqref{eq:sac} one at a time (5 herders, 20 separate seeds). After 10\,s, 4
+of 100 evaders are inside the V with all terms, 29 without separation and 91
+with cohesion alone. Separation keeps our herd too wide for the obstacle.
+Since the paper does not give its weights, different weights are a likely
+reason for the difference.
+
+\subsection{What did not work}
+
+\textbf{Fragmentation as a metric.} Our proposal counted groups of evaders
+linked by distances below $R_e$. This was misleading. Undisturbed evaders stop
+at a spacing of about $R_e$, exactly at the threshold, so small movements break
+and restore links: the mean maximum was 7--63 ``groups'', although the herd did
+not split. We use herd spread instead, and $2R_e$ links for the number of
+groups.
+
+\textbf{Rejected variant.} Cohesion as a unit vector, with the goal pen, gave
+success rates of 0, 0.10, 0.84 and 0.80 for $m=2$--5. We kept the App.~B form
+because the paper writes it out, not because of these numbers.
+
+\subsection{Limitations}
+
+All results come from a point-mass simulation without sensor noise or
+collisions. With 50 runs a success rate is uncertain by up to about $\pm0.13$;
+earlier runs of the 3-herder baseline in two other environments gave 0.14 and
+0.28 instead of 0.36. The SAC results hold for equal weights. The obstacle is
+read off a figure, and its wall still leaks: 1--2 evaders cross it per run with
+HA and SAC, but 35--65 with LCH and NLA, so their stuck shares are probably too
+low.
+
+\section{Conclusion and Future Work}
+
+We reimplemented outmost push herding and tested what changes when agents
+react to a fixed number of nearest neighbours, as starlings do. For the
+herders this helps: looking only at the seven nearest evaders doubles the
+success rate with three herders and roughly halves the time with four and
+five. It also needs less from the robot, which only has to track nearby
+targets. For the evaders the starling rule makes herding slower, and at a
+concave obstacle a medium $k$ brings no benefit, since our SAC herds neither
+get stuck nor break apart.
+
+Two questions stay open: why the topological herder helps as much as it does,
+and how the SAC weights decide whether a herd gets stuck. Next steps are a
+sweep of $k_h$ and of the SAC weights, topological herders at the obstacle, and
+a test with robots that have a body and real motion limits.
+\todo{adjust when E2, ROS~2 and Gazebo are settled}
 
 \section{Team Roles and Individual Contributions}
 
-\textbf{Ahmet Selim Bayram:} simulator core (evader dynamics, the six
-aggregation rules, metric and topological SAC evaders, both herder variants,
-goal pen), unit tests, baseline reproduction, experiment E1 and its
-follow-up analysis of the herder behaviour, experiment E3 (concave obstacle,
-stuck-run metric, sweeps and analysis), the shared statistics, the
-side-by-side demo, and the E1 and E3 sections of this report.\\
-\textbf{Mehmet Karakuzu:} % TODO
-\\
-\textbf{Ramazan Ho\c{s}g\"or:} % TODO
-\\
-All members contributed to the final report and presentation.
+\textbf{Ahmet Selim Bayram:} simulator core (evader dynamics, six aggregation
+rules, metric and starling-like evaders, metric and topological herders, goal
+pen) and its unit tests; baseline reproduction; E1 (design, 950 runs, analysis,
+follow-up studies of herder behaviour and of the two-herder failure); E3
+(obstacle model, stuck-run metric, 1400 runs, SAC study), which the proposal
+had assigned to Ramazan Ho\c{s}g\"or; shared statistics; side-by-side demo;
+this report except E2.
 
-\begin{thebibliography}{9}
+\textbf{Mehmet Karakuzu:} \todo{Mehmet writes his own contributions: E2,
+ROS~2/RViz, Gazebo}
 
-\bibitem{primary}
-S.~Zhang, X.~Lei, M.~Duan, X.~Peng, and J.~Pan,
-``A distributed outmost push approach for multirobot herding,''
-\textit{IEEE Transactions on Robotics}, vol.~40, pp.~1706--1723, 2024,
-doi: 10.1109/TRO.2024.3359528.
+\textbf{Ramazan Ho\c{s}g\"or:} \todo{to be settled with him and the
+instructor}
 
-\bibitem{ballerini2008}
-M.~Ballerini \textit{et al.},
-``Interaction ruling animal collective behavior depends on topological
-rather than metric distance: Evidence from a field study,''
-\textit{Proceedings of the National Academy of Sciences}, vol.~105,
-no.~4, pp.~1232--1237, 2008, doi: 10.1073/pnas.0711437105.
-
-\bibitem{reynolds1987}
-C.~W.~Reynolds,
-``Flocks, herds and schools: A distributed behavioral model,''
-\textit{ACM SIGGRAPH Computer Graphics}, vol.~21, no.~4, pp.~25--34,
-1987, doi: 10.1145/37402.37406.
-
-\bibitem{camperi2012}
-M.~Camperi, A.~Cavagna, I.~Giardina, G.~Parisi, and E.~Silvestri,
-``Spatially balanced topological interaction grants optimal cohesion
-in flocking models,''
-\textit{Interface Focus}, vol.~2, no.~6, pp.~715--725, 2012,
-doi: 10.1098/rsfs.2012.0026.
-
+\begin{thebibliography}{00}
+\bibitem{primary} S. Zhang, X. Lei, M. Duan, X. Peng, and J. Pan, ``A distributed outmost push approach for multirobot herding,'' \textit{IEEE Trans. Robot.}, vol. 40, pp. 1706--1723, 2024.
+\bibitem{ballerini2008} M. Ballerini \textit{et al.}, ``Interaction ruling animal collective behavior depends on topological rather than metric distance: Evidence from a field study,'' \textit{Proc. Nat. Acad. Sci.}, vol. 105, no. 4, pp. 1232--1237, 2008.
+\bibitem{lien2004} J.-M. Lien, O. B. Bayazit, R. T. Sowell, S. Rodriguez, and N. M. Amato, ``Shepherding behaviors,'' in \textit{Proc. IEEE Int. Conf. Robot. Autom.}, 2004, vol. 4, pp. 4159--4164.
+\bibitem{lien2005} J.-M. Lien, S. Rodriguez, J.-P. Malric, and N. M. Amato, ``Shepherding behaviors with multiple shepherds,'' in \textit{Proc. IEEE Int. Conf. Robot. Autom.}, 2005, pp. 3402--3407.
+\bibitem{song2021} H. Song \textit{et al.}, ``Herding by caging: A formation-based motion planning framework for guiding mobile agents,'' \textit{Auton. Robots}, vol. 45, pp. 613--631, 2021.
+\bibitem{strombom2014} D. Str\"ombom \textit{et al.}, ``Solving the shepherding problem: Heuristics for herding autonomous, interacting agents,'' \textit{J. Roy. Soc. Interface}, vol. 11, no. 100, 2014, Art. no. 20140719.
+\bibitem{auletta2022} F. Auletta, D. Fiore, M. J. Richardson, and M. di Bernardo, ``Herding stochastic autonomous agents via local control rules and online target selection strategies,'' \textit{Auton. Robots}, vol. 46, no. 3, pp. 469--481, 2022.
+\bibitem{reynolds1987} C. W. Reynolds, ``Flocks, herds and schools: A distributed behavioral model,'' \textit{ACM SIGGRAPH Comput. Graph.}, vol. 21, no. 4, pp. 25--34, 1987.
+\bibitem{camperi2012} M. Camperi, A. Cavagna, I. Giardina, G. Parisi, and E. Silvestri, ``Spatially balanced topological interaction grants optimal cohesion in flocking models,'' \textit{Interface Focus}, vol. 2, no. 6, pp. 715--725, 2012.
+\bibitem{zheng2024} Z. Zheng, Y. Zhou, Y. Xiang, X. Lei, and X. Peng, ``Emergence of collective behaviors for the swarm robotics through visual attention-based selective interaction,'' \textit{IEEE Robot. Autom. Lett.}, vol. 9, no. 11, pp. 9399--9406, 2024.
+\bibitem{leekim2017} W. Lee and D. Kim, ``Autonomous shepherding behaviors of multiple target steering robots,'' \textit{Sensors}, vol. 17, no. 12, 2017, Art. no. 2729.
+\bibitem{hu2022} J. Hu, A. E. Turgut, T. Krajn\'ik, B. Lennox, and F. Arvin, ``Occlusion-based coordination protocol design for autonomous robotic shepherding tasks,'' \textit{IEEE Trans. Cogn. Devel. Syst.}, vol. 14, no. 1, pp. 126--135, 2022.
 \end{thebibliography}
 
 \end{document}

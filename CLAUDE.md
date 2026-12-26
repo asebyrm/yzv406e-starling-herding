@@ -51,7 +51,8 @@ Tasks for each member are GitHub issues.
 - Demo: seed rule fixed (seeds 0-3); video to be made at the end.
 - E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
 - ROS 2/RViz node never run; E2 and Gazebo not started.
-- Final report format and deadline to be confirmed.
+- Report is in the course's IEEE template (`report/main.tex`, 5-8 pages); red TODOs
+  are open. Video (max 7 min) + Q&A replace the live talk; deadline to be confirmed.
 
 ## Commands
 

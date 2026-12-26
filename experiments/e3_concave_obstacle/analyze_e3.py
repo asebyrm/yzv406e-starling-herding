@@ -1,6 +1,7 @@
 """Summarise E3 runs (results/e3_runs.csv) into a table and a figure.
 
-Outputs (in results/): e3_summary.csv, e3_obstacle.png
+Outputs (in results/): e3_summary.csv, e3_obstacle.png (3 and 5 herders),
+e3_obstacle_m5.png (5 herders, for the report)
 """
 import csv
 import os
@@ -53,33 +54,45 @@ def main():
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     x = np.arange(len(RULES))
+    panels = (("success", "Success rate"), ("time", "Completion time [s]\n(fail = 1000 s)"),
+              ("stuck", "Share of stuck runs"))
+
+    def draw(ax, c, m):
+        for e, dx, col, face, name in (("control", -.12, "#5f5e5a", "white", "No obstacle"),
+                                       ("obstacle", .12, "#d85a30", "#d85a30", "Concave obstacle")):
+            S = [table[e, m, r] for r in RULES]
+            v = np.array([s[c] for s in S])
+            err = [s["time_ci"] for s in S] if c == "time" else np.abs(np.array(
+                [[s[c + "_lo"] for s in S], [s[c + "_hi"] for s in S]]) - v)
+            ax.errorbar(x + dx, v, yerr=err, fmt="o", ms=7, color=col, mfc=face,
+                        capsize=2, lw=1.4, label=name)
+        ax.axvline(4.5, color="#c9c8c2", lw=1)
+        ax.grid(axis="y", color="#e8e7e2", lw=.8)
+        ax.set_axisbelow(True)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.set_ylim((0, 1050) if c == "time" else (-.05, 1.05))
+        ax.set_xticks(x, [r.replace(" ", "\n") for r in RULES])
+
+    # full figure: 3 and 5 herders
     fig, axes = plt.subplots(3, 2, figsize=(9, 7.6), sharex=True, sharey="row")
     for j, m in enumerate((3, 5)):
-        for i, (c, lab) in enumerate((("success", "Success rate"),
-                                      ("time", "Completion time [s]\n(fail = 1000 s)"),
-                                      ("stuck", "Share of stuck runs"))):
-            ax = axes[i, j]
-            for e, dx, col, face, name in (("control", -.12, "#5f5e5a", "white", "No obstacle"),
-                                           ("obstacle", .12, "#d85a30", "#d85a30", "Concave obstacle")):
-                S = [table[e, m, r] for r in RULES]
-                v = np.array([s[c] for s in S])
-                err = [s["time_ci"] for s in S] if c == "time" else np.abs(np.array(
-                    [[s[c + "_lo"] for s in S], [s[c + "_hi"] for s in S]]) - v)
-                ax.errorbar(x + dx, v, yerr=err, fmt="o", ms=7, color=col, mfc=face,
-                            capsize=2, lw=1.4, label=name)
-            ax.axvline(4.5, color="#c9c8c2", lw=1)
-            ax.grid(axis="y", color="#e8e7e2", lw=.8)
-            ax.set_axisbelow(True)
-            ax.spines[["top", "right"]].set_visible(False)
-            ax.set_ylim((0, 1050) if c == "time" else (-.05, 1.05))
+        for i, (c, lab) in enumerate(panels):
+            draw(axes[i, j], c, m)
             if j == 0:
-                ax.set_ylabel(lab)
-            if i == 0:
-                ax.set_title(f"{m} herders", fontsize=11)
-            ax.set_xticks(x, [r.replace(" ", "\n") for r in RULES])
+                axes[i, j].set_ylabel(lab)
+        axes[0, j].set_title(f"{m} herders", fontsize=11)
     fig.legend(*axes[0, 0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
     fig.tight_layout(rect=(0, .04, 1, 1))
     fig.savefig(os.path.join(RES, "e3_obstacle.png"), dpi=150)
+
+    # report figure: 5 herders only, one row
+    fig, axes = plt.subplots(1, 3, figsize=(12, 3.3))
+    for ax, (c, lab) in zip(axes, panels):
+        draw(ax, c, 5)
+        ax.set_ylabel(lab)
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=2, frameon=False)
+    fig.tight_layout(rect=(0, .08, 1, 1))
+    fig.savefig(os.path.join(RES, "e3_obstacle_m5.png"), dpi=200)
 
 
 if __name__ == "__main__":

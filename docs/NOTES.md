@@ -98,7 +98,7 @@ k taraması (sığırcık kaçan, metrik gütücü, m = 4; seed 1000–1049): k 
 
 ### Bir aradalık (RQ3): sürü yayılımı
 
-Ölçüt `spread_100s`: kaçanların sürü merkezine ortalama uzaklığı, ilk 100 s boyunca 5 s'de bir ölçülüp ortalanır. İlk 100 s'de bütün koşular sürdüğü için ölçüt koşunun ne kadar uzun sürdüğünden etkilenmez. Yayılım ortamdan ortama neredeyse hiç değişmiyor (iki ortamda fark ≤ 0.1 m).
+Ölçüt `spread_100s`: kaçanların sürü merkezine ortalama uzaklığı, ilk 100 s boyunca 5 s'de bir ölçülüp ortalanır. İlk 100 s'de koşuların neredeyse tamamı hâlâ sürüyor, bu yüzden ölçüt koşunun uzunluğundan çok az etkilenir (100 s'den önce biten koşularda bitişe kadar ortalanır). Yayılım ortamdan ortama neredeyse hiç değişmiyor (iki ortamda fark ≤ 0.1 m).
 
 | k taraması (metrik gütücü, m = 4) | Yayılım, ilk 100 s (m) |
 |---|---|
@@ -143,7 +143,7 @@ Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörün
 - E1 değerleri: R_e eşiğinde 7.2 ile 63.1 arası, gütücü sayısı arttıkça düşüyor; 2R_e eşiğinde bütün varyantlarda 1.3 ile 2.0 arası.
 - Neden: gütücü yokken (α = 0) yalnızca dağılma çalışıyor ve yalnızca R_e içindeki komşulara etki ediyor (Denk. 2). Kaçanlar komşuları ~R_e uzaklığa gelince duruyor, yani tam eşikte; küçük kıpırdamalar bağlantıları koparıp geri bağlıyor. Toplanma yalnızca gütücü varken açık olduğu için kendi haline bırakılan sürü gerçekte bölünmüyor.
 - Makaledeki dayanak: Bölüm I'deki üç kural, Bölüm I-B, Bölüm III kısıt 2, Bölüm IV Denk. 1–2 (s. 1708).
-- Karar: raporda veriyoruz ama varyantları onunla karşılaştırmıyoruz; bir aradalık için `spread_100s` kullanıyoruz. Rapor paragrafı `report/e1_section.tex` içinde ("Fragmentation").
+- Karar: raporda veriyoruz ama varyantları onunla karşılaştırmıyoruz; bir aradalık için `spread_100s` kullanıyoruz. Raporda: "What did not work" (`report/main.tex`).
 - **E3 için:** engelden geçerken parçalanma ölçülecekse aynı sorun çıkar; `spread_100s` gibi bir yayılım ölçütü ya da 2R_e eşiği kullanın ve nedenini raporda yazın.
 
 ## 8. E3: içbükey engel (26.12.2026)
@@ -175,13 +175,13 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 - **Makaleden fark:** makalede SAC da takılıyor, bizde takılmıyor. Neden: ayrılma terimi sürüyü geniş tutuyor. t = 10 s'de cepteki kaçan: tam SAC 4, ayrılmasız 29, yalnız toplanma 91 (`sac_ablation.py`, 20 ayrı seed). Makale SAC ağırlıklarını vermiyor; fark büyük olasılıkla bundan.
 - Eşik duyarlılığı: 150 s ve üstünde HA/SAC'ta hiç takılı koşu yok, LCH/NLA'da var. 50 s eşiği yavaş ilerleyen koşuları da sayıyor (HA/SAC 136/500).
 
-## 9. Sunum (30.12.2026)
+## 9. Teslimler, video ve demo
 
 - Yan yana demo: `python scripts/demo_side_by_side.py`. `presentation/demo_side_by_side.mp4` eski demodur (seed 15, eski ortam); yerine yenisi çekilecek.
 - **Seçim kuralı (12.12.2026, sonuçlara bakmadan):** 3 gütücü, ilk dört seed (0, 1, 2, 3); her satır bir seed, solda metrik, sağda topolojik gütücü. Başarısız ya da kilitlenen bir koşu çıkarsa da gösterilir. Ekranın altında bütün 50 E1 seed'inin özeti yazar (`e1_runs.csv`'den). Önceki demo seed 15'i sonuca bakarak seçmişti; bırakıldı.
 - **Video en sonda:** herkes sonuçlarını bitirince, raporun sayılarının üretildiği bilgisayarda çekilecek. E2 ve E3 kendi demolarını eklemek isterse seçim kuralını önceden buraya yazsın.
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
-- Rapor formatı, sayfa sınırı ve teslim tarihi henüz belli değil (Ninova'dan ya da asistanlardan teyit edilecek). Kılavuz her üyenin katkısının açıkça yazılmasını istiyor ("Team Roles and Individual Contributions").
+- **Teslim kuralları (duyuru, 26.12.2026):** rapor IEEE şablonunda, 5–8 sayfa, katkılar bölümü zorunlu; en fazla 7 dk video, herkes konuşur, YouTube linki `.txt` içinde; slaytlar `.pdf`; kod tek `.zip`. Derste canlı sunum yok, yalnızca Q&A. Teslim tarihi duyuru metninde yoktu, teyit edilecek.
 
 ## 10. Hız
 
