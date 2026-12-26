@@ -124,7 +124,7 @@ slide({ title: "Our scope: a flat field, one goal, one hundred evaders", section
   });
 
 slide({ title: "Our change: same eyes, but only the seven nearest count", section: "Methodology", who: "Ahmet",
-  say: "Our change is small. Left is the paper, right is ours. Everyone sees as far as before, but only the seven nearest count. [click] For an evader, this decides whom it follows. [click] For a herder, whom it pushes. The paper's herder goes to the far end of the herd; ours takes an evader close by. [click] The rest stays as in the paper, in our own Python simulator. The paper gives no weights for its flocking rule, so ours are equal." },
+  say: "Left is the paper, right is ours. Everyone sees as far as before, but only the seven nearest count. [click] For an evader, this decides whom it follows. [click] For a herder, whom it pushes. The paper's herder goes to the far end of the herd; ours takes an evader close by. [click] The rest stays as in the paper, in our own Python simulator. The paper gives no weights for its flocking rule, so ours are equal." },
   s => {
     T(s, "Paper: everyone in range", .6, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: GREY, align: "center" });
     T(s, "Ours: the 7 nearest in range", 4.1, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: RED, align: "center" });
@@ -140,7 +140,7 @@ slide({ title: "Our change: same eyes, but only the seven nearest count", sectio
   });
 
 slide({ title: "Three questions, and a check with robots", section: "Experimental setup", who: "Mehmet",
-  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? As in the paper, it is not a solid wall, but points that push. [click] Then we checked the second one with wheeled robots in Gazebo. The paper's rule and ours get the same fifty random starts. A run succeeds only when all evaders are in the goal in time." },
+  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? As in the paper, it is not a solid wall, but points that push. [click] Then we checked the second one with wheeled robots in Gazebo. The task is the same as in the paper: every evader must be inside the goal in time. Both rules get the same fifty random starts." },
   s => {
     [["E1", GREEN, "Does the starling rule work?", "Paper against ours, with 2 to 5 herders"], ["E2", PURPLE, "How far must they see?", "Short, normal and long sensing ranges"],
      ["E3", RED, "What about an obstacle?", "A V of points that push, as in the paper"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
@@ -148,18 +148,18 @@ slide({ title: "Three questions, and a check with robots", section: "Experimenta
       card(s, x, y, 5.9, 1.5);
       item(s, n, h, b, x + .3, y + .38, 5.4, c);
     }));
-    [["same 50 starts", "for the paper's rule and ours"], ["2950 runs", "in our simulator, plus 60 in Gazebo"], ["all or nothing", "all 100 in the goal within 1000 s"]].forEach(([a, b], i) =>
+    [["same 50 starts", "for the paper's rule and ours"], ["2950 runs", "in our simulator, plus 60 in Gazebo"], ["same task as the paper", "all 100 inside the goal within 1000 s"]].forEach(([a, b], i) =>
       T(s, [{ text: a, options: { bold: true, fontSize: 20, color: DARK, breakLine: true } }, { text: b, options: { fontSize: 16, color: GREY } }], .6 + i * 4.1, 5.7, 3.9, .9, { align: "center" }));
   });
 
 slide({ title: "Watch: same start, two ways to choose a target", section: "Results · side by side", who: "Ahmet",
-  say: "Let us watch one start, twice. Three herders on each side. On the left is the paper, on the right is ours. On the left, the herders run around the herd until the time is up. On the right, all one hundred are in. [click] This is an example of the most common outcome. Over fifty starts, only ours finishes 23 times, and only the paper's 5 times." },
+  say: "Let us watch one start, twice, with three herders. This is the hard case: in the paper, too, only about one run in four succeeds. On the left is the paper. The herders run around the herd until the time is up. On the right is ours, and all one hundred are in. [click] This is the most common outcome. Over fifty starts, only ours finishes 23 times, and only the paper's 5 times." },
   s => {
     video(s, F("duel.mp4"), "duel_poster.png", .6, 1.4, 12.1, 4.302, "Demo video: the same start with the paper's herders and with ours");
     step(() => {
       [["23", "only ours finishes", RED], ["13", "both finish", GREEN], ["9", "neither finishes", GREY], ["5", "only the paper's finishes", GREY]].forEach(([n, l, c], i) =>
         T(s, [{ text: n + "  ", options: { bold: true, fontSize: 28, color: c, fontFace: "Cambria" } }, { text: l, options: { fontSize: 17 } }], .6 + i * 3.03, 5.85, 3.0, .5, { align: "center", valign: "middle" }));
-      T(s, "All 50 starts with 3 herders. The video shows the first start of the most common outcome.", .6, 6.42, 12.1, .35, { fontSize: 14, italic: true, color: GREY, align: "center" });
+      T(s, "All 50 starts with 3 herders. The video shows the first start of the most common outcome.\n3 herders is the hard case: about 1 run in 4 succeeds in the paper too (read from its Fig. 9). With 4 or 5 it works well.", .6, 6.36, 12.1, .55, { fontSize: 14, italic: true, color: GREY, align: "center" });
     });
   });
 
