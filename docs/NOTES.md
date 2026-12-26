@@ -94,7 +94,16 @@ Güven aralıkları: `experiments/e1_starling/results/e1_summary_A.csv`. Okuma (
 - **RQ1 (sığırcık kaçan):** başarı 4–5 gütücüde aynı aralıkta. Ama yavaş: m = 4'te 473 ± 71 s'ye karşı 615 ± 56 s (aralıklar örtüşmüyor, kıl payı). m = 3'te başarı 0.36'dan 0.12'ye düşüyor; aralıklar 0.24'te birbirine değiyor, yani zayıf bir kanıt.
 - **RQ2 (topolojik gütücü):** en net sonuç. m = 3'te başarı 0.36 → 0.72 ([0.24, 0.50] ile [0.58, 0.83], örtüşmüyor). Süre m = 4'te 473 → 231 s, m = 5'te 375 → 210 s (örtüşmüyor).
 
-k taraması (sığırcık kaçan, metrik gütücü, m = 4; seed 1000–1049): k = 3: 0.60 · 862 ± 42 s; k = 7: 0.62 · 723 ± 69 s; k = 15: 0.70 · 652 ± 71 s; metrik kaçan (seed 0–49): 0.86 · 473 s. Başarıda k'lar ayırt edilemiyor; süre için k = 3 belirgin biçimde yavaş (aralıklar örtüşmüyor), k = 7 ile 15 ayırt edilemiyor. Not: önceki ortamda k = 3 başarıda da kötüydü (0.44); bu sonuç bu ortamda tekrarlanmadı.
+k taraması (sığırcık kaçan, metrik gütücü, m = 4), 26.12.2026'da E1'in geri kalanıyla **aynı başlangıçlarda (seed 0–49)** yeniden koşuldu. Önceki tarama seed 1000–1049'daydı; bu yüzden aynı ayar (k = 7) tabloda 0.84, taramada 0.62 görünüyordu ve metrik kaçanla karşılaştırma aynı başlangıçlardan değildi. Eski koşular silinmedi, metrik kaçan da orada koşuldu: `results/e1_k_sweep_seeds1000.csv`.
+
+| Kaçan | seed 0–49 (raporda) | seed 1000–1049 |
+|---|---|---|
+| k = 3 | 0.60 · 848 ± 46 s | 0.60 · 862 ± 42 s |
+| k = 7 | 0.84 · 615 ± 56 s | 0.62 · 723 ± 69 s |
+| k = 15 | 0.72 · 692 ± 62 s | 0.70 · 652 ± 71 s |
+| Metrik | 0.86 · 473 ± 71 s | 0.68 · 596 ± 82 s |
+
+İki kümede de aynı sonuç: başarıda k'lar ayırt edilemiyor (seed 0–49'da k = 3 ile 7 kıl payı örtüşüyor), süre için k = 3 belirgin biçimde yavaş, k = 7 ile 15 ayırt edilemiyor, sürü metrik kaçanda en sıkı. **Fark:** RQ1'deki yavaşlama (k = 7'ye karşı metrik) ikinci kümede aynı yönde ama aralıklar örtüşüyor; 100 koşu birlikte alınınca ayrık (669 ± 46 s'ye karşı 534 ± 55 s).
 
 ### Bir aradalık (RQ3): sürü yayılımı
 
@@ -102,9 +111,9 @@ k taraması (sığırcık kaçan, metrik gütücü, m = 4; seed 1000–1049): k 
 
 | k taraması (metrik gütücü, m = 4) | Yayılım, ilk 100 s (m) |
 |---|---|
-| k = 3 | 5.42 ± 0.04 |
-| k = 7 | 5.38 ± 0.08 |
-| k = 15 | 5.26 ± 0.05 |
+| k = 3 | 5.45 ± 0.04 |
+| k = 7 | 5.36 ± 0.07 |
+| k = 15 | 5.23 ± 0.06 |
 | Metrik kaçan | 4.93 ± 0.09 |
 
 k arttıkça sürü biraz sıkılaşıyor; ama fark, metrik modelle olan farkın yanında küçük. Sığırcık kaçanlar metrik gütücüyle her m'de daha gevşek sürü oluşturuyor. Makale de sıkı sürünün daha kolay güdüldüğünü söylüyor (Bölüm VI); RQ1'deki yavaşlamanın en olası nedeni bu.
@@ -180,7 +189,7 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 - **Slaytlar ve metin (26.12.2026):** `presentation/slides.pptx` (ve `.pdf`), konuşma metni `presentation/script.md` (6:30; Ahmet 3:45, Mehmet 2:45). İkisi de `presentation/build/build_slides.js` ile üretilir; grafikler sonuç dosyalarından gelir. Maddeler tıklamayla gelir (metindeki **[click]**); demo, Gazebo ve engel videoları slaytın içinde kendiliğinden başlar. PDF, videoların yerine tek kare koyan `--static` sürümünden alınır.
 - **Demo:** `presentation/demo_seeds0-3.mp4` (`scripts/demo_side_by_side.py`, 20 s, 50 kat hızlı). **Seçim kuralı sonuçlardan önce sabitlendi:** 3 gütücü, ilk dört seed (0–3); üstte metrik, altta topolojik. Sonuç: seed 0 ve 2'de ikisi de başarılı (topolojik daha hızlı), seed 1'de yalnızca topolojik, seed 3'te yalnızca metrik. 50 seed'in tamamı: ikisi de 13, yalnızca topolojik 23, yalnızca metrik 5, hiçbiri 9. Sonuca bakılarak seçilen eski demo (seed 15) silindi.
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
-- **Teslim kuralları (duyuru, 26.12.2026):** rapor IEEE şablonunda, 5–8 sayfa, katkılar bölümü zorunlu; en fazla 7 dk video, herkes konuşur, YouTube linki `.txt` içinde; slaytlar `.pdf`; kod tek `.zip`. Derste canlı sunum yok, yalnızca Q&A. Teslim tarihi duyuru metninde yoktu, teyit edilecek.
+- **Teslim kuralları (duyuru, 26.12.2026):** rapor IEEE şablonunda, 5–8 sayfa, katkılar bölümü zorunlu; en fazla 7 dk video, herkes konuşur, YouTube linki `.txt` içinde; slaytlar `.pdf`; kod tek `.zip`. Derste canlı sunum yok, yalnızca Q&A. **Hepsinin teslimi 28.12.2026.**
 
 ## 10. Hız
 

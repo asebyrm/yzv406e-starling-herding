@@ -21,12 +21,12 @@ Herding a Starling-Like Flock: Topological Neighbourhoods for Distributed Multi-
 \author{\IEEEauthorblockN{Ahmet Selim Bayram}
 \IEEEauthorblockA{\textit{AI and Data Engineering Dept.} \\
 \textit{Istanbul Technical University}\\
-\todo{e-mail}\\ 150230726}
+bayramah20@itu.edu.tr\\ 150230726}
 \and
 \IEEEauthorblockN{Mehmet Karakuzu}
 \IEEEauthorblockA{\textit{AI and Data Engineering Dept.} \\
 \textit{Istanbul Technical University}\\
-\todo{e-mail}\\ 150230026}
+karakuzu23@itu.edu.tr\\ 150230026}
 }
 
 \maketitle
@@ -182,7 +182,23 @@ $\mathrm{kNN}_{k_h}(\mathbf{x}_i,\mathcal{E}_i)$.
 \end{itemize}
 We use $k=k_h=7$ unless stated otherwise. Agents never see farther than in
 the original method, only fewer of the agents in range, so the comparison is
-fair. Fig.~\ref{alg:step} shows one simulation step.
+fair. Fig.~\ref{fig:method} shows both changes at one moment of a real run, and
+Fig.~\ref{alg:step} one simulation step. In panels (a) and (b) the same herder
+sees 44 evaders. The metric rule sends it to the far end of the herd; the
+topological rule picks an evader close by.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/method.pdf}
+\caption{The method and our change, at a moment of a run (seed 0) at which
+the two herder rules disagree. (a) Outmost push:
+among the evaders in range $R_h$ (green), the herder (triangle) picks the one farthest
+from the goal (yellow) and moves to the steering point just behind it (cross).
+(b) Our topological herder does the same among its 7 nearest evaders. (c) A metric
+evader aggregates with every neighbour within $R_e$, (d) a starling-like one with
+its 7 nearest.}
+\label{fig:method}
+\end{figure*}
 
 \begin{figure}[t]
 \hrule\vspace{3pt}
@@ -245,8 +261,9 @@ start distance & 12\,m & start square & 2\,m \\
 
 \section{Experiments}
 
-All experiments use $n=100$ evaders and 50 random starts per setting (seeds
-fixed in advance). The baseline is the original method: metric evaders and
+All data come from our own simulations; no external dataset is used. Unless
+stated otherwise, a setting has $n=100$ evaders and 50 random starts, the same
+starts for all settings of an experiment. The baseline is the original method: metric evaders and
 metric herders.
 
 \textbf{Metrics.} \emph{Success rate}; \emph{completion time}, where a failed
@@ -285,7 +302,7 @@ limits (4\,m/s$^2$, 40\,rad/s$^2$) are our choice. Evaders start at least 0.3\,m
 headings are random. We compare 20 seeds per setting with point-mass runs from
 the same start positions.
 
-\textbf{E3: concave obstacle (RQ5).} Five evader rules from the proposal (HA;
+\textbf{E3: concave obstacle (RQ5).} Five evader rules (HA;
 SAC with $k=3$, 7, 15; metric SAC) with metric herders and $m\in\{3,5\}$. We
 add LCH and NLA, which get stuck in~\cite{primary}, to check that the obstacle
 can trap a compact herd. Each setting is run with and without the obstacle,
@@ -356,13 +373,15 @@ success rises from 0.36 to 0.72. With 4 herders the time falls from 473 to
 231\,s and with 5 from 375 to 210\,s.
 
 \textbf{RQ3.} With metric herders and $m=4$ the success rates for $k=3$, 7 and
-15 are 0.60, 0.62 and 0.70 and cannot be told apart (Fig.~\ref{fig:k}). Too few
-neighbours make herding slower: 862\,s for $k=3$ against 723\,s for $k=7$ and
-652\,s for $k=15$. The spread shrinks slightly with $k$ (5.42, 5.38, 5.26\,m)
+15 are 0.60, 0.84 and 0.72; their intervals overlap, if only just for $k=3$ and
+7, so we claim no difference (Fig.~\ref{fig:k}). Too few
+neighbours make herding slower: 848\,s for $k=3$ against 615\,s for $k=7$ and
+692\,s for $k=15$. The spread shrinks slightly with $k$ (5.45, 5.36, 5.23\,m)
 and is smallest for metric evaders (4.93\,m). So here, unlike in free
 flocks~\cite{camperi2012}, the topological rule does not make the group more
 cohesive. One difference is that our evaders aggregate only while a herder is
-near, and that $k$ only removes neighbours from the metric set.
+near, and that $k$ only removes neighbours from the metric set. A second set of
+50 starts leads to the same conclusions about $k$.
 
 \begin{figure*}[t]
 \centering
@@ -443,8 +462,22 @@ Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
 \end{tabular}
 \end{table}
 
+% Mehmet: put gazebo_worst.png, gazebo_paper.png and gazebo_best.png (4:3) into
+% report/figures/. Each one replaces its grey box; nothing to change here.
+\newcommand{\gazeboshot}[1]{\IfFileExists{figures/gazebo_#1.png}%
+{\includegraphics[width=.31\textwidth,height=.2325\textwidth,keepaspectratio]{figures/gazebo_#1.png}}%
+{\fcolorbox{gray}{gray!12}{\parbox[c][.22\textwidth][c]{.297\textwidth}{\centering\todo{gazebo\_#1.png}}}}}
+\begin{figure*}[t]
+\centering
+\gazeboshot{worst}\hfill\gazeboshot{paper}\hfill\gazeboshot{best}
+\caption{Gazebo test with 5 herders and 20 evaders as two-wheeled robots. Left:
+worst setting ($R_e=1.5$\,m); middle: the paper's setting ($R_e=2$\,m); right:
+best setting ($R_e=4$\,m).}
+\label{fig:gazebo}
+\end{figure*}
+
 \textbf{Robots with a body.} The trend holds in Gazebo
-(Table~\ref{tab:gazebo}). The worst setting succeeds in 0.45 of the runs and
+(Fig.~\ref{fig:gazebo}, Table~\ref{tab:gazebo}). The worst setting succeeds in 0.45 of the runs and
 the best in all, with separate intervals, and in no setting can the robots' success
 rate or mean time be told apart from the point masses, except for the best
 setting, where they need 9 instead of 8\,s. With only 20 evaders even the worst setting
@@ -501,8 +534,8 @@ reason for the difference.
 
 \subsection{What did not work}
 
-\textbf{Fragmentation as a metric.} Our proposal counted groups of evaders
-linked by distances below $R_e$. This was misleading. Undisturbed evaders stop
+\textbf{Fragmentation as a metric.} At first we measured cohesion by
+counting groups of evaders linked by distances below $R_e$. This was misleading. Undisturbed evaders stop
 at a spacing of about $R_e$, exactly at the threshold, so small movements break
 and restore links: the mean maximum was 7--63 ``groups'', although the herd did
 not split. We use herd spread instead, and $2R_e$ links for the number of
@@ -544,19 +577,30 @@ a Gazebo test with topological herders, 100 evaders and sensor noise.
 
 \section{Team Roles and Individual Contributions}
 
-\textbf{Ahmet Selim Bayram:} simulator core (evader dynamics, six aggregation
-rules, metric and starling-like evaders, metric and topological herders, goal
-pen) and its unit tests; baseline reproduction; E1 (design, 950 runs, analysis,
-follow-up studies of herder behaviour and of the two-herder failure); E3
-(obstacle model, stuck-run metric, 1400 runs, SAC study), which the proposal
-had assigned to a third member who left the team; shared statistics; side-by-side demo;
-this report except E2.
+\textbf{Ahmet Selim Bayram}
+\begin{itemize}
+\item \emph{Simulator core:} evader dynamics, the six aggregation rules, metric
+and starling-like evaders, metric and topological herders, goal pen, concave
+obstacle, and the unit tests.
+\item \emph{Baseline:} reproduction of the success rates of~\cite{primary}.
+\item \emph{E1:} design, 950 runs and analysis; follow-up studies of herder
+behaviour and of the two-herder failure.
+\item \emph{E3:} obstacle model, stuck-run metric, 1400 runs, analysis and the
+study of the SAC terms.
+\item \emph{Shared work:} statistics used in all experiments, side-by-side demo
+video, slides, and all parts of this report except E2 and Gazebo.
+\end{itemize}
 
-\textbf{Mehmet Karakuzu:} E2 (sensing-range sweeps, 600 runs, lost-evader
-metric, follow-up on the start square, analysis); ROS~2 node and RViz view
-brought into operation; Gazebo test (robot model, conversion of desired
-velocities to wheel commands, 60 runs, comparison with the point-mass model);
-RViz and Gazebo videos; the E2 parts of this report.
+\textbf{Mehmet Karakuzu}
+\begin{itemize}
+\item \emph{E2:} both sensing-range sweeps (600 runs), lost-evader metric,
+follow-up on the start square, and analysis.
+\item \emph{ROS~2:} simulation node and RViz view brought into operation.
+\item \emph{Gazebo:} robot model, conversion of desired velocities to wheel
+commands, 60 runs, and comparison with the point-mass model.
+\item \emph{Shared work:} RViz and Gazebo videos, and the E2 and Gazebo parts of
+this report.
+\end{itemize}
 
 \begin{thebibliography}{00}
 \bibitem{primary} S. Zhang, X. Lei, M. Duan, X. Peng, and J. Pan, ``A distributed outmost push approach for multirobot herding,'' \textit{IEEE Trans. Robot.}, vol. 40, pp. 1706--1723, 2024.

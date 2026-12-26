@@ -52,7 +52,7 @@ Tasks for each member are GitHub issues.
 - E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
 - E2, ROS 2/RViz and the Gazebo test done (26 Dec 2026, by Mehmet); see docs/NOTES.md, section 11.
 - Report is in the course's IEEE template (`report/main.tex`, 5-8 pages); red TODOs
-  are open. Video (max 7 min) + Q&A replace the live talk; deadline to be confirmed.
+  are open. Video (max 7 min) + Q&A replace the live talk. Everything is due 28.12.2026.
 
 ## Commands
 

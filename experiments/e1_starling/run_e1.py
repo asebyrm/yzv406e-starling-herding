@@ -42,7 +42,7 @@ def jobs(trials):
         for s in range(trials):
             out.append(dict(part="B", evaders="topological",
                             herders_rule="metric", k=k, k_h="", m=4,
-                            seed=1000 + s))
+                            seed=s))  # same starts as part A
     return out
 
 
