@@ -49,7 +49,8 @@ Tasks for each member are GitHub issues.
 
 - E1 rerun in one environment (12 Dec 2026, this Mac); see docs/NOTES.md.
 - Demo: seed rule fixed (seeds 0-3); video to be made at the end.
-- ROS 2/RViz node never run; E2, E3 and Gazebo not started.
+- E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
+- ROS 2/RViz node never run; E2 and Gazebo not started.
 - Final report format and deadline to be confirmed.
 
 ## Commands
