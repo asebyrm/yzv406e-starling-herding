@@ -9,32 +9,19 @@ Outputs (in --outdir):
 import argparse
 import csv
 import os
+import sys
 from collections import defaultdict
 
 import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
+from stats import BUDGET, ci95, wilson  # noqa: E402
 
 LABEL = {("metric", "metric"): "Metric evaders, metric herders (paper)",
          ("topological", "metric"): "Starling evaders, metric herders",
          ("metric", "topological"): "Metric evaders, topological herders",
          ("topological", "topological"): "Starling evaders, topological herders"}
-BUDGET = 1000.0
-
-
-def wilson(s, n, z=1.96):
-    if n == 0:
-        return (np.nan, np.nan)
-    p = s / n
-    d = 1 + z * z / n
-    c = (p + z * z / (2 * n)) / d
-    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
-    return c - h, c + h
-
-
-def ci95(x):
-    x = np.asarray(x, float)
-    if len(x) < 2:
-        return np.nan
-    return 1.96 * x.std(ddof=1) / np.sqrt(len(x))
 
 
 def summarise(rows):

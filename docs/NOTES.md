@@ -62,7 +62,7 @@ Betik: `experiments/e1_starling/rejected_options.py` (makalenin ayarı, m = 2–
 ## 3. Ortak kurallar
 
 - **Bir deneyin bütün koşuları tek ortamda yapılır** (aynı makine, aynı Python ve kitaplıklar). Model kaotik: çok küçük kayan nokta farkları büyüyor ve aynı seed başka ortamda farklı koşu veriyor. Aynı ortamda her seed birebir tekrarlanıyor. Makineyi ve numpy sürümünü sonuçlarla birlikte yazın.
-- **İstatistik:** başarı oranı için Wilson %95 aralığı; süre için ortalama ± 1.96·SE, başarısız koşu 1000 s sayılır (makaledeki gibi). Fonksiyonlar: `experiments/e1_starling/analyze_e1.py` içinde `wilson`, `ci95`.
+- **İstatistik:** başarı oranı için Wilson %95 aralığı; süre için ortalama ± 1.96·SE, başarısız koşu 1000 s sayılır (makaledeki gibi). Fonksiyonlar: `scripts/stats.py` içinde `wilson`, `ci95`, `times_with_failures`.
 - **Her `run()` şunları döndürür:** `success`, `completion_time`, `coverage_rate`, `spread_100s`, `spread_mean`, `max_fragments`, … Koşudan sonra son konumlar `sim.Y` (kaçanlar) ve `sim.X` (gütücüler) içinde.
 
 ## 4. Baseline yeniden üretimi
@@ -146,7 +146,36 @@ Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörün
 - Karar: raporda veriyoruz ama varyantları onunla karşılaştırmıyoruz; bir aradalık için `spread_100s` kullanıyoruz. Rapor paragrafı `report/e1_section.tex` içinde ("Fragmentation").
 - **E3 için:** engelden geçerken parçalanma ölçülecekse aynı sorun çıkar; `spread_100s` gibi bir yayılım ölçütü ya da 2R_e eşiği kullanın ve nedenini raporda yazın.
 
-## 8. Sunum (30.12.2026)
+## 8. E3: içbükey engel (26.12.2026)
+
+Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt`. 1400 koşu: 7 kural × m ∈ {3, 5} × engelli/engelsiz × seed 0–49, metrik gütücü. Tasarım seed 100–109'da denendi.
+
+**Kararlar**
+- **Engel:** Makale koordinat vermiyor; Şekil 10(b)'den okundu: köşe (8, 8), uçlar (7, 11) ve (11, 7). Yani U değil, ağzı başlangıca açık geniş bir V. `herding_sim/obstacles.py` bunu −45° döndürür (bizim başlangıç +x ekseninde).
+- **Başlangıç 15 m** (12 değil): şekildeki gibi; 12 m'de başlangıç karesi engelin üstüne geliyor. Bu yüzden E3 sayıları E1 ile doğrudan karşılaştırılmaz, engelsiz kontrol koşularıyla karşılaştırılır.
+- **Nokta aralığı 0.1 m** (makale 0.79 m): 0.79 m'de kaçanlar aradan geçiyor, LCH ve NLA'da bütün sürü duvardan geçiyor. 0.1 m'de HA/SAC'ta koşu başına 1–2 geçiş kalıyor, LCH/NLA'da 35–65.
+- **LCH ve NLA** öneride yoktu; engelin sıkı sürüyü yakalayabildiğini göstermek için eklendi.
+- **Takılı koşu:** sürü merkezi hedefin dışındayken 100 s boyunca en az 0.1 m yaklaşmıyorsa. Koşulardan önce sabitlendi.
+
+**Sonuçlar, 5 gütücü** (başarı · süre; başarısız = 1000 s)
+
+| Kural | Engelsiz | Engelli | Takılı (engelli) |
+|---|---|---|---|
+| HA | 0.72 · 545 s | 0.46 · 752 s | 0/50 |
+| SAC k = 3 | 0.78 · 681 s | 0.54 · 807 s | 0/50 |
+| SAC k = 7 | 0.92 · 495 s | 0.54 · 732 s | 0/50 |
+| SAC k = 15 | 0.76 · 554 s | 0.62 · 702 s | 0/50 |
+| SAC metrik | 0.86 · 468 s | 0.62 · 642 s | 0/50 |
+| LCH | 0.98 · 40 s | 0.36 · 840 s | 6/50 |
+| NLA | 0.98 · 58 s | 0.24 · 914 s | 14/50 |
+
+3 gütücüde HA ve SAC engelsiz de neredeyse hiç başaramıyor (en fazla 0.22), engel hakkında az şey söylüyor. Takılı: HA/SAC 2/250, LCH 18/50, NLA 9/50. Tümü ve aralıklar: `results/e3_summary.csv`.
+
+- **RQ5:** orta k'nın üstünlüğü görülmedi, çünkü SAC'ta ne takılma ne bölünme oluyor (en fazla grup sayısı, 2R_e eşiği: 1.2–1.5).
+- **Makaleden fark:** makalede SAC da takılıyor, bizde takılmıyor. Neden: ayrılma terimi sürüyü geniş tutuyor. t = 10 s'de cepteki kaçan: tam SAC 4, ayrılmasız 29, yalnız toplanma 91 (`sac_ablation.py`, 20 ayrı seed). Makale SAC ağırlıklarını vermiyor; fark büyük olasılıkla bundan.
+- Eşik duyarlılığı: 150 s ve üstünde HA/SAC'ta hiç takılı koşu yok, LCH/NLA'da var. 50 s eşiği yavaş ilerleyen koşuları da sayıyor (HA/SAC 136/500).
+
+## 9. Sunum (30.12.2026)
 
 - Yan yana demo: `python scripts/demo_side_by_side.py`. `presentation/demo_side_by_side.mp4` eski demodur (seed 15, eski ortam); yerine yenisi çekilecek.
 - **Seçim kuralı (12.12.2026, sonuçlara bakmadan):** 3 gütücü, ilk dört seed (0, 1, 2, 3); her satır bir seed, solda metrik, sağda topolojik gütücü. Başarısız ya da kilitlenen bir koşu çıkarsa da gösterilir. Ekranın altında bütün 50 E1 seed'inin özeti yazar (`e1_runs.csv`'den). Önceki demo seed 15'i sonuca bakarak seçmişti; bırakıldı.
@@ -154,6 +183,6 @@ Etki ölçümü (Mac, E1 2×2, m = 3 ve 4, seed 0–49, 400 koşu, aynı yörün
 - Bir seed'in sonucu makineye göre değişir; demo sunum bilgisayarında önceden denenmeli.
 - Rapor formatı, sayfa sınırı ve teslim tarihi henüz belli değil (Ninova'dan ya da asistanlardan teyit edilecek). Kılavuz her üyenin katkısının açıkça yazılmasını istiyor ("Team Roles and Individual Contributions").
 
-## 9. Hız
+## 10. Hız
 
 Kuvvetler matris çarpımlarıyla hesaplanıyor; parçalanma her 50 adımda (5 s) ölçülüyor. Başarısız bir 10⁴ adımlık koşu tek çekirdekte yaklaşık 7 s sürüyor.
