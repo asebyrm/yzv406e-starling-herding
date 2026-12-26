@@ -1,7 +1,8 @@
 """Charts and stills for the slides, read from the experiments' result files.
 
     python presentation/build/make_figures.py
-(scene.png, outmost.png and knn.png are the drawings of the first slide draft.)
+(scene.png and outmost.png are the drawings of the first slide draft; the
+method_*.png files of slide 5 come from scripts/draw_method.py.)
 """
 import csv
 import os

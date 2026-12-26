@@ -42,6 +42,7 @@ function slide(meta, draw) {
   draw(s);
 }
 let click = 0, steps = 0, serial = 0;                       // click 0 = visible from the start
+const PAD = "\u00A0\u00A0";                       // Keynote ignores table cell margins
 const nm = kind => `${click ? `click${click}` : "base"}|${kind}${++serial}`;
 const step = draw => { click = ++steps; draw(); click = 0; };   // shown on the next click
 const T = (s, text, x, y, w, h, o = {}) => s.addText(text, { objectName: nm("text"), x, y, w, h, fontSize: 18, color: INK, margin: 0, valign: "top", isTextBox: true, ...o });
@@ -106,27 +107,33 @@ slide({ title: "The gap: outmost push with a starling's seven neighbours", secti
   });
 
 slide({ title: "Our change: same range, but only the k nearest agents", section: "Methodology", who: "Ahmet",
-  say: "Our change is small. The sensing range stays the same, but an agent uses only its seven nearest neighbours inside it. [click] A starling-like evader does this when it moves towards the group. [click] A topological herder does it when it picks its target. Everything else stays as in the paper. [click] We wrote the simulator in Python with the paper's parameters. The paper gives no weights for its flocking rule, called SAC, so we use equal weights." },
+  say: "Our change is small. The sensing range stays the same, but an agent uses only its seven nearest neighbours inside it. [click] A starling-like evader does this when it moves towards the group. [click] A topological herder does it when it picks its target: here it takes a close evader instead of one at the far end. Everything else stays as in the paper. [click] We wrote the simulator in Python with the paper's parameters. The paper gives no weights for its flocking rule, called SAC, so we use equal weights." },
   s => {
-    img(s, "knn.png", .5, 1.75, 7.2, 3.635, "Left: an evader reacting to all 20 neighbours in range. Right: only to the 7 nearest");
-    T(s, "Same sensing range; fewer of the visible agents are used", .5, 5.5, 7.2, .4, { fontSize: 16, color: GREY, italic: true, align: "center" });
-    step(() => item(s, "E", "Starling-like evader", "Moves towards its 7 nearest neighbours within 2 m.", 8.0, 1.8, 4.8, GREEN));
-    step(() => item(s, "H", "Topological herder", "Picks its target among the 7 nearest evaders within 3 m.", 8.0, 3.3, 4.8, RED));
-    step(() => item(s, "S", "Simulator", "Python/NumPy, the paper's parameters, 0.1 s steps, 28 tests.", 8.0, 4.8, 4.8, PURPLE));
+    T(s, "Paper: everyone in range", .6, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: GREY, align: "center" });
+    T(s, "Ours: the 7 nearest in range", 4.1, 1.62, 3.4, .35, { fontSize: 17, bold: true, color: DARK, align: "center" });
+    step(() => {
+      img(s, "method_evader.png", .6, 2.02, 6.9, 2.3, "An evader uses all neighbours in range (left) or only the 7 nearest (right)");
+      item(s, "E", "Starling-like evader", "Moves towards its 7 nearest neighbours within 2 m.", 7.9, 2.5, 4.9, GREEN);
+    });
+    step(() => {
+      img(s, "method_herder.png", .6, 4.45, 6.9, 2.3, "The same herder picks the outmost evader of all it sees (left) or of the 7 nearest (right)");
+      item(s, "H", "Topological herder", "Picks its target (yellow) among the 7 nearest evaders within 3 m.", 7.9, 4.45, 4.9, RED);
+    });
+    step(() => item(s, "S", "Simulator", "Python/NumPy, the paper's parameters, 28 tests.", 7.9, 5.8, 4.9, PURPLE));
   });
 
 slide({ title: "Three experiments, 2950 simulation runs, and a robot test", section: "Experimental setup", who: "Mehmet",
   say: "We ran three experiments with fifty random starts per setting, and we fixed the seeds in advance. The baseline is the paper's method. A run succeeds when all evaders are in the goal within one thousand seconds. A failed run counts as one thousand seconds. We also tested the sensing range in Gazebo, with two-wheeled robots that must turn before they drive." },
   s => {
-    const h = t => ({ text: t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
-    const c = (t, o = {}) => ({ text: t, options: o });
+    const h = t => ({ text: PAD + t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
+    const c = (t, o = {}) => ({ text: PAD + t, options: o });
     s.addTable([
       [h(""), h("What we vary"), h("Herders"), h("Runs")],
       [c("E1", { bold: true, color: GREEN }), c("Metric or topological evaders and herders; k = 3, 7, 15"), c("2–5"), c("950")],
       [c("E2", { bold: true, color: PURPLE }), c("Evader range 1.5–4 m; herder range 2–3 m"), c("4"), c("600")],
       [c("E3", { bold: true, color: RED }), c("7 evader rules, with and without the obstacle"), c("3, 5"), c("1400")],
       [c("Gazebo", { bold: true }), c("Best, paper's and worst range; 20 evaders, two-wheeled robots"), c("5"), c("60")],
-    ], { x: .6, y: 1.8, w: 12.1, colW: [1.4, 7.9, 1.4, 1.4], rowH: .58, fontSize: 19, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .12, 0, .12] });
+    ], { x: .6, y: 1.8, w: 12.1, colW: [1.4, 7.9, 1.4, 1.4], rowH: .58, fontSize: 19, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .02, 0, .02] });
     [["Success rate", "All 100 evaders in the goal within 1000 s"], ["Completion time", "A failed run counts as 1000 s"], ["Fair comparison", "50 starts per setting, seeds fixed in advance, 95% intervals"]].forEach(([a, b], i) => {
       card(s, .6 + i * 4.1, 5.15, 3.9, 1.5);
       T(s, [{ text: a, options: { bold: true, fontSize: 19, breakLine: true } }, { text: b, options: { fontSize: 17 } }], .85 + i * 4.1, 5.32, 3.45, 1.25);
@@ -134,13 +141,16 @@ slide({ title: "Three experiments, 2950 simulation runs, and a robot test", sect
   });
 
 slide({ title: "Topological herders double the success with three herders", section: "Results · E1", who: "Ahmet",
-  say: "First, we reproduce the paper's trend: more herders give more success, although with four and five herders we stay below the paper. Our main result is the red line. When herders look only at their seven nearest evaders, [click] success with three herders doubles, from 36 to 72 percent. [click] With four herders, the time falls by half. For evaders, the same rule does not help. [click] In green, their herd is looser, and herding takes longer." },
+  say: "First, we reproduce the paper's trend: more herders give more success, although with four and five herders we stay below the paper. Our main result is the red line. When herders look only at their seven nearest evaders, [click] success with three herders doubles, from 36 to 72 percent. [click] With four herders, the time falls by half. For evaders, the same rule does not help. [click] In green, their herd is looser, and herding takes longer. Three neighbours are the slowest; seven and fifteen are similar." },
   s => {
     img(s, "e1.png", .5, 1.6, 8.5, 3.973 * 1.0, "Success rate and completion time against the number of herders for the four variants");
     T(s, "50 runs per point; bars are 95% intervals", .5, 5.75, 8.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
     step(() => stat(s, "0.36 → 0.72", "success with 3 herders when the herders are topological", 9.3, 1.65, 3.5, 1.65, RED));
     step(() => stat(s, "473 → 231 s", "time with 4 herders when the herders are topological", 9.3, 3.45, 3.5, 1.65, RED));
     step(() => stat(s, "473 → 615 s", "slower with starling-like evaders (4 herders)", 9.3, 5.25, 3.5, 1.55, GREEN));
+    click = 3;
+    card(s, .6, 6.2, 8.4, .6);
+    T(s, [{ text: "Evaders with k = 3, 7, 15: ", options: { bold: true, color: GREEN } }, { text: "848, 615, 692 s. Only k = 3 is clearly slower." }], .85, 6.2, 8.0, .6, { fontSize: 18, valign: "middle" });
   });
 
 slide({ title: "Same starts, both herders: usually better, not always", section: "Results · E1 demo", who: "Ahmet",
@@ -166,9 +176,9 @@ slide({ title: "The sensing range matters more than the neighbour rule", section
     video(s, path.join(OUT, "gazebo_best_paper_worst_seed0.mp4"), "gazebo_poster.png", 8.2, 1.45, 4.5, 2.531, "Gazebo video: best, paper's and worst range");
     T(s, "Gazebo: 5 herders (red), 20 evaders (green)", 8.2, 4.05, 4.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
     click = 2;
-    const hh = t => ({ text: t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
-    s.addTable([[hh("Evader range"), hh("Points"), hh("Robots")], ["1.5 m", "0.35", "0.45"], ["2 m (paper)", "1.00", "1.00"], ["4 m", "1.00", "1.00"]],
-      { objectName: nm("table"), x: 8.2, y: 4.55, w: 4.5, colW: [2.1, 1.2, 1.2], rowH: .46, fontSize: 17, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .1, 0, .1] });
+    const hh = t => ({ text: PAD + t, options: { bold: true, color: WHITE, fill: { color: DARK } } });
+    s.addTable([[hh("Evader range"), hh("Points"), hh("Robots")], ...[["1.5 m", "0.35", "0.45"], ["2 m (paper)", "1.00", "1.00"], ["4 m", "1.00", "1.00"]].map(q => q.map(v => PAD + v))],
+      { objectName: nm("table"), x: 8.2, y: 4.55, w: 4.5, colW: [2.1, 1.2, 1.2], rowH: .46, fontSize: 17, color: INK, valign: "middle", border: { type: "solid", pt: 1, color: "DDE4E6" }, margin: [0, .02, 0, .02] });
     T(s, "Success rate, 5 herders and 20 evaders", 8.2, 6.45, 4.5, .35, { fontSize: 15, color: GREY, italic: true, align: "center" });
   });
 
