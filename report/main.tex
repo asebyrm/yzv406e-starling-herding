@@ -312,7 +312,8 @@ goal. The original nine points are 0.79\,m apart. In our model whole NLA and
 LCH herds slip between them, so we fill the outline with points 0.1\,m apart.
 Even this wall leaked for squeezed agents, so we also made it solid: the part
 of a step that would cross the outline is removed, for evaders and herders
-alike, and agents may slide along it. We made this change after a first set of
+alike, and agents may slide along it. As before, agents sense and push each
+other through the wall. We made this change after a first set of
 runs had shown the leak, and repeated all 700 obstacle runs; both sets are
 reported.
 A run is \emph{stuck} if the herd centre, while outside the goal, gets no
@@ -506,7 +507,7 @@ as a check.}
 \includegraphics[width=\columnwidth]{figures/e3_snapshots.png}
 \caption{The same start (seed 0, 5 herders) with two rules. The SAC herd
 (top) spreads and flows around the obstacle; the NLA herd (bottom) is
-held in it. Triangles: herders. Green: goal.}
+held in it, with three herders on the far side at 200\,s. Triangles: herders. Green: goal.}
 \label{fig:snap}
 \end{figure}
 
@@ -562,6 +563,13 @@ earlier runs of the 3-herder baseline in two other environments gave 0.14 and
 read off a figure, and the rule that makes its wall solid is ours, not that
 of~\cite{primary}; it was added after the first runs. It matters: with the
 leaking wall HA and SAC succeeded more often (0.46--0.62 with 5 herders).
+Our wall also does not block sight. In almost all LCH and NLA runs with 5
+herders some herders end up on its far side and push the herd back through it.
+In a small later trial (10 separate seeds per rule) in which the wall blocks
+sight, 19 of 20 LCH and NLA runs were still stuck and none of 10 metric SAC
+runs, but on average 75 evaders were in the goal at the end instead of 2. So
+the difference between the rules remains, while the whole herd being held in
+the V depends on sensing through the wall.
 
 \section{Conclusion and Future Work}
 

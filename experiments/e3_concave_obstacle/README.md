@@ -18,6 +18,7 @@ Note: fragmentation with the R_e threshold does not measure splitting in this mo
 | File | What it does |
 |---|---|
 | `run_e3.py` | All runs, with and without the obstacle (about 16 min for the 700 obstacle runs on 10 cores); `--wall leaky` gives the first version |
+| `occlusion_trial.py` | Side check on seeds 100-109: the wall also blocks sight -> `results/e3_occlusion_trial.csv` |
 | `solid_wall.py` | The obstacle as a wall that neither evaders nor herders can cross |
 | `analyze_e3.py` | `results/e3_summary.csv` and the figure |
 | `sac_ablation.py` | Follow-up: which SAC term keeps the herd out of the obstacle |
