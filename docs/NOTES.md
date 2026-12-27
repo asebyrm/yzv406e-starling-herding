@@ -162,27 +162,29 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 **Kararlar**
 - **Engel:** Makale koordinat vermiyor; Şekil 10(b)'den okundu: köşe (8, 8), uçlar (7, 11) ve (11, 7). Yani U değil, ağzı başlangıca açık geniş bir V. `herding_sim/obstacles.py` bunu −45° döndürür (bizim başlangıç +x ekseninde).
 - **Başlangıç 15 m** (12 değil): şekildeki gibi; 12 m'de başlangıç karesi engelin üstüne geliyor. Bu yüzden E3 sayıları E1 ile doğrudan karşılaştırılmaz, engelsiz kontrol koşularıyla karşılaştırılır.
-- **Nokta aralığı 0.1 m** (makale 0.79 m): 0.79 m'de kaçanlar aradan geçiyor, LCH ve NLA'da bütün sürü duvardan geçiyor. 0.1 m'de HA/SAC'ta koşu başına 1–2 geçiş kalıyor, LCH/NLA'da 35–65.
+- **Nokta aralığı 0.1 m** (makale 0.79 m): 0.79 m'de LCH ve NLA'da bütün sürü duvardan geçiyor.
+- **Katı duvar (27.12.2026):** 0.1 m'de de duvar sızdırıyordu: HA/SAC'ta koşu başına 1–2, LCH/NLA'da 35–65 kaçan geçişi, ayrıca (saymadığımız) çoban geçişleri. Kuvvet noktalar üzerinden ortalandığı için sıklaştırmak duvarı katı yapmıyor. Artık adımın duvarı kesen kısmı siliniyor, duvar boyunca kaymak serbest; kaçan ve gütücüye aynı kural (`solid_wall.py`). Değişiklik **ilk sonuçlar görüldükten sonra**, sızıntı yüzünden yapıldı; 700 engelli koşu aynı seed'lerle yinelendi, engelsizler aynı kaldı. Eski koşular: `results/e3_runs_leaky_wall.csv`.
 - **LCH ve NLA** öneride yoktu; engelin sıkı sürüyü yakalayabildiğini göstermek için eklendi.
 - **Takılı koşu:** sürü merkezi hedefin dışındayken 100 s boyunca en az 0.1 m yaklaşmıyorsa. Koşulardan önce sabitlendi.
 
 **Sonuçlar, 5 gütücü** (başarı · süre; başarısız = 1000 s)
 
-| Kural | Engelsiz | Engelli | Takılı (engelli) |
-|---|---|---|---|
-| HA | 0.72 · 545 s | 0.46 · 752 s | 0/50 |
-| SAC k = 3 | 0.78 · 681 s | 0.54 · 807 s | 0/50 |
-| SAC k = 7 | 0.92 · 495 s | 0.54 · 732 s | 0/50 |
-| SAC k = 15 | 0.76 · 554 s | 0.62 · 702 s | 0/50 |
-| SAC metrik | 0.86 · 468 s | 0.62 · 642 s | 0/50 |
-| LCH | 0.98 · 40 s | 0.36 · 840 s | 6/50 |
-| NLA | 0.98 · 58 s | 0.24 · 914 s | 14/50 |
+| Kural | Engelsiz | Engelli (katı duvar) | Takılı | Eski, sızdıran duvar |
+|---|---|---|---|---|
+| HA | 0.72 · 545 s | 0.28 · 854 s | 0/50 | 0.46 · 0/50 |
+| SAC k = 3 | 0.78 · 681 s | 0.34 · 902 s | 0/50 | 0.54 · 0/50 |
+| SAC k = 7 | 0.92 · 495 s | 0.48 · 767 s | 0/50 | 0.54 · 0/50 |
+| SAC k = 15 | 0.76 · 554 s | 0.28 · 876 s | 0/50 | 0.62 · 0/50 |
+| SAC metrik | 0.86 · 468 s | 0.36 · 816 s | 0/50 | 0.62 · 0/50 |
+| LCH | 0.98 · 40 s | 0.00 · 1000 s | 50/50 | 0.36 · 6/50 |
+| NLA | 0.98 · 58 s | 0.00 · 1000 s | 50/50 | 0.24 · 14/50 |
 
-3 gütücüde HA ve SAC engelsiz de neredeyse hiç başaramıyor (en fazla 0.22), engel hakkında az şey söylüyor. Takılı: HA/SAC 2/250, LCH 18/50, NLA 9/50. Tümü ve aralıklar: `results/e3_summary.csv`.
+3 gütücüde HA ve SAC engelsiz de neredeyse hiç başaramıyor (en fazla 0.22). Takılı: HA/SAC 2/250, LCH 48/50, NLA 49/50. Toplam: HA/SAC 2/500, LCH/NLA 197/200. Tümü ve aralıklar: `results/e3_summary.csv`.
 
 - **RQ5:** orta k'nın üstünlüğü görülmedi, çünkü SAC'ta ne takılma ne bölünme oluyor (en fazla grup sayısı, 2R_e eşiği: 1.2–1.5).
-- **Makaleden fark:** makalede SAC da takılıyor, bizde takılmıyor. Neden: ayrılma terimi sürüyü geniş tutuyor. t = 10 s'de cepteki kaçan: tam SAC 4, ayrılmasız 29, yalnız toplanma 91 (`sac_ablation.py`, 20 ayrı seed). Makale SAC ağırlıklarını vermiyor; fark büyük olasılıkla bundan.
-- Eşik duyarlılığı: 150 s ve üstünde HA/SAC'ta hiç takılı koşu yok, LCH/NLA'da var. 50 s eşiği yavaş ilerleyen koşuları da sayıyor (HA/SAC 136/500).
+- **Makaleden fark:** makalede SAC da takılıyor, bizde takılmıyor. Neden: ayrılma terimi sürüyü geniş tutuyor. t = 10 s'de cepteki kaçan: tam SAC 4, ayrılmasız 27, yalnız toplanma 99 (`sac_ablation.py`, 20 ayrı seed). Makale SAC ağırlıklarını vermiyor; fark büyük olasılıkla bundan.
+- Eşik duyarlılığı (HA/SAC · LCH/NLA): 100 s 2/500 · 197/200; 150 s 0 · 190; 300 s 0 · 170. 50 s eşiği yavaş ilerleyen koşuları da sayıyor (137/500 · 199/200).
+- k = 7 engelde en yüksek (0.48), ama aralıklar örtüşüyor; üstünlük iddia etmiyoruz.
 
 ## 9. Teslimler, video ve demo
 

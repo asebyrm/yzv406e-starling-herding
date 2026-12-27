@@ -15,7 +15,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 
 from run_e3 import in_pocket
-from herding_sim import PAPER_START_DISTANCE, Params, Simulation, concave_obstacle, herd_spread
+from solid_wall import SolidWallSimulation
+from herding_sim import PAPER_START_DISTANCE, Params, concave_obstacle, herd_spread
 
 VARIANTS = {"SAC (all terms)": (1, 1, 1), "no separation": (0, 1, 1),
             "no alignment": (1, 0, 1), "cohesion only": (0, 0, 1)}
@@ -23,7 +24,7 @@ VARIANTS = {"SAC (all terms)": (1, 1, 1), "no separation": (0, 1, 1),
 
 def one(job):
     name, seed = job
-    s = Simulation(Params(n_herders=5, seed=seed, sac_weights=VARIANTS[name],
+    s = SolidWallSimulation(Params(n_herders=5, seed=seed, sac_weights=VARIANTS[name],
                           init_distance=PAPER_START_DISTANCE, obstacles=concave_obstacle(0.1)))
     corners = np.array(concave_obstacle())[[0, 4, 8]]
     top = 0

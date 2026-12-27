@@ -140,10 +140,10 @@ slide({ title: "Our change: same eyes, but only the seven nearest count", sectio
   });
 
 slide({ title: "Three questions, and a check with robots", section: "Experimental setup", who: "Mehmet",
-  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And what happens at an obstacle? As in the paper, it is not a solid wall, but points that push. [click] Then we checked the second one with wheeled robots in Gazebo. The task is the same as in the paper: every evader must be inside the goal in time. Both rules get the same fifty random starts." },
+  say: "We asked three questions. [click] Does the starling rule work? [click] How far must everyone see? [click] And can a wall in front of the goal trap the herd? [click] Then we checked the second one with wheeled robots in Gazebo. The task is the same as in the paper: every evader must be inside the goal in time. Both rules get the same fifty random starts." },
   s => {
     [["E1", GREEN, "Does the starling rule work?", "Paper against ours, with 2 to 5 herders"], ["E2", PURPLE, "How far must they see?", "Short, normal and long sensing ranges"],
-     ["E3", RED, "What about an obstacle?", "A V of points that push, as in the paper"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
+     ["E3", RED, "Can a wall trap the herd?", "A V-shaped wall in front of the goal"], ["R", GOLD, "Does it hold for robots?", "Two-wheeled robots in Gazebo"]].forEach(([n, c, h, b], i) => step(() => {
       const x = .6 + (i % 2) * 6.2, y = 1.8 + (i >> 1) * 1.75;
       card(s, x, y, 5.9, 1.5);
       item(s, n, h, b, x + .3, y + .38, 5.4, c);
@@ -196,14 +196,15 @@ slide({ title: "How far they see matters most", section: "Results · E2 and Gaze
     });
   });
 
-slide({ title: "The trap that did not catch our herd", section: "Results · E3", who: "Ahmet",
-  say: "Last question: an obstacle. Can this V trap the herd? [click] Our evaders keep a distance, and this loose herd flows around the V, with any number of neighbours. [click] A tight herd gets stuck much more often. Some evaders leak through, because the wall is only points that push. [click] So personal space keeps a herd out of the trap. In the paper this flocking rule does get stuck, probably because its weights are different." },
+slide({ title: "Can a wall trap the herd?", section: "Results · E3", who: "Ahmet",
+  say: "Last question: can a wall trap the herd? A run is stuck when the herd gets no closer to the goal for one hundred seconds. [click] Tight herds, where evaders stay close together, were stuck in every run. [click] Loose herds, where they keep a distance, flow around the wall and were never stuck. [click] But the wall still hurts: here, success falls from 86 to 36 percent. In the paper this loose rule does get stuck, probably because its weights are different." },
   s => {
-    video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 7.7, 4.377, "Video: a loose herd (SAC) flows around the V, a tight herd (NLA) is held in it");
-    T(s, "Same start, 5 herders, twice real time. As in the paper, the wall is made of points that push;\na squeezed herd can leak through.", .5, 6.05, 7.7, .6, { fontSize: 14, color: GREY, italic: true, align: "center" });
-    step(() => stat(s, "2 of 500", "runs stuck: loose herds (HA, SAC), any number of neighbours", 8.5, 1.65, 4.2, 1.55, GREEN));
-    step(() => stat(s, "47 of 200", "runs stuck: tight herds (LCH, NLA)", 8.5, 3.35, 4.2, 1.55, RED));
-    step(() => stat(s, "Why?", "A herd that keeps its distance is too wide for the V", 8.5, 5.05, 4.2, 1.65, PURPLE));
+    video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 8.1, 4.208, "Video: a tight herd stays in the V-shaped wall, a loose herd flows around it and reaches the goal");
+    T(s, "Same start (seed 0), 5 herders, whole run sped up", .5, 5.88, 8.1, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    T(s, [{ text: "Stuck", options: { bold: true, color: DARK } }, { text: " = the herd gets no closer to the goal for 100 s" }], .5, 6.3, 8.1, .35, { fontSize: 17, align: "center" });
+    step(() => stat(s, "100 of 100", "tight herds stuck (LCH, NLA)", 8.9, 1.6, 3.85, 1.5, RED));
+    step(() => stat(s, "0 of 250", "loose herds stuck (HA, SAC with any number of neighbours)", 8.9, 3.25, 3.85, 1.65, GREEN));
+    step(() => stat(s, "86% → 36%", "success of the loose SAC herd, without and with the wall", 8.9, 5.05, 3.85, 1.65, PURPLE));
   });
 
 slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",

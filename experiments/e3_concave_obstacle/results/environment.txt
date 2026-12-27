@@ -4,3 +4,5 @@ machine: macOS-26.6.2-arm64-arm-64bit
 python: 3.10.11
 numpy: 2.2.6
 scipy: 1.15.3
+obstacle runs repeated with the solid wall: 2026-12-27, same machine and versions;
+28 control runs (seeds 0-1) repeated then and identical to 26 Dec

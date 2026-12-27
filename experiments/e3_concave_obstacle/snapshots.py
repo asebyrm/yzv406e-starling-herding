@@ -12,14 +12,15 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from run_e3 import HERE, RULES
-from herding_sim import PAPER_START_DISTANCE, Params, Simulation, concave_obstacle
+from solid_wall import SolidWallSimulation
+from herding_sim import PAPER_START_DISTANCE, Params, concave_obstacle
 
-TIMES = [1, 5, 20]     # [s]
+TIMES = [5, 20, 200]     # [s]
 fig, axes = plt.subplots(2, 3, figsize=(5.4, 3.65), sharex=True, sharey=True)
 wall = np.array(concave_obstacle(0.1))
 for row, rule in zip(axes, ("SAC metric", "NLA")):
-    s = Simulation(Params(n_herders=5, seed=0, obstacles=concave_obstacle(0.1),
-                          init_distance=PAPER_START_DISTANCE, **RULES[rule]))
+    s = SolidWallSimulation(Params(n_herders=5, seed=0, obstacles=concave_obstacle(0.1),
+                                   init_distance=PAPER_START_DISTANCE, **RULES[rule]))
     for ax, t in zip(row, TIMES):
         while s.t < t * 10:
             s.step()

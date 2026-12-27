@@ -49,7 +49,8 @@ Tasks for each member are GitHub issues.
 - E1 rerun in one environment (12 Dec 2026, this Mac); see docs/NOTES.md.
 - Slides and narration are in `presentation/` (slide 8 shows seed 1, rule in docs/NOTES.md, section 9);
   edit `presentation/build/build_slides.js`, not the .pptx.
-- E3 done (26 Dec 2026, by Ahmet Selim); see docs/NOTES.md, section 8.
+- E3 done; obstacle runs repeated with a solid wall on 27 Dec 2026 (the first wall leaked);
+  see docs/NOTES.md, section 8.
 - E2, ROS 2/RViz and the Gazebo test done (26 Dec 2026, by Mehmet); see docs/NOTES.md, section 11.
 - Report is in the course's IEEE template (`report/main.tex`, 5-8 pages); no open
   TODOs. Video (max 7 min) + Q&A replace the live talk. Everything is due 28.12.2026.
