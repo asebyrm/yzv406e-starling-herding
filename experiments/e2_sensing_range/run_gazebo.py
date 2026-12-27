@@ -9,8 +9,14 @@ Settings, chosen from the main sweep by a rule fixed before any of these runs:
   paper  the paper's ranges, as a midpoint                  -> metric, R_e = 2 m
 Seeds 0 .. trials-1 for each.
 
+Herder rule (--herder):
+  paper  the paper's rule                                -> results/gazebo_runs.csv
+  fixed  also skips evaders that are already in the goal and searches when it
+         sees no other (see pen_fix.py; added 27 Dec 2026 after herders got
+         stuck at the goal border)                       -> results/gazebo_fixed_runs.csv
+
 Needs a sourced ROS 2 Jazzy + Gazebo Harmonic environment and a built ros2_ws:
-    python experiments/e2_sensing_range/run_gazebo.py --trials 20 --parallel 5
+    python experiments/e2_sensing_range/run_gazebo.py --herder fixed --trials 20 --parallel 5
 """
 import argparse
 import csv
@@ -36,9 +42,10 @@ SETTINGS = {"best": (4.0, 6.0), "paper": (2.0, 3.0), "worst": (1.5, 2.25)}
 
 
 def point_mass(job):
-    name, seed = job
+    name, seed, fixed = job
     re, rh = SETTINGS[name]
-    ctl = RobotHerding(Params(n_evaders=N, n_herders=M, seed=seed, R_e=re, R_h=rh))
+    ctl = RobotHerding(Params(n_evaders=N, n_herders=M, seed=seed, R_e=re, R_h=rh,
+                              skip_penned=fixed, search=fixed))
     sim, spread, done = ctl.sim, [], False
     while sim.t < sim.p.max_steps and not done:
         sim.step()
@@ -53,7 +60,7 @@ def point_mass(job):
 
 
 def gazebo(job, rtf, slot_id):
-    name, seed = job
+    name, seed, fixed = job
     re, rh = SETTINGS[name]
     tmp = os.path.join(HERE, "results", f".gz_{name}_{seed}.csv")
     if os.path.exists(tmp):
@@ -62,7 +69,7 @@ def gazebo(job, rtf, slot_id):
     env = dict(os.environ, GZ_PARTITION=f"e2_{name}_{seed}", ROS_DOMAIN_ID=str(slot_id))
     cmd = ["ros2", "launch", "herding_ros", "gazebo.launch.py", "gui:=false",
            f"rtf:={rtf}", f"n_evaders:={N}", f"n_herders:={M}", f"seed:={seed}",
-           f"r_e:={re}", f"r_h:={rh}", f"max_time:={MAX_TIME}", f"result:={tmp}"]
+           f"r_e:={re}", f"r_h:={rh}", f"pen_fix:={str(fixed).lower()}", f"max_time:={MAX_TIME}", f"result:={tmp}"]
     pr = subprocess.Popen(cmd, env=env, stdout=subprocess.DEVNULL,
                           stderr=subprocess.DEVNULL, start_new_session=True)
     try:
@@ -88,15 +95,18 @@ def main():
     ap.add_argument("--trials", type=int, default=20)
     ap.add_argument("--parallel", type=int, default=5, help="Gazebo runs at once")
     ap.add_argument("--rtf", type=float, default=5.0)
-    ap.add_argument("--out", default=os.path.join(HERE, "results", "gazebo_runs.csv"))
+    ap.add_argument("--herder", choices=["paper", "fixed"], default="fixed")
     a = ap.parse_args()
-    jobs = [(s, i) for i in range(a.trials) for s in SETTINGS]
+    fixed = a.herder == "fixed"
+    stem = os.path.join(HERE, "results", "gazebo_fixed" if fixed else "gazebo")
+    a.out = stem + "_runs.csv"
+    jobs = [(s, i, fixed) for i in range(a.trials) for s in SETTINGS]
     done = set()
     if os.path.exists(a.out):
         with open(a.out) as f:
             done = {(r["model"], r["setting"], int(r["seed"])) for r in csv.DictReader(f)}
     else:
-        with open(os.path.join(HERE, "results", "gazebo_environment.txt"), "w") as f:
+        with open(stem + "_environment.txt", "w") as f:
             gz = subprocess.run(["gz", "sim", "--versions"], capture_output=True,
                                 text=True).stdout.strip()
             f.write(f"started: {datetime.datetime.now():%Y-%m-%d %H:%M}\n"
@@ -109,10 +119,10 @@ def main():
         if not done:
             w.writeheader()
         with ProcessPoolExecutor(4) as ex:
-            for r in ex.map(point_mass, [j for j in jobs if ("point mass", *j) not in done]):
+            for r in ex.map(point_mass, [j for j in jobs if ("point mass", *j[:2]) not in done]):
                 w.writerow(r)
         f.flush()
-        todo = [j for j in jobs if ("gazebo", *j) not in done]
+        todo = [j for j in jobs if ("gazebo", *j[:2]) not in done]
         with ThreadPoolExecutor(a.parallel) as ex:
             futs = [ex.submit(gazebo, j, a.rtf, 50 + k % 100) for k, j in enumerate(todo)]
             for k, fu in enumerate(futs, 1):

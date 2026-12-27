@@ -148,7 +148,7 @@ slide({ title: "Three questions, and a check with robots", section: "Experimenta
       card(s, x, y, 5.9, 1.5);
       item(s, n, h, b, x + .3, y + .38, 5.4, c);
     }));
-    [["same 50 starts", "for the paper's rule and ours"], ["2950 runs", "in our simulator, plus 60 in Gazebo"], ["same task as the paper", "all 100 inside the goal within 1000 s"]].forEach(([a, b], i) =>
+    [["same 50 starts", "for the paper's rule and ours"], ["2950 runs", "in our simulator, plus 120 in Gazebo"], ["same task as the paper", "all 100 inside the goal within 1000 s"]].forEach(([a, b], i) =>
       T(s, [{ text: a, options: { bold: true, fontSize: 20, color: DARK, breakLine: true } }, { text: b, options: { fontSize: 16, color: GREY } }], .6 + i * 4.1, 5.7, 3.9, .9, { align: "center" }));
   });
 
@@ -183,16 +183,16 @@ slide({ title: "Same idea, two outcomes", section: "Results · E1", who: "Ahmet"
   });
 
 slide({ title: "How far they see matters most", section: "Results · E2 and Gazebo", who: "Mehmet",
-  say: "Next: how far must they see? [click] If evaders see only one and a half metres, the herd falls apart and no run succeeds. From three metres on, every run does. [click] For herders, farther is not always better: a shorter range was faster. That fits our idea of fewer, closer targets. [click] In Gazebo, wheeled robots show the same trend. The one left outside is a lost evader." },
+  say: "Next: how far must they see? [click] If evaders see only one and a half metres, the herd falls apart and no run succeeds. From three metres on, every run does. [click] For herders, farther is not always better: a shorter range was faster. That fits our idea of fewer, closer targets. [click] In Gazebo, wheeled robots show the same trend. At first, herders got stuck at the goal; we fixed that." },
   s => {
     img(s, "e2_story.png", .5, 1.6, 5.3, 3.975, "Success rate against the evader range for both kinds of evaders");
     step(() => T(s, [{ text: "Too short: ", options: { bold: true, color: RED } }, { text: "herd falls apart. " }, { text: " Enough: ", options: { bold: true, color: GREEN } }, { text: "all finish." }], .6, 5.8, 5.6, .4, { fontSize: 18 }));
     video(s, path.join(OUT, "gazebo_best_paper_worst_seed0.mp4"), "gazebo_poster.png", 6.3, 1.65, 6.4, 3.6, "Gazebo video: best, paper's and worst range");
-    T(s, "Gazebo: 5 herders (red), 20 evaders (green)", 6.3, 5.3, 6.4, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    T(s, "Gazebo: 5 herders (red), 20 evaders (green), fixed herder rule", 6.3, 5.3, 6.4, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
     step(() => T(s, [{ text: "Herders: ", options: { bold: true, color: RED } }, { text: "farther is not always better." }], .6, 6.3, 5.6, .4, { fontSize: 18 }));
     step(() => {
       card(s, 6.3, 5.75, 6.4, .95);
-      T(s, [{ text: "Robots succeed: ", options: { bold: true } }, { text: "45% at 1.5 m, 100% at 2 m and at 4 m" }], 6.55, 5.75, 5.95, .95, { fontSize: 19, valign: "middle" });
+      T(s, [{ text: "Robots succeed: ", options: { bold: true } }, { text: "75% at 1.5 m, 100% at 2 m and at 4 m" }], 6.55, 5.75, 5.95, .95, { fontSize: 19, valign: "middle" });
     });
   });
 

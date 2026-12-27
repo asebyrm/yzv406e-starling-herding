@@ -80,6 +80,7 @@ class Simulation:
         self.alpha = np.zeros(p.n_evaders, bool)
         self.evader_nbr = np.zeros((p.n_evaders, p.n_evaders), bool)
         self.entered = np.zeros(p.n_evaders, bool)
+        self.search_dir = np.ones(p.n_herders)      # +1 spiral outwards, -1 inwards
 
     # ------------------------------------------------------------ evaders
     def evader_velocity(self):
@@ -120,7 +121,10 @@ class Simulation:
         p = self.p
         X, Y, c = self.X, self.Y, self.c
         diff_he, D_he = _pairwise(X, Y)
-        seen = _cap_k(D_he <= p.R_h, D_he, p.herder_k)
+        in_range = D_he <= p.R_h
+        if p.skip_penned:
+            in_range &= ~(self.entered | self.in_goal())
+        seen = _cap_k(in_range, D_he, p.herder_k)
         dist_goal = np.linalg.norm(Y - c, axis=1)
 
         score = np.where(seen, dist_goal[None, :], -np.inf)
@@ -142,8 +146,24 @@ class Simulation:
             f_obs = _power_law_ab(X, self.obs, D_ho, D_ho <= p.R_h, p.eps)
 
         V = p.k_o * f_obs + p.k_v * f_ove + p.k_s * f_ste         # Eq. (4)
+        if p.search:
+            V += np.where(has[:, None], 0.0, self._search_velocity())
         self.steering_points = s
         return _clip(V, p.v_h_max)
+
+    def _search_velocity(self):
+        """Our addition: a spiral around the goal at full speed. One turn moves
+        the herder R_h outwards (or back inwards), so its view covers the
+        strip between two turns. Uses only its own position and the goal's."""
+        p = self.p
+        rel = self.X - self.c
+        r = np.maximum(np.linalg.norm(rel, axis=1), 1e-9)
+        self.search_dir[r >= p.search_radius] = -1.0
+        self.search_dir[r <= p.goal_radius + 0.5 * p.R_h] = 1.0
+        e_r = rel / r[:, None]
+        e_t = np.stack([-e_r[:, 1], e_r[:, 0]], axis=1)
+        slope = self.search_dir * p.R_h / (2 * np.pi * r)         # dr / (r dphi)
+        return p.v_h_max * _unit(e_t + slope[:, None] * e_r)
 
     # ------------------------------------------------------------ loop
     def step(self):

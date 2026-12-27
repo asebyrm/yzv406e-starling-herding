@@ -52,6 +52,8 @@ Tasks for each member are GitHub issues.
 - E3 done; obstacle runs repeated with a solid wall on 27 Dec 2026 (the first wall leaked);
   see docs/NOTES.md, section 8.
 - E2, ROS 2/RViz and the Gazebo test done (26 Dec 2026, by Mehmet); see docs/NOTES.md, section 11.
+- Herders stuck at the goal border (27 Dec 2026): optional fix `skip_penned` + `search`, off by default,
+  used only in the Gazebo test; E1-E3 keep the paper's rule. See docs/NOTES.md, section 12.
 - Report is in the course's IEEE template (`report/main.tex`, 5-8 pages); no open
   TODOs. Video (max 7 min) + Q&A replace the live talk. Everything is due 28.12.2026.
 

@@ -10,14 +10,15 @@ and how many evaders are lost?
 - Lost evaders: outside the goal and out of every herder's range at the end of a run.
 - Gazebo test: 5 herders and 20 evaders as two-wheeled robots.
 
-Results and decisions: `docs/NOTES.md`, section 11.
+Results and decisions: `docs/NOTES.md`, sections 11 and 12.
 
 | File | What it does |
 |---|---|
 | `run_e2.py` | Both sweeps, 600 runs, resumable (about 4 min on 8 workers) |
 | `analyze_e2.py` | `results/e2_summary.csv` and `results/e2_range.png` |
 | `start_size.py` | Follow-up: why metric evaders finish in 8 s once R_e ≥ 3 m; same sweep from a 6 m start square |
-| `run_gazebo.py` | Gazebo test: best, worst and paper setting, 20 seeds, against the point-mass model |
+| `pen_fix.py` | Follow-up: herders stuck at the goal border, the fix, and whether the main results depend on it |
+| `run_gazebo.py` | Gazebo test: best, worst and paper setting, 20 seeds, against the point-mass model; `--herder paper` or `fixed` |
 | `analyze_gazebo.py` | `results/gazebo_summary.csv` and `results/gazebo_vs_points.png` |
 | `results/environment.txt`, `gazebo_environment.txt` | Machine and versions |
 
@@ -26,9 +27,11 @@ export OMP_NUM_THREADS=1
 python experiments/e2_sensing_range/run_e2.py --trials 50
 python experiments/e2_sensing_range/analyze_e2.py
 python experiments/e2_sensing_range/start_size.py
+python experiments/e2_sensing_range/pen_fix.py
 
 # in the ROS 2 environment, after building ros2_ws (see the main README)
-python experiments/e2_sensing_range/run_gazebo.py --trials 20 --parallel 5
+python experiments/e2_sensing_range/run_gazebo.py --herder paper --trials 20 --parallel 5
+python experiments/e2_sensing_range/run_gazebo.py --herder fixed --trials 20 --parallel 5
 python experiments/e2_sensing_range/analyze_gazebo.py
 ```
 
@@ -45,3 +48,9 @@ from the point-mass runs of the sweeps: 20 evaders and 5 herders instead of 100
 and 4, evaders start at least 0.3 m apart (robots cannot overlap), and headings
 at the start are random. The point-mass runs in `gazebo_runs.csv` use the same
 counts, start positions and seeds as the Gazebo runs.
+
+With the paper's rule a herder can stand at the goal border for good, because it
+still targets an evader that is already inside. The fixed herder (`Params.skip_penned`
+and `Params.search`, `pen_fix` in the launch file) skips those evaders and spirals
+around the goal when it sees no other. It is on by default in the Gazebo launch file
+and off everywhere else, so E1-E3 use the paper's rule.

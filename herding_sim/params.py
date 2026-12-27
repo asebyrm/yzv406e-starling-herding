@@ -57,6 +57,13 @@ class Params:
     # If set, a herder considers at most k_h nearest evaders *within* R_h.
     herder_k: Optional[int] = None
 
+    # Our additions to the paper's herder, off by default (docs/NOTES.md, section 12).
+    # An evader in the goal cannot leave and a herder cannot enter, so a herder
+    # that keeps targeting it stands at the border for good.
+    skip_penned: bool = False       # ignore evaders that are already in the goal
+    search: bool = False            # no evader to push: spiral around the goal
+    search_radius: float = 25.0     # the spiral turns back at this distance [m]
+
     seed: Optional[int] = None
     obstacles: list = field(default_factory=list)  # list of (x, y) point obstacles
 

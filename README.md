@@ -99,7 +99,8 @@ and the goal as a disc.
 
 Arguments of both launch files: `n_herders`, `n_evaders`, `seed`, `evader_k`,
 `herder_k` (0 = the paper's metric rule). RViz only: `aggregation`, `k_d`.
-Gazebo only: `r_e`, `r_h`, `max_time`, `gui` (false = server only), `rtf`
+Gazebo only: `r_e`, `r_h`, `pen_fix` (false = the paper's
+herder, which can get stuck at the goal border), `max_time`, `gui` (false = server only), `rtf`
 (real-time factor), `result` (CSV file) and `video` (mp4 file, filmed from above).
 
 ## License
