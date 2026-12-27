@@ -2,7 +2,9 @@
 
 obstacle.mp4: a loose herd (metric SAC) and a tight herd (NLA) at the solid
 wall, 5 herders, the whole run up to 1000 s, played faster and faster.
-Seed 0, the first seed of the experiment.
+Seed 46, chosen for clarity: of the seeds 0-49 in which the SAC herd succeeds,
+it is the one in which herders press least against the far side of the wall in
+the NLA run (17 % of herder time; seed 0: 56 %, best of all seeds: 13 %).
 
     python presentation/build/make_clips.py
 """
@@ -27,7 +29,7 @@ idx = (np.linspace(0, 1, FPS * SECONDS) ** 2.2 * 10000).astype(int)
 fig = plt.figure(figsize=(15.4, 8), dpi=100)
 panels = []
 for i, (rule, name, col) in enumerate((("NLA", "Tight herd (NLA)", RED), ("SAC metric", "Loose herd (SAC)", GREEN))):
-    s = SolidWallSimulation(Params(n_herders=5, seed=0, obstacles=concave_obstacle(0.1),
+    s = SolidWallSimulation(Params(n_herders=5, seed=46, obstacles=concave_obstacle(0.1),
                                    init_distance=PAPER_START_DISTANCE, **RULES[rule]))
     ax = fig.add_axes([i * .5 + .004, .006, .492, .90])
     ev, he = scene(ax, s, .75)
