@@ -183,6 +183,7 @@ Ortam E1 ile aynı Mac: `experiments/e3_concave_obstacle/results/environment.txt
 
 - **RQ5:** orta k'nın üstünlüğü görülmedi, çünkü SAC'ta ne takılma ne bölünme oluyor (en fazla grup sayısı, 2R_e eşiği: 1.2–1.5).
 - **Makaleden fark:** makalede SAC da takılıyor, bizde takılmıyor. Neden: ayrılma terimi sürüyü geniş tutuyor. t = 10 s'de cepteki kaçan: tam SAC 4, ayrılmasız 27, yalnız toplanma 99 (`sac_ablation.py`, 20 ayrı seed). Makale SAC ağırlıklarını vermiyor; fark büyük olasılıkla bundan.
+- **Duvar görüşü kesmiyor (27.12.2026):** ajanlar duvarın içinden geçemiyor ama birbirini duvarın arkasından algılayıp itiyor. 5 gütücülü LCH/NLA koşularının 99/100'ünde sonda en az bir gütücü duvarın hedef tarafında. Yan deneme (`occlusion_trial.py`, seed 100–109, asıl sonuçlar görüldükten sonra): duvar görüşü de kesince LCH/NLA 19/20 takılı (kesmeyince 20/20), metrik SAC 0/10 (ikisinde de); ama LCH/NLA'da sonda hedefteki kaçan ortalaması 2 yerine 75. Yani kurallar arası fark kalıyor, "bütün sürü V'de hapis" görüntüsü görüşün kesilmemesine bağlı. Asıl deney değiştirilmedi.
 - Eşik duyarlılığı (HA/SAC · LCH/NLA): 100 s 2/500 · 197/200; 150 s 0 · 190; 300 s 0 · 170. 50 s eşiği yavaş ilerleyen koşuları da sayıyor (137/500 · 199/200).
 - k = 7 engelde en yüksek (0.48), ama aralıklar örtüşüyor; üstünlük iddia etmiyoruz.
 

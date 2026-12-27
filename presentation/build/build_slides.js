@@ -200,7 +200,7 @@ slide({ title: "Can a wall trap the herd?", section: "Results · E3", who: "Ahme
   say: "Last question: can a wall trap the herd? A run is stuck when the herd gets no closer to the goal for one hundred seconds. [click] Tight herds, where evaders stay close together, were stuck in every run. [click] Loose herds, where they keep a distance, flow around the wall and were never stuck. [click] But the wall still hurts: here, success falls from 86 to 36 percent. In the paper this loose rule does get stuck, probably because its weights are different." },
   s => {
     video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 8.1, 4.208, "Video: a tight herd stays in the V-shaped wall, a loose herd flows around it and reaches the goal");
-    T(s, "Same start (seed 0), 5 herders, whole run sped up", .5, 5.88, 8.1, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
+    T(s, "Same start (seed 0), 5 herders, sped up. Nobody crosses the wall, but they sense and push through it.", .5, 5.88, 8.1, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
     T(s, [{ text: "Stuck", options: { bold: true, color: DARK } }, { text: " = the herd gets no closer to the goal for 100 s" }], .5, 6.3, 8.1, .35, { fontSize: 17, align: "center" });
     step(() => stat(s, "100 of 100", "tight herds stuck (LCH, NLA)", 8.9, 1.6, 3.85, 1.5, RED));
     step(() => stat(s, "0 of 250", "loose herds stuck (HA, SAC with any number of neighbours)", 8.9, 3.25, 3.85, 1.65, GREEN));

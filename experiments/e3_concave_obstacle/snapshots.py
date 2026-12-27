@@ -25,8 +25,8 @@ for row, rule in zip(axes, ("SAC metric", "NLA")):
         while s.t < t * 10:
             s.step()
         ax.add_patch(plt.Circle(s.c, s.p.goal_radius, color="#1d9e75", alpha=.15, lw=0))
-        ax.plot(*wall.T, color="black", lw=2.5)
-        ax.scatter(*s.X.T, s=34, facecolors="none", edgecolors="#d85a30", marker="^", lw=1.2, zorder=2)
+        ax.plot(*wall.T, color="black", lw=1.5, zorder=1)
+        ax.scatter(*s.X.T, s=34, facecolors="none", edgecolors="#d85a30", marker="^", lw=1.2, zorder=4)
         ax.scatter(*s.Y.T, s=4, c="#2c2c2a", zorder=3)
         ax.set(xlim=(-5.5, 19), ylim=(-10.5, 10.5), aspect="equal", xticks=[], yticks=[])
         ax.set_title(f"{rule}, t = {t} s", fontsize=9)

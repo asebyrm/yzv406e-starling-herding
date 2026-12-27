@@ -31,7 +31,8 @@ for i, (rule, name, col) in enumerate((("NLA", "Tight herd (NLA)", RED), ("SAC m
                                    init_distance=PAPER_START_DISTANCE, **RULES[rule]))
     ax = fig.add_axes([i * .5 + .004, .006, .492, .90])
     ev, he = scene(ax, s, .75)
-    ax.plot(*CORNERS.T, color=INK, lw=7, solid_capstyle="round", solid_joinstyle="round", zorder=5)
+    ax.plot(*CORNERS.T, color=INK, lw=4, solid_capstyle="round", solid_joinstyle="round", zorder=2)
+    he.set_zorder(6)   # herders behind the wall stay visible
     frames = [(s.Y.copy(), s.X.copy(), 0)]
     while not s.in_goal().all() and s.t < 10000:
         s.step()
