@@ -11,6 +11,7 @@ Publishes   /<robot>/cmd_vel   geometry_msgs/Twist
             /herding/status    std_msgs/String
 
 Parameters: n_herders, n_evaders, seed, evader_k, herder_k (0 = metric),
+pen_fix (herders skip evaders in the goal and search when they see no other),
 r_e, r_h, max_time, result (CSV file, one row appended), video (mp4 file).
 
 The clock of a run starts only when a test command has reached every robot in
@@ -36,7 +37,7 @@ from herding_sim import Params, herd_spread
 
 POSES = "/world/herding/dynamic_pose/info"
 
-FIELDS = ["R_e", "R_h", "evader_k", "herder_k", "n", "m", "seed", "success",
+FIELDS = ["R_e", "R_h", "evader_k", "herder_k", "pen_fix", "n", "m", "seed", "success",
           "completion_time", "coverage_rate", "outside", "lost", "spread_100s",
           "control_dt_mean", "control_dt_max", "cmd_delay_mean", "cmd_delay_p99",
           "cmd_delay_max"]
@@ -46,13 +47,14 @@ def declare_params(node):
     """Declare the shared parameters and return the model's Params."""
     for name, default in (("n_herders", 5), ("n_evaders", 20), ("seed", 0),
                           ("evader_k", 0), ("herder_k", 0), ("r_e", 2.0),
-                          ("r_h", 3.0), ("max_time", 1000.0), ("result", ""),
+                          ("r_h", 3.0), ("pen_fix", True), ("max_time", 1000.0), ("result", ""),
                           ("video", "")):
         node.declare_parameter(name, default)
     g = lambda n: node.get_parameter(n).value  # noqa: E731
     return Params(n_herders=g("n_herders"), n_evaders=g("n_evaders"),
                   seed=g("seed"), R_e=g("r_e"), R_h=g("r_h"),
                   evader_k=g("evader_k") or None, herder_k=g("herder_k") or None,
+                  skip_penned=g("pen_fix"), search=g("pen_fix"),
                   max_steps=round(g("max_time") / 0.1))
 
 
@@ -162,7 +164,7 @@ class GazeboHerding(Node):
         delays = self.delays or [np.nan]
         p = self.p
         row = dict(R_e=p.R_e, R_h=p.R_h, evader_k=p.evader_k or "",
-                   herder_k=p.herder_k or "", n=p.n_evaders, m=p.n_herders,
+                   herder_k=p.herder_k or "", pen_fix=p.skip_penned, n=p.n_evaders, m=p.n_herders,
                    seed=p.seed, success=done,
                    completion_time=round(t, 2) if done else "nan",
                    coverage_rate=cov, outside=out, lost=lost,

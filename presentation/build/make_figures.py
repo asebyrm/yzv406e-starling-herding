@@ -103,6 +103,6 @@ subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-0.1", "-i",
                 os.path.join(HERE, "..", "demo_seeds0-3.mp4"),
                 "-frames:v", "1", os.path.join(OUT, "demo_end.png")], check=True)
 # posters of the embedded videos (shown in the PDF)
-for video, t, name in (("../gazebo_best_paper_worst_seed0.mp4", 42, "gazebo_poster.png"),):
+for video, t, name in (("../gazebo_best_paper_worst_seed0.mp4", 24, "gazebo_poster.png"),):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", str(t), "-i", os.path.join(HERE, video),
                     "-frames:v", "1", os.path.join(OUT, name)], check=True)

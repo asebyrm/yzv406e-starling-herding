@@ -241,8 +241,45 @@ Düğüm dersin Pixi/RoboStack ortamında (ROS 2 Jazzy) ilk denemede derlendi ve
 | Makale (R_e = 2) | 1.00 · 37 ± 11 s | 1.00 · 45 ± 5 s |
 | En iyi (R_e = 4) | 1.00 [0.84, 1.00] · 8 s | 1.00 [0.84, 1.00] · 9 s |
 
-- **Eğilim robotlarda da tutuyor.** Başarısız 11 koşunun 8'inde en az bir kaçan bütün gütücülerin menzili dışında; kimseyi görmeyen gütücü duruyor.
+- **Eğilim robotlarda da tutuyor.** Başarısız 11 koşunun 8'inde en az bir kaçan bütün gütücülerin menzili dışında. (Düzeltme, 27.12: "kimseyi görmeyen gütücü duruyor" açıklaması yanlıştı; gütücüler içerideki kaçana takılıyor, bkz. Bölüm 12.)
 - 20 kaçanla en kötü ayar bile bazen başarıyor (100 kaçanla 0/50), yani sayılar ana taramayla doğrudan karşılaştırılmaz.
 - **Gazebo koşuları birebir tekrarlanmıyor** (mesajlar eşzamansız, model kaotik); aynı seed bir koşuda başarılı, ötekinde başarısız olabiliyor.
 - **İlk toplu koşu değiştirildi:** komutların robotlara ulaştığını denetlemiyordu. Düğüme bağlantı beklemesi ve gecikme ölçümü eklendi (ortalama 6 ms, en fazla 96 ms; kontrol adımı 100 ms) ve 60 koşu baştan yapıldı; karar yeni sonuçlar görülmeden verildi. İlk toplu koşu aynı sonucu vermişti: 0.50 / 0.95 / 1.00.
-- **Video:** `presentation/gazebo_best_paper_worst_seed0.mp4`. Her ayarın seed 0'ı, tek çekim, en fazla 200 s; en kötü ayar bu sürede bitmiyor ve öyle gösteriliyor. Kural, ilk toplu koşudan sonra yazıldı.
+- **Video:** 27.12'de düzeltilmiş gütücüyle yeniden çekildi, bkz. Bölüm 12.
+
+## 12. Gütücü hedef sınırında takılıyordu (27.12.2026, Mehmet)
+
+**Sorun.** Makalenin kuralında gütücü, hedefe girmiş kaçanı da "en dıştaki" olarak seçebiliyor. Kaçan çıkamadığı, gütücü de giremediği için gütücü sınırda duruyor. Makalenin kuralı ile bizim hedef kafesimizin birleşiminden doğuyor. Gazebo videosunda fark edildi.
+
+**Düzeltme** (`Params`, ikisi de varsayılan olarak **kapalı**; E1–E3 makalenin kuralıyla kaldı, sayılar değişmedi):
+- `skip_penned`: hedefteki kaçan hedef seçilmez.
+- `search`: itecek kaçan görmeyen gütücü hedefin çevresinde sarmal çizer (tur başına R_h açılır, 25 m'de geri döner). Yalnızca kendi konumunu ve hedefi kullanır.
+
+Betik: `experiments/e2_sensing_range/pen_fix.py`, koşular `results/pen_fix_runs.csv`. Takılma payı = gütücünün sınırda, 0.05 m/s'den yavaş ve hedefi içerideyken geçirdiği süre (koşuların ortalaması).
+
+| 5 gütücü, 20 kaçan, nokta-kütle (20 koşu) | Makale kuralı | Yalnız `skip_penned` | İkisi birlikte |
+|---|---|---|---|
+| R_e = 1.5 (en kötü) | 0.35 · takılma 0.35 | 0.00 · 0 | 0.55 · 0 |
+| R_e = 2 | 1.00 · 0 | 0.60 · 0 | 1.00 · 0 |
+| R_e = 4 | 1.00 · 0 | 1.00 · 0 | 1.00 · 0 |
+
+- En kötü ayarda başarısız 13 koşunun 13'ü en az bir gütücü sınırda takılıyken bitiyor. Koşular süreyle ağırlıklandırılınca bütün gütücü süresinin %49'u (yukarıdaki 0.35 koşu ortalaması).
+- Yalnız `skip_penned` zararlı: gütücü boşta kalıp duruyor.
+- Kalan 9 başarısız koşunun hepsi bilinen kilitlenme (birkaç gütücü tek kaçanı kovalıyor, Bölüm 5). Ona dokunulmadı.
+
+**Ana sonuçlar etkilenmiyor** (100 kaçan, 50 koşu; makale kuralı → düzeltilmiş):
+
+| Ayar | Başarı | Süre | Takılma (makale) |
+|---|---|---|---|
+| R_e = 1.5, m = 4 | 0 → 0 | 1000 → 1000 s | 0.002 |
+| R_e = 2, m = 4 | 0.86 → 0.92 | 473 → 429 s | 0 |
+| R_e = 2, m = 3 | 0.36 → 0.26 | 905 → 922 s | 0 |
+| R_e = 2, m = 3, k_h = 7 | 0.72 → 0.78 | 678 → 608 s | 0 |
+
+Bütün aralıklar örtüşüyor. RQ2 düzeltilmiş gütücüyle de geçerli (0.26'ya karşı 0.78).
+
+**Gazebo, düzeltilmiş gütücü** (`run_gazebo.py --herder fixed`, 60 koşu, `results/gazebo_fixed_runs.csv`): R_e = 1.5: 0.75 [0.53, 0.89] · 592 ± 155 s; R_e = 2: 1.00 · 49 ± 6 s; R_e = 4: 1.00 · 9 s. En kötü ayarda makale kuralıyla 0.45 [0.26, 0.66] idi: artış var ama 20 koşuda aralıklar örtüşüyor, "başarı arttı" diye iddia etmiyoruz. İddia ettiğimiz: takılma bitti.
+
+**Video** `presentation/gazebo_best_paper_worst_seed0.mp4`: düzeltilmiş gütücü, her ayarın seed 0'ı, ilk çekim. En kötü ayar bu çekimde 51 s'de bitti; toplu koşudaki aynı seed 664 s sürmüştü (Gazebo birebir tekrarlanmıyor). Tipik değil, bu yüzden videoda "15 of 20 runs finish" yazıyor. Makale kuralının takıldığı eski video git geçmişinde.
+
+**Slaytlar:** slayt 7 (koşu sayısı) ve slayt 10 (yazı, anlatım, video) güncellendi; `slides.pptx`, `slides.pdf` ve `script.md` yeniden üretildi.

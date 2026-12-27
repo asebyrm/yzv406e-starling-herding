@@ -1,0 +1,581 @@
+evaders,setting,herder,seed,success,completion_time,coverage_rate,stuck_share
+20,worst (R_e 1.5),paper,0,True,44.2,1.0,0.0032
+20,worst (R_e 1.5),paper,1,False,nan,0.95,0.4857
+20,worst (R_e 1.5),paper,2,False,nan,0.8,0.1785
+20,worst (R_e 1.5),paper,3,True,222.4,1.0,0.0764
+20,worst (R_e 1.5),paper,4,True,37.9,1.0,0.0359
+20,worst (R_e 1.5),paper,5,False,nan,0.95,0.5565
+20,worst (R_e 1.5),paper,6,False,nan,0.7,0.1885
+20,worst (R_e 1.5),paper,7,False,nan,0.9,0.564
+20,worst (R_e 1.5),paper,8,True,95.1,1.0,0.0425
+20,worst (R_e 1.5),paper,9,False,nan,0.95,0.7817
+20,worst (R_e 1.5),paper,10,False,nan,0.95,0.4961
+20,worst (R_e 1.5),paper,11,False,nan,0.95,0.5324
+20,worst (R_e 1.5),paper,12,False,nan,0.95,0.5191
+20,worst (R_e 1.5),paper,13,False,nan,0.95,0.5458
+20,worst (R_e 1.5),paper,14,False,nan,0.95,0.4688
+20,worst (R_e 1.5),paper,15,True,52.7,1.0,0.0641
+20,worst (R_e 1.5),paper,16,False,nan,0.95,0.4929
+20,worst (R_e 1.5),paper,17,False,nan,0.95,0.8463
+20,worst (R_e 1.5),paper,18,True,54.4,1.0,0.0007
+20,worst (R_e 1.5),paper,19,True,46.9,1.0,0.0328
+20,worst (R_e 1.5),skip only,0,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip only,1,False,nan,0.65,0.0
+20,worst (R_e 1.5),skip only,2,False,nan,0.8,0.0
+20,worst (R_e 1.5),skip only,3,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip only,4,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip only,5,False,nan,0.6,0.0
+20,worst (R_e 1.5),skip only,6,False,nan,0.7,0.0
+20,worst (R_e 1.5),skip only,7,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip only,8,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip only,9,False,nan,0.45,0.0
+20,worst (R_e 1.5),skip only,10,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip only,11,False,nan,0.85,0.0
+20,worst (R_e 1.5),skip only,12,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip only,13,False,nan,0.65,0.0
+20,worst (R_e 1.5),skip only,14,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip only,15,False,nan,0.8,0.0
+20,worst (R_e 1.5),skip only,16,False,nan,0.2,0.0
+20,worst (R_e 1.5),skip only,17,False,nan,0.85,0.0
+20,worst (R_e 1.5),skip only,18,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip only,19,False,nan,0.6,0.0
+20,worst (R_e 1.5),skip + search,0,True,48.0,1.0,0.0
+20,worst (R_e 1.5),skip + search,1,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,2,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip + search,3,True,222.4,1.0,0.0
+20,worst (R_e 1.5),skip + search,4,True,35.3,1.0,0.0
+20,worst (R_e 1.5),skip + search,5,True,37.0,1.0,0.0
+20,worst (R_e 1.5),skip + search,6,False,nan,0.9,0.0
+20,worst (R_e 1.5),skip + search,7,True,865.9,1.0,0.0
+20,worst (R_e 1.5),skip + search,8,True,95.0,1.0,0.0
+20,worst (R_e 1.5),skip + search,9,True,462.2,1.0,0.0
+20,worst (R_e 1.5),skip + search,10,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,11,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,12,True,802.8,1.0,0.0
+20,worst (R_e 1.5),skip + search,13,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,14,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,15,True,59.9,1.0,0.0
+20,worst (R_e 1.5),skip + search,16,False,nan,0.95,0.0
+20,worst (R_e 1.5),skip + search,17,False,nan,0.85,0.0
+20,worst (R_e 1.5),skip + search,18,True,40.1,1.0,0.0
+20,worst (R_e 1.5),skip + search,19,True,47.4,1.0,0.0
+20,paper (R_e 2),paper,0,True,24.3,1.0,0.0
+20,paper (R_e 2),paper,1,True,89.7,1.0,0.0007
+20,paper (R_e 2),paper,2,True,17.8,1.0,0.0
+20,paper (R_e 2),paper,3,True,23.2,1.0,0.0
+20,paper (R_e 2),paper,4,True,119.6,1.0,0.0002
+20,paper (R_e 2),paper,5,True,34.1,1.0,0.0
+20,paper (R_e 2),paper,6,True,18.1,1.0,0.0033
+20,paper (R_e 2),paper,7,True,42.4,1.0,0.0
+20,paper (R_e 2),paper,8,True,39.3,1.0,0.0
+20,paper (R_e 2),paper,9,True,30.3,1.0,0.0
+20,paper (R_e 2),paper,10,True,20.5,1.0,0.0
+20,paper (R_e 2),paper,11,True,25.9,1.0,0.0
+20,paper (R_e 2),paper,12,True,40.9,1.0,0.001
+20,paper (R_e 2),paper,13,True,50.9,1.0,0.0
+20,paper (R_e 2),paper,14,True,35.2,1.0,0.0
+20,paper (R_e 2),paper,15,True,39.3,1.0,0.0
+20,paper (R_e 2),paper,16,True,17.7,1.0,0.0
+20,paper (R_e 2),paper,17,True,27.5,1.0,0.0
+20,paper (R_e 2),paper,18,True,12.4,1.0,0.0
+20,paper (R_e 2),paper,19,True,22.4,1.0,0.0
+20,paper (R_e 2),skip only,0,True,24.3,1.0,0.0
+20,paper (R_e 2),skip only,1,False,nan,0.95,0.0
+20,paper (R_e 2),skip only,2,True,17.8,1.0,0.0
+20,paper (R_e 2),skip only,3,True,30.8,1.0,0.0
+20,paper (R_e 2),skip only,4,False,nan,0.95,0.0
+20,paper (R_e 2),skip only,5,False,nan,0.95,0.0
+20,paper (R_e 2),skip only,6,False,nan,0.9,0.0
+20,paper (R_e 2),skip only,7,False,nan,0.9,0.0
+20,paper (R_e 2),skip only,8,True,39.3,1.0,0.0
+20,paper (R_e 2),skip only,9,True,30.3,1.0,0.0
+20,paper (R_e 2),skip only,10,True,23.0,1.0,0.0
+20,paper (R_e 2),skip only,11,True,25.8,1.0,0.0
+20,paper (R_e 2),skip only,12,True,41.0,1.0,0.0
+20,paper (R_e 2),skip only,13,False,nan,0.9,0.0
+20,paper (R_e 2),skip only,14,False,nan,0.95,0.0
+20,paper (R_e 2),skip only,15,False,nan,0.95,0.0
+20,paper (R_e 2),skip only,16,True,19.7,1.0,0.0
+20,paper (R_e 2),skip only,17,True,27.5,1.0,0.0
+20,paper (R_e 2),skip only,18,True,12.4,1.0,0.0
+20,paper (R_e 2),skip only,19,True,21.6,1.0,0.0
+20,paper (R_e 2),skip + search,0,True,24.3,1.0,0.0
+20,paper (R_e 2),skip + search,1,True,45.2,1.0,0.0
+20,paper (R_e 2),skip + search,2,True,17.8,1.0,0.0
+20,paper (R_e 2),skip + search,3,True,23.2,1.0,0.0
+20,paper (R_e 2),skip + search,4,True,44.6,1.0,0.0
+20,paper (R_e 2),skip + search,5,True,32.9,1.0,0.0
+20,paper (R_e 2),skip + search,6,True,17.8,1.0,0.0
+20,paper (R_e 2),skip + search,7,True,41.4,1.0,0.0
+20,paper (R_e 2),skip + search,8,True,39.3,1.0,0.0
+20,paper (R_e 2),skip + search,9,True,30.3,1.0,0.0
+20,paper (R_e 2),skip + search,10,True,20.4,1.0,0.0
+20,paper (R_e 2),skip + search,11,True,26.1,1.0,0.0
+20,paper (R_e 2),skip + search,12,True,40.9,1.0,0.0
+20,paper (R_e 2),skip + search,13,True,67.7,1.0,0.0
+20,paper (R_e 2),skip + search,14,True,85.0,1.0,0.0
+20,paper (R_e 2),skip + search,15,True,55.1,1.0,0.0
+20,paper (R_e 2),skip + search,16,True,18.2,1.0,0.0
+20,paper (R_e 2),skip + search,17,True,27.5,1.0,0.0
+20,paper (R_e 2),skip + search,18,True,12.4,1.0,0.0
+20,paper (R_e 2),skip + search,19,True,21.7,1.0,0.0
+20,best (R_e 4),paper,0,True,8.3,1.0,0.0
+20,best (R_e 4),paper,1,True,8.1,1.0,0.0
+20,best (R_e 4),paper,2,True,8.2,1.0,0.0
+20,best (R_e 4),paper,3,True,8.2,1.0,0.0
+20,best (R_e 4),paper,4,True,8.2,1.0,0.0
+20,best (R_e 4),paper,5,True,8.3,1.0,0.0
+20,best (R_e 4),paper,6,True,8.2,1.0,0.0
+20,best (R_e 4),paper,7,True,8.2,1.0,0.0
+20,best (R_e 4),paper,8,True,8.3,1.0,0.0
+20,best (R_e 4),paper,9,True,8.1,1.0,0.0
+20,best (R_e 4),paper,10,True,8.3,1.0,0.0
+20,best (R_e 4),paper,11,True,8.2,1.0,0.0
+20,best (R_e 4),paper,12,True,8.1,1.0,0.0
+20,best (R_e 4),paper,13,True,8.2,1.0,0.0
+20,best (R_e 4),paper,14,True,8.4,1.0,0.0
+20,best (R_e 4),paper,15,True,8.2,1.0,0.0
+20,best (R_e 4),paper,16,True,8.2,1.0,0.0
+20,best (R_e 4),paper,17,True,8.0,1.0,0.0
+20,best (R_e 4),paper,18,True,8.3,1.0,0.0
+20,best (R_e 4),paper,19,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,0,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,1,True,8.1,1.0,0.0
+20,best (R_e 4),skip only,2,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,3,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,4,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,5,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,6,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,7,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,8,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,9,True,8.1,1.0,0.0
+20,best (R_e 4),skip only,10,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,11,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,12,True,8.1,1.0,0.0
+20,best (R_e 4),skip only,13,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,14,True,8.4,1.0,0.0
+20,best (R_e 4),skip only,15,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,16,True,8.2,1.0,0.0
+20,best (R_e 4),skip only,17,True,8.0,1.0,0.0
+20,best (R_e 4),skip only,18,True,8.3,1.0,0.0
+20,best (R_e 4),skip only,19,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,0,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,1,True,8.1,1.0,0.0
+20,best (R_e 4),skip + search,2,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,3,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,4,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,5,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,6,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,7,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,8,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,9,True,8.1,1.0,0.0
+20,best (R_e 4),skip + search,10,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,11,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,12,True,8.1,1.0,0.0
+20,best (R_e 4),skip + search,13,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,14,True,8.4,1.0,0.0
+20,best (R_e 4),skip + search,15,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,16,True,8.2,1.0,0.0
+20,best (R_e 4),skip + search,17,True,8.0,1.0,0.0
+20,best (R_e 4),skip + search,18,True,8.3,1.0,0.0
+20,best (R_e 4),skip + search,19,True,8.3,1.0,0.0
+100,"R_e 1.5, m 4",paper,0,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",paper,1,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",paper,2,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",paper,3,False,nan,0.26,0.0123
+100,"R_e 1.5, m 4",paper,4,False,nan,0.12,0.0
+100,"R_e 1.5, m 4",paper,5,False,nan,0.48,0.0
+100,"R_e 1.5, m 4",paper,6,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",paper,7,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",paper,8,False,nan,0.19,0.0
+100,"R_e 1.5, m 4",paper,9,False,nan,0.56,0.0
+100,"R_e 1.5, m 4",paper,10,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",paper,11,False,nan,0.29,0.0
+100,"R_e 1.5, m 4",paper,12,False,nan,0.45,0.0
+100,"R_e 1.5, m 4",paper,13,False,nan,0.13,0.0
+100,"R_e 1.5, m 4",paper,14,False,nan,0.18,0.0
+100,"R_e 1.5, m 4",paper,15,False,nan,0.15,0.0
+100,"R_e 1.5, m 4",paper,16,False,nan,0.39,0.0
+100,"R_e 1.5, m 4",paper,17,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",paper,18,False,nan,0.41,0.0
+100,"R_e 1.5, m 4",paper,19,False,nan,0.47,0.0
+100,"R_e 1.5, m 4",paper,20,False,nan,0.47,0.0
+100,"R_e 1.5, m 4",paper,21,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",paper,22,False,nan,0.51,0.0
+100,"R_e 1.5, m 4",paper,23,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",paper,24,False,nan,0.39,0.0
+100,"R_e 1.5, m 4",paper,25,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",paper,26,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",paper,27,False,nan,0.15,0.0
+100,"R_e 1.5, m 4",paper,28,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",paper,29,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",paper,30,False,nan,0.12,0.0
+100,"R_e 1.5, m 4",paper,31,False,nan,0.4,0.0
+100,"R_e 1.5, m 4",paper,32,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",paper,33,False,nan,0.56,0.0
+100,"R_e 1.5, m 4",paper,34,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",paper,35,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",paper,36,False,nan,0.27,0.0
+100,"R_e 1.5, m 4",paper,37,False,nan,0.33,0.0
+100,"R_e 1.5, m 4",paper,38,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",paper,39,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",paper,40,False,nan,0.16,0.0
+100,"R_e 1.5, m 4",paper,41,False,nan,0.47,0.0
+100,"R_e 1.5, m 4",paper,42,False,nan,0.57,0.0
+100,"R_e 1.5, m 4",paper,43,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",paper,44,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",paper,45,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",paper,46,False,nan,0.33,0.0
+100,"R_e 1.5, m 4",paper,47,False,nan,0.24,0.0
+100,"R_e 1.5, m 4",paper,48,False,nan,0.35,0.0
+100,"R_e 1.5, m 4",paper,49,False,nan,0.43,0.0943
+100,"R_e 1.5, m 4",skip + search,0,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",skip + search,1,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",skip + search,2,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",skip + search,3,False,nan,0.49,0.0
+100,"R_e 1.5, m 4",skip + search,4,False,nan,0.12,0.0
+100,"R_e 1.5, m 4",skip + search,5,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",skip + search,6,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",skip + search,7,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",skip + search,8,False,nan,0.19,0.0
+100,"R_e 1.5, m 4",skip + search,9,False,nan,0.54,0.0
+100,"R_e 1.5, m 4",skip + search,10,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",skip + search,11,False,nan,0.29,0.0
+100,"R_e 1.5, m 4",skip + search,12,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",skip + search,13,False,nan,0.13,0.0
+100,"R_e 1.5, m 4",skip + search,14,False,nan,0.18,0.0
+100,"R_e 1.5, m 4",skip + search,15,False,nan,0.15,0.0
+100,"R_e 1.5, m 4",skip + search,16,False,nan,0.39,0.0
+100,"R_e 1.5, m 4",skip + search,17,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",skip + search,18,False,nan,0.41,0.0
+100,"R_e 1.5, m 4",skip + search,19,False,nan,0.47,0.0
+100,"R_e 1.5, m 4",skip + search,20,False,nan,0.45,0.0
+100,"R_e 1.5, m 4",skip + search,21,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",skip + search,22,False,nan,0.57,0.0
+100,"R_e 1.5, m 4",skip + search,23,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",skip + search,24,False,nan,0.48,0.0
+100,"R_e 1.5, m 4",skip + search,25,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",skip + search,26,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",skip + search,27,False,nan,0.15,0.0
+100,"R_e 1.5, m 4",skip + search,28,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",skip + search,29,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",skip + search,30,False,nan,0.12,0.0
+100,"R_e 1.5, m 4",skip + search,31,False,nan,0.4,0.0
+100,"R_e 1.5, m 4",skip + search,32,False,nan,0.06,0.0
+100,"R_e 1.5, m 4",skip + search,33,False,nan,0.56,0.0
+100,"R_e 1.5, m 4",skip + search,34,False,nan,0.5,0.0
+100,"R_e 1.5, m 4",skip + search,35,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",skip + search,36,False,nan,0.27,0.0
+100,"R_e 1.5, m 4",skip + search,37,False,nan,0.33,0.0
+100,"R_e 1.5, m 4",skip + search,38,False,nan,0.46,0.0
+100,"R_e 1.5, m 4",skip + search,39,False,nan,0.11,0.0
+100,"R_e 1.5, m 4",skip + search,40,False,nan,0.16,0.0
+100,"R_e 1.5, m 4",skip + search,41,False,nan,0.47,0.0
+100,"R_e 1.5, m 4",skip + search,42,False,nan,0.44,0.0
+100,"R_e 1.5, m 4",skip + search,43,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",skip + search,44,False,nan,0.08,0.0
+100,"R_e 1.5, m 4",skip + search,45,False,nan,0.14,0.0
+100,"R_e 1.5, m 4",skip + search,46,False,nan,0.33,0.0
+100,"R_e 1.5, m 4",skip + search,47,False,nan,0.24,0.0
+100,"R_e 1.5, m 4",skip + search,48,False,nan,0.35,0.0
+100,"R_e 1.5, m 4",skip + search,49,False,nan,0.24,0.0
+100,"R_e 2, m 4",paper,0,True,384.6,1.0,0.0
+100,"R_e 2, m 4",paper,1,False,nan,0.98,0.0
+100,"R_e 2, m 4",paper,2,False,nan,0.49,0.0
+100,"R_e 2, m 4",paper,3,True,424.4,1.0,0.0
+100,"R_e 2, m 4",paper,4,True,390.7,1.0,0.0
+100,"R_e 2, m 4",paper,5,False,nan,0.99,0.0
+100,"R_e 2, m 4",paper,6,True,331.2,1.0,0.0
+100,"R_e 2, m 4",paper,7,True,217.2,1.0,0.0
+100,"R_e 2, m 4",paper,8,True,194.0,1.0,0.0
+100,"R_e 2, m 4",paper,9,False,nan,0.99,0.0
+100,"R_e 2, m 4",paper,10,True,561.2,1.0,0.0
+100,"R_e 2, m 4",paper,11,True,262.1,1.0,0.0
+100,"R_e 2, m 4",paper,12,True,527.6,1.0,0.0
+100,"R_e 2, m 4",paper,13,True,632.5,1.0,0.0
+100,"R_e 2, m 4",paper,14,False,nan,0.99,0.0
+100,"R_e 2, m 4",paper,15,True,336.0,1.0,0.0
+100,"R_e 2, m 4",paper,16,True,273.2,1.0,0.0
+100,"R_e 2, m 4",paper,17,True,447.1,1.0,0.0
+100,"R_e 2, m 4",paper,18,True,339.9,1.0,0.0
+100,"R_e 2, m 4",paper,19,True,549.8,1.0,0.0
+100,"R_e 2, m 4",paper,20,True,896.0,1.0,0.0
+100,"R_e 2, m 4",paper,21,True,440.0,1.0,0.0
+100,"R_e 2, m 4",paper,22,True,143.1,1.0,0.0
+100,"R_e 2, m 4",paper,23,True,448.8,1.0,0.0
+100,"R_e 2, m 4",paper,24,True,507.5,1.0,0.0
+100,"R_e 2, m 4",paper,25,True,361.6,1.0,0.0
+100,"R_e 2, m 4",paper,26,True,444.3,1.0,0.0
+100,"R_e 2, m 4",paper,27,True,520.4,1.0,0.0
+100,"R_e 2, m 4",paper,28,False,nan,0.44,0.0
+100,"R_e 2, m 4",paper,29,True,424.0,1.0,0.0
+100,"R_e 2, m 4",paper,30,True,415.2,1.0,0.0
+100,"R_e 2, m 4",paper,31,True,212.4,1.0,0.0
+100,"R_e 2, m 4",paper,32,True,446.6,1.0,0.0
+100,"R_e 2, m 4",paper,33,True,177.1,1.0,0.0
+100,"R_e 2, m 4",paper,34,True,245.2,1.0,0.0
+100,"R_e 2, m 4",paper,35,True,197.1,1.0,0.0
+100,"R_e 2, m 4",paper,36,True,563.3,1.0,0.0
+100,"R_e 2, m 4",paper,37,True,165.1,1.0,0.0
+100,"R_e 2, m 4",paper,38,False,nan,0.54,0.0
+100,"R_e 2, m 4",paper,39,True,428.8,1.0,0.0
+100,"R_e 2, m 4",paper,40,True,438.0,1.0,0.0
+100,"R_e 2, m 4",paper,41,True,552.0,1.0,0.0
+100,"R_e 2, m 4",paper,42,True,436.3,1.0,0.0
+100,"R_e 2, m 4",paper,43,True,335.3,1.0,0.0
+100,"R_e 2, m 4",paper,44,True,333.7,1.0,0.0
+100,"R_e 2, m 4",paper,45,True,291.0,1.0,0.0
+100,"R_e 2, m 4",paper,46,True,393.4,1.0,0.0
+100,"R_e 2, m 4",paper,47,True,423.5,1.0,0.0
+100,"R_e 2, m 4",paper,48,True,315.0,1.0,0.0
+100,"R_e 2, m 4",paper,49,True,207.5,1.0,0.0
+100,"R_e 2, m 4",skip + search,0,True,410.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,1,False,nan,0.99,0.0
+100,"R_e 2, m 4",skip + search,2,False,nan,0.49,0.0
+100,"R_e 2, m 4",skip + search,3,True,428.9,1.0,0.0
+100,"R_e 2, m 4",skip + search,4,True,350.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,5,False,nan,0.99,0.0
+100,"R_e 2, m 4",skip + search,6,True,417.4,1.0,0.0
+100,"R_e 2, m 4",skip + search,7,True,213.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,8,True,252.5,1.0,0.0
+100,"R_e 2, m 4",skip + search,9,True,385.4,1.0,0.0
+100,"R_e 2, m 4",skip + search,10,True,626.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,11,True,240.5,1.0,0.0
+100,"R_e 2, m 4",skip + search,12,True,440.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,13,True,623.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,14,True,351.9,1.0,0.0
+100,"R_e 2, m 4",skip + search,15,True,293.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,16,True,326.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,17,True,454.8,1.0,0.0
+100,"R_e 2, m 4",skip + search,18,True,299.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,19,True,389.3,1.0,0.0
+100,"R_e 2, m 4",skip + search,20,True,335.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,21,True,506.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,22,True,216.3,1.0,0.0
+100,"R_e 2, m 4",skip + search,23,True,445.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,24,True,521.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,25,True,380.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,26,True,341.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,27,True,378.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,28,True,452.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,29,True,550.1,1.0,0.0
+100,"R_e 2, m 4",skip + search,30,True,277.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,31,True,245.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,32,True,265.1,1.0,0.0
+100,"R_e 2, m 4",skip + search,33,True,207.8,1.0,0.0
+100,"R_e 2, m 4",skip + search,34,True,424.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,35,True,186.8,1.0,0.0
+100,"R_e 2, m 4",skip + search,36,True,362.3,1.0,0.0
+100,"R_e 2, m 4",skip + search,37,True,123.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,38,True,725.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,39,True,427.6,1.0,0.0
+100,"R_e 2, m 4",skip + search,40,True,402.5,1.0,0.0
+100,"R_e 2, m 4",skip + search,41,True,466.3,1.0,0.0
+100,"R_e 2, m 4",skip + search,42,True,352.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,43,True,487.0,1.0,0.0
+100,"R_e 2, m 4",skip + search,44,True,395.4,1.0,0.0
+100,"R_e 2, m 4",skip + search,45,True,214.8,1.0,0.0
+100,"R_e 2, m 4",skip + search,46,True,560.7,1.0,0.0
+100,"R_e 2, m 4",skip + search,47,True,434.2,1.0,0.0
+100,"R_e 2, m 4",skip + search,48,False,nan,0.64,0.0
+100,"R_e 2, m 4",skip + search,49,True,260.6,1.0,0.0
+100,"R_e 2, m 3",paper,0,True,646.7,1.0,0.0
+100,"R_e 2, m 3",paper,1,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,2,True,501.2,1.0,0.0001
+100,"R_e 2, m 3",paper,3,True,688.3,1.0,0.0
+100,"R_e 2, m 3",paper,4,False,nan,0.68,0.0
+100,"R_e 2, m 3",paper,5,False,nan,0.37,0.0
+100,"R_e 2, m 3",paper,6,False,nan,0.38,0.0
+100,"R_e 2, m 3",paper,7,False,nan,0.45,0.0
+100,"R_e 2, m 3",paper,8,True,789.8,1.0,0.0
+100,"R_e 2, m 3",paper,9,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,10,False,nan,0.4,0.0
+100,"R_e 2, m 3",paper,11,True,816.3,1.0,0.0
+100,"R_e 2, m 3",paper,12,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,13,True,768.9,1.0,0.0
+100,"R_e 2, m 3",paper,14,False,nan,0.33,0.0
+100,"R_e 2, m 3",paper,15,False,nan,0.48,0.0
+100,"R_e 2, m 3",paper,16,True,770.0,1.0,0.0
+100,"R_e 2, m 3",paper,17,True,734.1,1.0,0.0
+100,"R_e 2, m 3",paper,18,True,817.9,1.0,0.0
+100,"R_e 2, m 3",paper,19,True,853.6,1.0,0.0
+100,"R_e 2, m 3",paper,20,False,nan,0.36,0.0
+100,"R_e 2, m 3",paper,21,True,607.6,1.0,0.0
+100,"R_e 2, m 3",paper,22,False,nan,0.42,0.0
+100,"R_e 2, m 3",paper,23,False,nan,0.5,0.0
+100,"R_e 2, m 3",paper,24,True,991.5,1.0,0.0
+100,"R_e 2, m 3",paper,25,False,nan,0.37,0.0
+100,"R_e 2, m 3",paper,26,True,652.9,1.0,0.0
+100,"R_e 2, m 3",paper,27,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,28,False,nan,0.38,0.0
+100,"R_e 2, m 3",paper,29,False,nan,0.42,0.0
+100,"R_e 2, m 3",paper,30,True,787.8,1.0,0.0
+100,"R_e 2, m 3",paper,31,True,619.7,1.0,0.0
+100,"R_e 2, m 3",paper,32,False,nan,0.42,0.0
+100,"R_e 2, m 3",paper,33,False,nan,0.43,0.0
+100,"R_e 2, m 3",paper,34,False,nan,0.49,0.0
+100,"R_e 2, m 3",paper,35,False,nan,0.42,0.0
+100,"R_e 2, m 3",paper,36,False,nan,0.39,0.0
+100,"R_e 2, m 3",paper,37,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,38,True,969.6,1.0,0.0
+100,"R_e 2, m 3",paper,39,False,nan,0.34,0.0
+100,"R_e 2, m 3",paper,40,False,nan,0.31,0.0
+100,"R_e 2, m 3",paper,41,False,nan,0.58,0.0
+100,"R_e 2, m 3",paper,42,False,nan,0.45,0.0
+100,"R_e 2, m 3",paper,43,False,nan,0.41,0.0
+100,"R_e 2, m 3",paper,44,False,nan,0.36,0.0
+100,"R_e 2, m 3",paper,45,False,nan,0.46,0.0
+100,"R_e 2, m 3",paper,46,False,nan,0.39,0.0
+100,"R_e 2, m 3",paper,47,True,547.6,1.0,0.0
+100,"R_e 2, m 3",paper,48,True,677.4,1.0,0.0
+100,"R_e 2, m 3",paper,49,False,nan,0.29,0.0
+100,"R_e 2, m 3",skip + search,0,False,nan,0.47,0.0
+100,"R_e 2, m 3",skip + search,1,False,nan,0.41,0.0
+100,"R_e 2, m 3",skip + search,2,True,528.2,1.0,0.0
+100,"R_e 2, m 3",skip + search,3,True,439.0,1.0,0.0
+100,"R_e 2, m 3",skip + search,4,False,nan,0.63,0.0
+100,"R_e 2, m 3",skip + search,5,False,nan,0.39,0.0
+100,"R_e 2, m 3",skip + search,6,False,nan,0.38,0.0
+100,"R_e 2, m 3",skip + search,7,False,nan,0.45,0.0
+100,"R_e 2, m 3",skip + search,8,True,772.9,1.0,0.0
+100,"R_e 2, m 3",skip + search,9,False,nan,0.41,0.0
+100,"R_e 2, m 3",skip + search,10,False,nan,0.4,0.0
+100,"R_e 2, m 3",skip + search,11,True,790.1,1.0,0.0
+100,"R_e 2, m 3",skip + search,12,False,nan,0.53,0.0
+100,"R_e 2, m 3",skip + search,13,False,nan,0.55,0.0
+100,"R_e 2, m 3",skip + search,14,False,nan,0.33,0.0
+100,"R_e 2, m 3",skip + search,15,False,nan,0.48,0.0
+100,"R_e 2, m 3",skip + search,16,True,577.9,1.0,0.0
+100,"R_e 2, m 3",skip + search,17,False,nan,0.59,0.0
+100,"R_e 2, m 3",skip + search,18,True,891.5,1.0,0.0
+100,"R_e 2, m 3",skip + search,19,False,nan,0.4,0.0
+100,"R_e 2, m 3",skip + search,20,False,nan,0.36,0.0
+100,"R_e 2, m 3",skip + search,21,True,777.4,1.0,0.0
+100,"R_e 2, m 3",skip + search,22,False,nan,0.42,0.0
+100,"R_e 2, m 3",skip + search,23,False,nan,0.5,0.0
+100,"R_e 2, m 3",skip + search,24,False,nan,0.91,0.0
+100,"R_e 2, m 3",skip + search,25,False,nan,0.37,0.0
+100,"R_e 2, m 3",skip + search,26,True,809.4,1.0,0.0
+100,"R_e 2, m 3",skip + search,27,False,nan,0.41,0.0
+100,"R_e 2, m 3",skip + search,28,False,nan,0.38,0.0
+100,"R_e 2, m 3",skip + search,29,False,nan,0.42,0.0
+100,"R_e 2, m 3",skip + search,30,False,nan,0.66,0.0
+100,"R_e 2, m 3",skip + search,31,True,491.8,1.0,0.0
+100,"R_e 2, m 3",skip + search,32,False,nan,0.42,0.0
+100,"R_e 2, m 3",skip + search,33,False,nan,0.43,0.0
+100,"R_e 2, m 3",skip + search,34,False,nan,0.49,0.0
+100,"R_e 2, m 3",skip + search,35,False,nan,0.42,0.0
+100,"R_e 2, m 3",skip + search,36,False,nan,0.39,0.0
+100,"R_e 2, m 3",skip + search,37,False,nan,0.41,0.0
+100,"R_e 2, m 3",skip + search,38,True,929.6,1.0,0.0
+100,"R_e 2, m 3",skip + search,39,False,nan,0.34,0.0
+100,"R_e 2, m 3",skip + search,40,False,nan,0.31,0.0
+100,"R_e 2, m 3",skip + search,41,False,nan,0.58,0.0
+100,"R_e 2, m 3",skip + search,42,True,697.0,1.0,0.0
+100,"R_e 2, m 3",skip + search,43,False,nan,0.41,0.0
+100,"R_e 2, m 3",skip + search,44,False,nan,0.36,0.0
+100,"R_e 2, m 3",skip + search,45,False,nan,0.46,0.0
+100,"R_e 2, m 3",skip + search,46,False,nan,0.39,0.0
+100,"R_e 2, m 3",skip + search,47,True,696.3,1.0,0.0
+100,"R_e 2, m 3",skip + search,48,True,675.7,1.0,0.0
+100,"R_e 2, m 3",skip + search,49,False,nan,0.29,0.0
+100,"R_e 2, m 3, k_h 7",paper,0,True,415.8,1.0,0.001
+100,"R_e 2, m 3, k_h 7",paper,1,True,575.8,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,2,True,262.2,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,3,False,nan,0.97,0.0
+100,"R_e 2, m 3, k_h 7",paper,4,True,171.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,5,True,486.4,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,6,True,536.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,7,True,289.9,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,8,False,nan,0.99,0.0018
+100,"R_e 2, m 3, k_h 7",paper,9,False,nan,0.92,0.0
+100,"R_e 2, m 3, k_h 7",paper,10,True,474.8,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,11,False,nan,0.97,0.0
+100,"R_e 2, m 3, k_h 7",paper,12,True,238.5,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,13,True,333.7,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,14,True,542.6,1.0,0.0003
+100,"R_e 2, m 3, k_h 7",paper,15,False,nan,0.93,0.0
+100,"R_e 2, m 3, k_h 7",paper,16,True,669.4,1.0,0.0002
+100,"R_e 2, m 3, k_h 7",paper,17,False,nan,0.93,0.0
+100,"R_e 2, m 3, k_h 7",paper,18,True,739.6,1.0,0.0011
+100,"R_e 2, m 3, k_h 7",paper,19,True,541.5,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,20,False,nan,0.99,0.001
+100,"R_e 2, m 3, k_h 7",paper,21,True,664.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,22,True,973.3,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,23,True,538.4,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,24,False,nan,0.99,0.0015
+100,"R_e 2, m 3, k_h 7",paper,25,True,469.8,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,26,True,288.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,27,True,178.6,1.0,0.0004
+100,"R_e 2, m 3, k_h 7",paper,28,True,669.6,1.0,0.0004
+100,"R_e 2, m 3, k_h 7",paper,29,False,nan,0.96,0.0
+100,"R_e 2, m 3, k_h 7",paper,30,True,858.3,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,31,True,469.2,1.0,0.0008
+100,"R_e 2, m 3, k_h 7",paper,32,False,nan,0.6,0.0
+100,"R_e 2, m 3, k_h 7",paper,33,True,785.8,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,34,True,600.4,1.0,0.0005
+100,"R_e 2, m 3, k_h 7",paper,35,False,nan,0.41,0.0
+100,"R_e 2, m 3, k_h 7",paper,36,True,514.5,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,37,True,705.4,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,38,True,798.8,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,39,True,857.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,40,True,554.6,1.0,0.0001
+100,"R_e 2, m 3, k_h 7",paper,41,False,nan,0.3,0.0
+100,"R_e 2, m 3, k_h 7",paper,42,False,nan,0.98,0.0002
+100,"R_e 2, m 3, k_h 7",paper,43,True,735.8,1.0,0.0002
+100,"R_e 2, m 3, k_h 7",paper,44,True,664.5,1.0,0.0004
+100,"R_e 2, m 3, k_h 7",paper,45,True,432.9,1.0,0.0004
+100,"R_e 2, m 3, k_h 7",paper,46,False,nan,0.99,0.001
+100,"R_e 2, m 3, k_h 7",paper,47,True,761.0,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,48,True,566.4,1.0,0.0
+100,"R_e 2, m 3, k_h 7",paper,49,True,542.5,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,0,True,493.1,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,1,False,nan,0.99,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,2,True,411.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,3,True,651.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,4,True,97.7,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,5,True,750.0,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,6,False,nan,0.71,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,7,True,462.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,8,True,495.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,9,True,510.4,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,10,True,533.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,11,True,877.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,12,True,340.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,13,False,nan,0.93,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,14,False,nan,0.68,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,15,True,268.1,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,16,True,544.4,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,17,True,612.0,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,18,True,382.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,19,True,359.1,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,20,True,379.7,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,21,True,264.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,22,True,648.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,23,True,531.0,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,24,False,nan,0.91,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,25,True,578.5,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,26,True,324.1,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,27,True,175.4,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,28,True,584.0,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,29,True,576.5,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,30,True,432.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,31,True,355.7,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,32,False,nan,0.99,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,33,False,nan,0.43,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,34,True,399.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,35,True,926.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,36,True,454.8,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,37,True,600.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,38,True,893.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,39,False,nan,0.95,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,40,True,491.3,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,41,False,nan,0.31,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,42,True,372.7,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,43,True,446.9,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,44,True,499.6,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,45,False,nan,0.4,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,46,False,nan,0.53,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,47,True,447.3,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,48,True,567.2,1.0,0.0
+100,"R_e 2, m 3, k_h 7",skip + search,49,True,672.2,1.0,0.0

@@ -227,7 +227,7 @@ the goal
 
 \subsection{Implementation}
 
-The simulator is written in Python/NumPy, with 28 unit tests. It uses the
+The simulator is written in Python/NumPy, with 33 unit tests. It uses the
 values of Table~II of~\cite{primary}, listed in Table~\ref{tab:params}. The
 paper leaves some details open. We decided them as follows.
 \begin{itemize}
@@ -300,6 +300,12 @@ speed, ours slow down while they face the wrong way; and those turn at most at
 limits (4\,m/s$^2$, 40\,rad/s$^2$) are our choice. Evaders start at least 0.3\,m apart and all
 headings are random. We compare 20 seeds per setting with point-mass runs from
 the same start positions.
+
+These runs exposed a flaw: a herder can target an evader that is already inside
+the goal, which it cannot enter, and then stands at the border for good. We
+repeat the test with a \emph{fixed} herder that ignores evaders in the goal and,
+when it sees no other, searches on a spiral around it. This was added after the
+first results; all other experiments use the rule of~\cite{primary}.
 
 \textbf{E3: concave obstacle (RQ5).} Five evader rules (HA;
 SAC with $k=3$, 7, 15; metric SAC) with metric herders and $m\in\{3,5\}$. We
@@ -459,8 +465,14 @@ Success rate and mean time in s (failures = 1000)}
 \toprule
 Setting & Point masses & Two-wheeled robots \\
 \midrule
+\multicolumn{3}{l}{\emph{Herder of \cite{primary}}} \\
 Worst, $R_e=1.5$\,m & 0.35 ($678\pm198$) & 0.45 ($640\pm186$) \\
 Paper, $R_e=2$\,m & 1.00 ($37\pm11$) & 1.00 ($45\pm5$) \\
+Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
+\midrule
+\multicolumn{3}{l}{\emph{Fixed herder}} \\
+Worst, $R_e=1.5$\,m & 0.55 ($586\pm196$) & 0.75 ($592\pm155$) \\
+Paper, $R_e=2$\,m & 1.00 ($35\pm8$) & 1.00 ($49\pm6$) \\
 Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
 \bottomrule
 \end{tabular}
@@ -472,23 +484,30 @@ Best, $R_e=4$\,m & 1.00 ($8\pm0$) & 1.00 ($9\pm0$) \\
 \includegraphics[width=.32\textwidth]{figures/gazebo_worst.png}\hfill
 \includegraphics[width=.32\textwidth]{figures/gazebo_paper.png}\hfill
 \includegraphics[width=.32\textwidth]{figures/gazebo_best.png}
-\caption{Gazebo test, seed 0, seen from above; red: herders, green: evaders, blue:
-goal. Left: worst setting ($R_e=1.5$\,m), not finished after 200\,s; the circled
-evader is out of every herder's range, and not all robots are in view. Middle: the
-paper's setting ($R_e=2$\,m) and right: best setting ($R_e=4$\,m), both at the end of
-the run.}
+\caption{Gazebo test with the fixed herder, seed 0, at the end of the run, seen from
+above; red: herders, green: evaders, blue: goal. Left: worst setting
+($R_e=1.5$\,m), middle: the paper's setting ($R_e=2$\,m), right: best setting
+($R_e=4$\,m). Not all herders are in view.}
 \label{fig:gazebo}
 \end{figure*}
 
 \textbf{Robots with a body.} The trend holds in Gazebo
-(Fig.~\ref{fig:gazebo}, Table~\ref{tab:gazebo}). The worst setting succeeds in 0.45 of the runs and
-the best in all, with separate intervals, and in no setting can the robots' success
-rate or mean time be told apart from the point masses, except for the best
-setting, where they need 9 instead of 8\,s. With only 20 evaders even the worst setting
-sometimes works. When it fails, the usual reason is the one seen in the sweep:
-in 8 of the 11 failed runs at least one evader is out of every herder's range,
-and a herder that sees no evader stops. Commands reached the robots with a mean
-delay of 6\,ms and never later than one control step.
+(Fig.~\ref{fig:gazebo}, Table~\ref{tab:gazebo}). With the herder
+of~\cite{primary} the worst setting succeeds in 0.45 of the runs and the best in
+all, with separate intervals. The success rates of robots and point masses cannot
+be told apart. With only 20 evaders even the worst setting sometimes works.
+
+\textbf{Herders stuck at the goal.} In the worst setting all 13 failed point-mass
+runs end with a herder standing at the goal border because of an evader that is
+already inside. The fixed herder never stands there. Success rises from 0.35 to
+0.55 for point masses and from 0.45 to 0.75 for robots, but with 20 runs the
+intervals overlap. Searching is needed: herders that only ignore the evaders
+inside stop, and no point-mass run succeeds. The 9 point-mass runs that still
+fail end with herders chasing one stray evader, the known failure above. Our main
+results do not depend on the flaw: with 100 evaders herders are stuck for at most
+0.2\% of the time, the fixed herder changes no result beyond its interval in the
+four settings we repeated, and the topological herder keeps its advantage with 3
+herders (0.78 against 0.26).
 
 \subsection{E3: concave obstacle}
 
@@ -603,7 +622,8 @@ video, slides, and all parts of this report except E2 and Gazebo.
 follow-up on the start square, and analysis.
 \item \emph{ROS~2:} simulation node and RViz view brought into operation.
 \item \emph{Gazebo:} robot model, conversion of desired velocities to wheel
-commands, 60 runs, and comparison with the point-mass model.
+commands, 120 runs, comparison with the point-mass model, and the fix for herders
+that get stuck at the goal.
 \item \emph{Shared work:} RViz and Gazebo videos, and the E2 and Gazebo parts of
 this report.
 \end{itemize}
