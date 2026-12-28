@@ -67,13 +67,13 @@ function stat(s, big, label, x, y, w, h, col) {
 }
 
 slide({ photo: "starlings_open", credit: "Photo: Tanya Hart, CC BY-SA 2.0, Wikimedia Commons (cropped, darkened)", title: "Herding a Starling-Like Flock", section: "Title", who: "Ahmet",
-  say: "On winter evenings, thousands of starlings turn together in the sky. No bird leads. Each one reacts to only about seven neighbours. We gave this idea to a herd, and to the robots that guide it." },
+  say: "Hello, I am Ahmet. (Mehmet:) And I am Mehmet. (Ahmet:) We wanted to do a project about starlings. On winter evenings, thousands of them turn together in the sky. This is called a murmuration. No bird leads. We learned that each one reacts to only about seven of its nearest neighbours. So we asked: how can robots use this idea?" },
   s => {
     T(s, [{ text: "Ahmet Selim Bayram · Mehmet Karakuzu", options: { bold: true, color: WHITE } }, { text: "     YZV406E Robotics · Istanbul Technical University", options: { color: MINT } }], .8, 5.85, 11.5, .4, { fontSize: 18 });
   });
 
 slide({ title: "How can a few robots move a crowd they cannot control?", section: "Introduction and motivation", who: "Mehmet",
-  say: "Here is the problem. A few robots, the herders, must bring a large group, the evaders, into a goal. [click] They cannot control the evaders. They can only come close, and the evaders run away. [click] There is no leader and no communication, so every herder decides alone. Such robots could guide animals, or keep them away from sensitive areas." },
+  say: "While looking for an answer, we came across this problem. A few robots, the herders, must bring a large group, the evaders, into a goal. [click] They cannot control the evaders. They can only come close, and the evaders run away. [click] There is no leader and no communication, so every herder decides alone. Such robots could guide animals, or keep them away from sensitive areas." },
   s => {
     video(s, F("herding_run.mp4"), "herding_run_poster.png", .5, 1.55, 6.9, 5.175, "Video: four herders bring 100 evaders into the goal");
     T(s, "One real run, sped up", .5, 6.66, 6.9, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
@@ -83,7 +83,7 @@ slide({ title: "How can a few robots move a crowd they cannot control?", section
   });
 
 slide({ title: "The paper's answer: push the one farthest from the goal", section: "Background and related work", who: "Mehmet",
-  say: "Earlier methods surround the herd, or switch between collecting and driving. In 2024, Zhang and colleagues found something simpler: outmost push. [click] A herder looks around, [click] picks the evader farthest from the goal, [click] and moves just behind it. The evader runs towards the goal. The authors released no code, so we rebuilt the method." },
+  say: "Earlier methods surround the herd, or switch between collecting and driving. In 2024, Zhang and colleagues found something simpler: outmost push. [click] A herder looks around, [click] picks the evader farthest from the goal, [click] and moves just behind it. The evader runs towards the goal." },
   s => {
     img(s, "outmost.png", .5, 1.75, 6.9, 3.57, "A herder, its sensing range, the outmost evader and the steering point behind it");
     step(() => item(s, "1", "Look", "Which evaders can I see?", 7.9, 1.95, 4.9));
@@ -214,7 +214,7 @@ slide({ title: "Can a wall trap the herd?", section: "Results · E3", who: "Ahme
   });
 
 slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",
-  say: "So why does looking at fewer help? [click] Our herders cross to the other side of the herd less often. But the difference is small, so this question is still open. [click] There are limits, too. Our herders were not tested on robots. There is no sensor noise. And with four or five herders, our copy of the paper's method is weaker than the original." },
+  say: "So why does looking at fewer help? [click] Our herders cross to the other side of the herd less often. But the difference is small, so this question is still open. [click] There are limits, too. Our herders were not tested on robots. And there is no sensor noise." },
   s => {
     [["What we think", GREEN, ["Closer targets, fewer trips to the other side of the herd (16% fewer)", "This explains only a part", "The rest is an open question"]],
      ["What we cannot claim", RED, ["Our herders were not tested in Gazebo", "No sensor noise", "With 4–5 herders our baseline is below the paper's: it gives no flocking weights"]]].forEach(([h, c, b], i) => step(() => {
