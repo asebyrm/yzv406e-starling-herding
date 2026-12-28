@@ -328,11 +328,11 @@ def s08():
     A = [np.concatenate([np.concatenate(f[:2]) for f in fr]) for _, fr in runs]
     print("seed", seed, "finished", done, "in goal", [fr[-1][2] for _, fr in runs], "extent", [(a.min(0).round(1), a.max(0).round(1)) for a in A])
     lo, hi = np.min([a.min(0) for a in A], 0), np.max([a.max(0) for a in A], 0)
-    k = min(4.6 / (hi[1] - lo[1]), 6.0 / (hi[0] - lo[0]))
+    k = min(4.25 / (hi[1] - lo[1]), 6.0 / (hi[0] - lo[0]))
     fig, ax = canvas(bg(8))
     art = []
     for (s, fr), x0 in zip(runs, (.45, 7.0)):
-        at = place(x0 + 2.95 - k * (lo[0] + hi[0]) / 2, 2.68 + k * (lo[1] + hi[1]) / 2, k)
+        at = place(x0 + 2.95 - k * (lo[0] + hi[0]) / 2, 2.88 + k * (lo[1] + hi[1]) / 2, k)
         disc(ax, *at([0, 0]), 5 * k)
         art.append((at, flock(ax, at(fr[0][0]), .1), herders(ax, at(fr[0][1]), 150),
                     ax.text(x0 + 5.75, .62, "", ha="right", va="center", size=20)))

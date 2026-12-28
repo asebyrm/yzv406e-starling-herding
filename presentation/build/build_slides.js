@@ -55,6 +55,8 @@ const T = (s, text, x, y, w, h, o = {}) => {
 };
 // a drawing that covers the whole slide, transparent where nothing is drawn
 const layer = (s, f, alt) => PDF ? htmlImage(F(f + ".png"), 0, 0, W, H) : s.addImage({ objectName: nm("image"), path: F(f + ".png"), x: 0, y: 0, w: W, h: H, altText: alt });
+const dot = (s, x, y, d, color) => { if (PDF) html += `<div style="left:${x}in;top:${y}in;width:${d}in;height:${d}in;border-radius:50%;background:#${color}"></div>`;
+  else s.addShape("ellipse", { objectName: nm("shape"), x, y, w: d, h: d, fill: { color } }); };
 // a video that starts by itself when the slide opens; the PDF shows the poster
 const video = (s, name, x, y, w, h, alt) => PDF ? htmlImage(F(name + "_poster.png"), x, y, w, h)
   : s.addMedia({ type: "video", path: F(name + ".mp4"), x, y, w, h, altText: alt, objectName: nm("video"),
@@ -88,7 +90,10 @@ slide({ photo: true, film: "open", filmAlt: "Photo of a starling flock at sunset
 slide({ film: "run", filmAlt: "Video: four herders bring 100 evaders into the goal", title: "How can a few robots move a crowd they cannot control?", section: "Introduction and motivation", who: "Mehmet",
   say: "While looking for an answer, we came across this problem. A few robots, the herders, must bring a large group, the evaders, into a goal. [click] They cannot control the evaders. They can only come close, and the evaders run away. [click] There is no leader and no communication, so every herder decides alone. Such robots could guide animals, or keep them away from sensitive areas." },
   s => {
-    T(s, [{ text: "▲ ", options: { color: RED } }, { text: "herder        " }, { text: "● ", options: { color: PALE } }, { text: "goal        " }, { text: "birds: the evaders" }], 7.6, .62, 5.2, .35, { fontSize: 16 });
+    T(s, [{ text: "▲ ", options: { color: RED } }, { text: "herder" }], 7.6, .62, 1.4, .35, { fontSize: 16 });
+    dot(s, 9.12, .67, .2, PALE);    // drawn, because the sign "●" is tiny in Keynote
+    T(s, "goal", 9.42, .62, .8, .35, { fontSize: 16 });
+    T(s, "birds: the evaders", 10.4, .62, 2.6, .35, { fontSize: 16 });
     step(() => say(s, "Push, don't steer", "Herders come close; evaders run away.", 7.6, 1.75, 5.1, { big: 32, small: 20 }));
     step(() => say(s, "Everyone decides alone", "No leader, no messages, only what each robot sees.", 7.6, 3.4, 5.1, { big: 32, small: 20 }));
   });
