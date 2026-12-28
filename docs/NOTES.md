@@ -285,3 +285,19 @@ Bütün aralıklar örtüşüyor. RQ2 düzeltilmiş gütücüyle de geçerli (0.
 **Video** `presentation/gazebo_best_paper_worst_seed0.mp4`: düzeltilmiş gütücü, her ayarın seed 0'ı, ilk çekim. En kötü ayar bu çekimde 51 s'de bitti; toplu koşudaki aynı seed 664 s sürmüştü (Gazebo birebir tekrarlanmıyor). Tipik değil, bu yüzden videoda "15 of 20 runs finish" yazıyor. Makale kuralının takıldığı eski video git geçmişinde.
 
 **Slaytlar:** slayt 7 (koşu sayısı) ve slayt 10 (yazı, anlatım, video) güncellendi; `slides.pptx`, `slides.pdf` ve `script.md` yeniden üretildi.
+
+## 13. Sunumun görsel kimliği (28.12.2026)
+
+**Fikir: sunum tek bir akşam.** Metin ve sayılar aynı kaldı; anlatım (`script.md`) değişmedi. Önceki tasarım: `presentation/v1/`.
+
+- **Gökyüzü:** her slaytta bir ton koyulaşıyor (altın saat → alacakaranlık → gece). Renkler iki sığırcık fotoğrafına göre seçildi. Bu yüzden fotoğrafların yeri değişti: altın saat açılışta, alacakaranlık kapanışta.
+- **Zemin:** açılış fotoğrafındaki ağaç hattı. Başlık her slaytta bunun üstünde, aynı yerde.
+- **Kuşlar:** kaçanlar, açılış fotoğrafından kesilmiş sekiz sığırcık silueti. Ağıl açık renkli daire, gütücüler kırmızı üçgen.
+- **Köşedeki ağıl:** slayt 2'deki koşu (4 gütücü, seed 0) sunum boyunca ilerliyor; slayt 1'de 0, slayt 13'te 100 kaçan içeride.
+- **Renk:** gri = makale, kırmızı = yediye bakan (ve gütücüler). Başka vurgu rengi yok.
+- **Yazı tipi:** yalnızca Futura (macOS'ta hazır; Windows'ta yok, orada başka yazı tipine düşer).
+- **Grafikler:** başarı = 50 koşu için 50 kuş, hedefin içinde veya dışında; süre = kuşun ardında bıraktığı noktalar (nokta başına 20 s).
+
+Çizimler sonuç CSV'lerinden ve gerçek koşulardan üretiliyor. Elle çizilen: slayt 7'deki işaretler ve slayt 12'deki yol (bir koşu değil, işaret). Slayt 4, 6 ve 7'deki kuş, menzilinde en az 20 komşu olanlar arasında yedi komşusu en uzakta olan (çizgiler görünsün diye). Slayt 11'deki seed 47 eskisi gibi.
+
+Üretim: `python presentation/build/draw_slides.py`, sonra `node build_slides.js` ve `node build_slides.js --pdf` (PDF'i Chrome yazdırıyor, Keynote gerekmiyor).
