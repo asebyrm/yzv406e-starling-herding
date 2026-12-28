@@ -117,7 +117,6 @@ slide({ title: "Our scope: a flat field, one goal, one hundred evaders", section
     step(() => item(s, "2", "One herd, one goal", "100 evaders; only the herders know the goal.", 8.2, 3.0, 4.6, GREEN));
     step(() => {
       item(s, "3", "Few herders, all evaders", "Success means that all 100 are in.", 8.2, 4.3, 4.6, GREEN);
-      T(s, "Open field; one test adds an obstacle, one uses wheeled robots in Gazebo", 8.2, 5.65, 4.6, .8, { fontSize: 16, color: GREY, italic: true });
     });
   });
 
@@ -157,7 +156,6 @@ slide({ title: "Watch: same start, two ways to choose a target", section: "Resul
     step(() => {
       [["23", "only ours finishes", RED], ["13", "both finish", GREEN], ["9", "neither finishes", GREY], ["5", "only the paper's finishes", GREY]].forEach(([n, l, c], i) =>
         T(s, [{ text: n + "  ", options: { bold: true, fontSize: 28, color: c, fontFace: "Cambria" } }, { text: l, options: { fontSize: 17 } }], .6 + i * 3.03, 5.85, 3.0, .5, { align: "center", valign: "middle" }));
-      T(s, "All 50 starts with 3 herders. The video shows the first start of the most common outcome.\n3 herders is the hard case: about 1 run in 4 succeeds in the paper too (read from its Fig. 9). With 4 or 5 it works well.", .6, 6.36, 12.1, .55, { fontSize: 14, italic: true, color: GREY, align: "center" });
     });
   });
 
@@ -210,7 +208,6 @@ slide({ title: "Can a wall trap the herd?", section: "Results · E3", who: "Ahme
       card(s, .6, 5.75, 12.1, .85);
       T(s, [{ text: "But slower: ", options: { bold: true, color: PURPLE } }, { text: "loose herds that finish in time fall from 86% to 36%" }], .9, 5.75, 11.5, .85, { fontSize: 22, align: "center", valign: "middle" });
     });
-    T(s, "Two runs from the same start after 100 s, 5 herders (seed 47, chosen for clarity)", .6, 6.68, 12.1, .28, { fontSize: 14, color: GREY, italic: true, align: "center" });
   });
 
 slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",
