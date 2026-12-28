@@ -32,92 +32,129 @@ karakuzu23@itu.edu.tr\\ 150230026}
 
 \section{Project Description}
 
-In robotic herding, a few robots (\emph{herders}) must move a much larger
-group of agents (\emph{evaders}) into a goal region. The herders cannot
-control the evaders; the evaders only run away from them. There is no central
-controller and no communication, so each herder must decide from its own
-sensing which evader to push. Possible uses include guiding animals or groups
-of simple robots and keeping animals away from sensitive areas.
+Multi-robot systems can perform tasks that are difficult or inefficient for a
+single robot, such as covering large areas or moving large groups of agents. A
+central challenge in these systems is coordination. A central controller that
+gathers information from every robot becomes harder to maintain as the team
+grows, and its failure stops the entire system. In distributed coordination,
+each robot instead acts on local information only, which raises a fundamental
+design question: which of the surrounding agents should a robot take into
+account? Animal groups face a comparable problem, since each individual
+perceives only its surroundings and yet the group moves coherently. They are
+therefore a natural source of interaction rules for multi-robot systems.
 
-We build on the \emph{outmost push} method of Zhang et al.~\cite{primary}.
-Each herder pushes the evader that is farthest from the goal among those it
-can see. This single rule collects and drives the herd at the same time. In
-that work an evader reacts either to one or two neighbours or to
-\emph{everyone} within its sensing range, and a herder considers every evader
-in range. Starlings do neither: each bird
-reacts to about seven nearest neighbours, however dense the flock
-is~\cite{ballerini2008}. We ask what happens to outmost push herding when
-evaders and herders use only their $k$ nearest neighbours, still within their
-original sensing range.
+Collective motion in animal groups emerges from local interactions between
+neighbouring individuals. Field measurements of starling flocks show
+that each bird interacts with a fixed number of nearest neighbours,
+approximately six to seven, regardless of the density of the
+flock~\cite{ballerini2008}. Such interaction is termed \emph{topological}, in
+contrast to \emph{metric} interaction, in which an agent responds to all
+neighbours within a fixed distance. This project investigates the effect of
+topological interaction on multi-robot herding.
 
-\textbf{Research questions.}
+In the herding problem, a small number of robots, termed \emph{herders}, must
+drive a considerably larger group of agents, termed \emph{evaders}, into a
+goal region. The herders cannot control the evaders directly; they can only
+influence them through repulsion. In the distributed setting considered here,
+there is neither a central controller nor communication, and each herder
+selects the evader to push based solely on its own sensing. Potential
+applications include guiding animal groups and keeping them away from
+sensitive areas.
+
+This work builds on the \emph{outmost push} method of Zhang et
+al.~\cite{primary}, in which each herder pushes the evader that is farthest
+from the goal among those within its sensing range. This single rule both
+collects and drives the herd. In~\cite{primary}, an evader responds either to
+one or two neighbours or to all neighbours within its sensing range, and a
+herder considers all evaders within range. Topological interaction with
+approximately seven neighbours lies between these two cases and was not
+examined. We therefore restrict evaders and herders to their $k$ nearest
+neighbours, while leaving the sensing ranges unchanged, and evaluate the
+effect on herding performance.
+
+\textbf{Research questions.} The study addresses the following questions:
 \begin{itemize}
-\item RQ1: Does outmost push still work with starling-like evaders?
-\item RQ2: Does a topological herder change the result?
+\item RQ1: Does outmost push remain effective with starling-like evaders?
+\item RQ2: How does a topological herder affect herding performance?
 \item RQ3: How does $k\in\{3,7,15\}$ affect cohesion and success?
-\item RQ4: How much do the metric and starling versions depend on the sensing
-range?
-\item RQ5: Can a medium $k$ avoid both getting stuck and breaking apart at a
-concave obstacle?
+\item RQ4: How sensitive are the metric and starling-like evaders to the
+sensing range?
+\item RQ5: Can an intermediate $k$ prevent both entrapment and fragmentation
+at a concave obstacle?
 \end{itemize}
 
-\textbf{Contributions.} (1) A reimplementation of outmost push herding, for
-which the authors released no code. (2) A range-limited topological herder, which is
-our strongest result: with three herders it doubles the success rate from 0.36
-to 0.72. (3) A test of starling-like evaders between the two ends studied
-in~\cite{primary}. (4) A study of a concave obstacle that finds a different
-outcome from~\cite{primary} for one rule and traces it to one term of
-that rule. (5) A study of both sensing ranges, with a check on simulated
-two-wheeled robots.
+\textbf{Contributions.} The main contributions of this work are as follows:
+(1)~a reimplementation of the outmost push method, for which no source code
+was released; (2)~a range-limited topological herder, which constitutes the
+strongest result of this study and doubles the success rate with three herders
+from 0.36 to 0.72; (3)~an evaluation of starling-like evaders between the two
+cases studied in~\cite{primary}; (4)~a study of a concave obstacle, which
+yields a different outcome from~\cite{primary} for one aggregation rule and
+relates it to a single term of that rule; and (5)~an analysis of both sensing
+ranges, complemented by a test with simulated two-wheeled robots.
 
 \section{Related Work}
 
-\textbf{Herding with robots.} Lien et al. studied steering behaviours for a
-single herder~\cite{lien2004} and later for several herders that arrange
-themselves in a formation~\cite{lien2005}. Song et al. enclose the herd in a
-full circle of robots~\cite{song2021}; such formations can need many herders.
-Str\"ombom et al.~\cite{strombom2014} switch one herder between collecting
-stray animals and driving the group's centre of mass. Auletta et
-al.~\cite{auletta2022} consider evaders that do not aggregate at all and let
-herders choose their targets with local rules. Outmost
-push~\cite{primary} needs neither a formation nor the centre of mass: pushing
-the farthest visible evader, together with repulsion between herders, is
-enough.
+This section reviews robotic herding methods, neighbourhood models of
+collective motion, and previous uses of nearest neighbours in herding.
 
-\textbf{Neighbourhoods in flocks.} Reynolds' boids~\cite{reynolds1987} combine
-separation, alignment and cohesion with neighbours in a fixed range, a
-\emph{metric} rule. Field data on starlings point to a \emph{topological}
-rule with a fixed number of neighbours~\cite{ballerini2008}, and in simulation
-such interaction keeps flocks more cohesive than a metric
-one~\cite{camperi2012}. Limited, selective interaction is also used in swarm
-robotics, for example with visual attention~\cite{zheng2024}.
+\textbf{Robotic herding.} Early work by Lien et al. examined steering
+behaviours for a single herder~\cite{lien2004} and subsequently for multiple
+herders arranged in a formation~\cite{lien2005}. Song et al.~\cite{song2021}
+enclose the herd within a full circle of robots; however, such formations may
+require a large number of herders. Str\"ombom et al.~\cite{strombom2014}
+propose a heuristic in which a single herder alternates between collecting
+stray animals and driving the centre of mass of the group. Auletta et
+al.~\cite{auletta2022} consider evaders that do not aggregate and select the
+targets of the herders by means of local rules. In contrast, outmost
+push~\cite{primary} requires neither a formation nor knowledge of the centre
+of mass; it relies only on pushing the farthest visible evader and on
+repulsion between herders.
 
-\textbf{Nearest neighbours in herding.} This idea is not new. In the model of
-Str\"ombom et al. each sheep moves towards its $n$ nearest neighbours, and
-their local shepherd sees only the nearest sheep~\cite{strombom2014}. Lee and
-Kim~\cite{leekim2017} let each robot steer its nearest sheep, and in Hu et
-al.~\cite{hu2022} robots react to the sheep that hide the goal from them. We
-do not claim topological interaction as our idea. What is new here is a
-controlled test of it inside the outmost push method, with unchanged sensing
-ranges.
+\textbf{Neighbourhood models in collective motion.} The boids model of
+Reynolds~\cite{reynolds1987} combines separation, alignment, and cohesion with
+respect to the neighbours within a fixed range, which corresponds to a metric
+rule. Field data on starlings instead support a topological rule with a fixed
+number of neighbours~\cite{ballerini2008}, and simulations indicate that
+topological interaction yields more cohesive flocks than metric
+interaction~\cite{camperi2012}. Selective interaction with a limited number of
+neighbours has also been applied in swarm robotics, for example through visual
+attention~\cite{zheng2024}.
+
+\textbf{Nearest neighbours in herding.} Nearest-neighbour rules have been used
+in herding before. In the model of Str\"ombom et al.~\cite{strombom2014}, each
+sheep is attracted to its $n$ nearest neighbours, and a local variant of the
+shepherd perceives only the nearest sheep. In the method of Lee and
+Kim~\cite{leekim2017}, each robot steers its nearest sheep, whereas in that of
+Hu et al.~\cite{hu2022}, robots respond to the sheep that occlude the goal.
+The idea of topological interaction itself is therefore not claimed as new.
+The novelty of this work lies in its controlled evaluation within the outmost push
+method, for both evaders and herders and with unchanged sensing ranges.
 
 \section{Problem Definition}
 
-There are $m$ herders at $\mathbf{x}_i\in\mathbb{R}^2$ and $n\gg m$ evaders at
-$\mathbf{y}_j\in\mathbb{R}^2$. The goal is a disc with centre $\mathbf{c}$ and
-radius $r$. We control the velocities $\dot{\mathbf{x}}_i$, with
-$\norm{\dot{\mathbf{x}}_i}\le v_h$. Evader $j$ sees the evaders
-$\mathcal{N}_j=\{l\ne j:\norm{\mathbf{y}_l-\mathbf{y}_j}\le R_e\}$, and herder
-$i$ sees $\mathcal{E}_i=\{j:\norm{\mathbf{y}_j-\mathbf{x}_i}\le R_h\}$.
-A run \emph{succeeds} if there is a time $t\le T$ at which
-$\norm{\mathbf{y}_j(t)-\mathbf{c}}\le r$ for every $j$. The herder controller
-may use only $\mathcal{E}_i$, nearby herders and obstacles, and the position
-of the goal.
+Consider $m$ herders with positions $\mathbf{x}_i\in\mathbb{R}^2$ and
+$n\gg m$ evaders with positions $\mathbf{y}_j\in\mathbb{R}^2$. The goal region
+is a disc with centre $\mathbf{c}$ and radius $r$. The control inputs are the
+herder velocities $\dot{\mathbf{x}}_i$, subject to
+$\norm{\dot{\mathbf{x}}_i}\le v_h$. With the evader sensing range $R_e$ and the
+herder sensing range $R_h$, the set of evaders perceived by evader $j$ is
+$\mathcal{N}_j=\{l\ne j:\norm{\mathbf{y}_l-\mathbf{y}_j}\le R_e\}$, and the set
+perceived by herder $i$ is
+$\mathcal{E}_i=\{j:\norm{\mathbf{y}_j-\mathbf{x}_i}\le R_h\}$.
 
-The size of $\mathcal{N}_j$ and $\mathcal{E}_i$ depends on crowding. An evader
-in a dense group averages over many neighbours, one at the edge over two or
-three. We replace these sets by at most $k$ nearest members and measure how
-the outcome changes.
+The objective is to drive all evaders into the goal region within a time limit
+$T$. A run is considered \emph{successful} if there exists a time $t\le T$ such
+that $\norm{\mathbf{y}_j(t)-\mathbf{c}}\le r$ for all $j$. The controller of
+herder $i$ may use only $\mathcal{E}_i$, the positions of nearby herders and
+obstacles, and the position of the goal.
+
+In the metric formulation, the sizes of $\mathcal{N}_j$ and $\mathcal{E}_i$
+vary with the local density: an evader inside a dense group averages over many
+neighbours, whereas an evader at the boundary averages over only a few. This
+work limits the number of neighbours used in evader aggregation and in herder
+target selection to at most the $k$ nearest members of these sets, and
+examines how this restriction affects the outcome of herding.
 
 \section{Methodology}
 
@@ -637,8 +674,8 @@ this report.
 \end{itemize}
 
 \begin{thebibliography}{00}
-\bibitem{primary} S. Zhang, X. Lei, M. Duan, X. Peng, and J. Pan, ``A distributed outmost push approach for multirobot herding,'' \textit{IEEE Trans. Robot.}, vol. 40, pp. 1706--1723, 2024.
 \bibitem{ballerini2008} M. Ballerini \textit{et al.}, ``Interaction ruling animal collective behavior depends on topological rather than metric distance: Evidence from a field study,'' \textit{Proc. Nat. Acad. Sci.}, vol. 105, no. 4, pp. 1232--1237, 2008.
+\bibitem{primary} S. Zhang, X. Lei, M. Duan, X. Peng, and J. Pan, ``A distributed outmost push approach for multirobot herding,'' \textit{IEEE Trans. Robot.}, vol. 40, pp. 1706--1723, 2024.
 \bibitem{lien2004} J.-M. Lien, O. B. Bayazit, R. T. Sowell, S. Rodriguez, and N. M. Amato, ``Shepherding behaviors,'' in \textit{Proc. IEEE Int. Conf. Robot. Autom.}, 2004, vol. 4, pp. 4159--4164.
 \bibitem{lien2005} J.-M. Lien, S. Rodriguez, J.-P. Malric, and N. M. Amato, ``Shepherding behaviors with multiple shepherds,'' in \textit{Proc. IEEE Int. Conf. Robot. Autom.}, 2005, pp. 3402--3407.
 \bibitem{song2021} H. Song \textit{et al.}, ``Herding by caging: A formation-based motion planning framework for guiding mobile agents,'' \textit{Auton. Robots}, vol. 45, pp. 613--631, 2021.
