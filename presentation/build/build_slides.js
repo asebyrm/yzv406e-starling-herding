@@ -1,6 +1,6 @@
 // Builds presentation/slides.pptx and presentation/script.md.
 //   python presentation/build/make_figures.py
-//   python presentation/build/make_clips.py
+//   python presentation/build/make_wall_stills.py
 //   python presentation/build/make_story_clips.py open|close|run|duel|scope
 //   (cd presentation/build && npm install pptxgenjs && node build_slides.js)
 // The text spoken on each slide is the `say` field: it goes into the speaker
@@ -67,11 +67,9 @@ function stat(s, big, label, x, y, w, h, col) {
 }
 
 slide({ photo: "starlings_open", credit: "Photo: Tanya Hart, CC BY-SA 2.0, Wikimedia Commons (cropped, darkened)", title: "Herding a Starling-Like Flock", section: "Title", who: "Ahmet",
-  say: "On winter evenings, thousands of starlings turn together in the sky. No bird leads. Each one reacts to only about seven neighbours. [click] We gave this idea to a herd, and to the robots that guide it." },
+  say: "On winter evenings, thousands of starlings turn together in the sky. No bird leads. Each one reacts to only about seven neighbours. We gave this idea to a herd, and to the robots that guide it." },
   s => {
-    click = ++steps;
-    T(s, "What if robots looked at only seven neighbours?", .8, 5.72, 11.5, .5, { fontSize: 24, italic: true, color: MINT });
-    T(s, [{ text: "Ahmet Selim Bayram · Mehmet Karakuzu", options: { bold: true, color: WHITE } }, { text: "     YZV406E Robotics · Istanbul Technical University", options: { color: MINT } }], .8, 6.4, 11.5, .4, { fontSize: 18 });
+    T(s, [{ text: "Ahmet Selim Bayram · Mehmet Karakuzu", options: { bold: true, color: WHITE } }, { text: "     YZV406E Robotics · Istanbul Technical University", options: { color: MINT } }], .8, 5.85, 11.5, .4, { fontSize: 18 });
   });
 
 slide({ title: "How can a few robots move a crowd they cannot control?", section: "Introduction and motivation", who: "Mehmet",
@@ -183,9 +181,9 @@ slide({ title: "Same idea, two outcomes", section: "Results · E1", who: "Ahmet"
   });
 
 slide({ title: "How far they see matters most", section: "Results · E2 and Gazebo", who: "Mehmet",
-  say: "Next: how far must they see? [click] If evaders see only one and a half metres, the herd falls apart and no run succeeds. From three metres on, every run does. [click] For herders, farther is not always better: a shorter range was faster. That fits our idea of fewer, closer targets. [click] In Gazebo, wheeled robots show the same trend. At first, herders got stuck at the goal; we fixed that." },
+  say: "Next: how far must they see? [click] If evaders see only one and a half metres, the herd falls apart and no run succeeds. From three metres on, every run does. The paper's evaders then pack tight and need eight seconds; starling-like ones stay loose and need minutes. [click] For herders, farther is not always better: a shorter range was faster. That fits our idea of fewer, closer targets. [click] In Gazebo, wheeled robots show the same trend. At first, herders got stuck at the goal; we fixed that." },
   s => {
-    img(s, "e2_story.png", .5, 1.6, 5.3, 3.975, "Success rate against the evader range for both kinds of evaders");
+    img(s, "e2_story.png", .5, 1.6, 5.3, 3.975, "Time to finish against the evader range for both kinds of evaders");
     step(() => T(s, [{ text: "Too short: ", options: { bold: true, color: RED } }, { text: "herd falls apart. " }, { text: " Enough: ", options: { bold: true, color: GREEN } }, { text: "all finish." }], .6, 5.8, 5.6, .4, { fontSize: 18 }));
     video(s, path.join(OUT, "gazebo_best_paper_worst_seed0.mp4"), "gazebo_poster.png", 6.3, 1.65, 6.4, 3.6, "Gazebo video: best, paper's and worst range");
     T(s, "Gazebo: 5 herders (red), 20 evaders (green), fixed herder rule", 6.3, 5.3, 6.4, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
@@ -197,14 +195,22 @@ slide({ title: "How far they see matters most", section: "Results · E2 and Gaze
   });
 
 slide({ title: "Can a wall trap the herd?", section: "Results · E3", who: "Ahmet",
-  say: "Last question: can a wall trap the herd? A run is stuck when the herd gets no closer to the goal for one hundred seconds. [click] Tight herds, where evaders stay close together, were stuck in every run. [click] Loose herds, where they keep a distance, flow around the wall and were never stuck. [click] But the wall still hurts: here, success falls from 86 to 36 percent. In the paper this loose rule does get stuck, probably because its weights are different." },
+  say: "Last question: can a wall trap the herd? [click] Tight herds, where evaders stay close together, were trapped in every run. [click] Loose herds, where they keep a distance, flow around the wall and were never trapped. [click] But the wall still slows them down: fewer runs finish in time, 36 percent instead of 86." },
   s => {
-    video(s, F("obstacle.mp4"), "obstacle_poster.png", .5, 1.6, 8.1, 4.208, "Video: a tight herd stays in the V-shaped wall, a loose herd flows around it towards the goal");
-    T(s, "First 200 s, 5 herders, seed 47 (chosen for clarity), sped up", .5, 5.88, 8.1, .3, { fontSize: 14, color: GREY, italic: true, align: "center" });
-    T(s, [{ text: "Stuck", options: { bold: true, color: DARK } }, { text: " = the herd gets no closer to the goal for 100 s" }], .5, 6.3, 8.1, .35, { fontSize: 17, align: "center" });
-    step(() => stat(s, "100 of 100", "tight herds stuck (LCH, NLA)", 8.9, 1.6, 3.85, 1.5, RED));
-    step(() => stat(s, "0 of 250", "loose herds stuck (HA, SAC with any number of neighbours)", 8.9, 3.25, 3.85, 1.65, GREEN));
-    step(() => stat(s, "86% → 36%", "success of the loose SAC herd, without and with the wall", 8.9, 5.05, 3.85, 1.65, PURPLE));
+    const half = (x, f, h, col, big, alt) => step(() => {
+      card(s, x, 1.6, 5.9, 3.95);
+      img(s, f, x + .15, 1.7, 3.3, 3.75, alt);
+      T(s, h, x + 3.6, 2.55, 2.2, .45, { fontSize: 22, bold: true, color: col });
+      T(s, big, x + 3.6, 3.05, 2.2, .6, { fontSize: 30, bold: true, color: col, fontFace: "Cambria" });
+      T(s, "trapped", x + 3.6, 3.65, 2.2, .45, { fontSize: 20 });
+    });
+    half(.6, "wall_tight.png", "Tight herd", RED, "100 of 100", "A run after 100 s: the tight herd is held inside the V-shaped wall");
+    half(6.8, "wall_loose.png", "Loose herd", GREEN, "0 of 250", "The same start after 100 s: the loose herd goes round the wall to the goal");
+    step(() => {
+      card(s, .6, 5.75, 12.1, .85);
+      T(s, [{ text: "But slower: ", options: { bold: true, color: PURPLE } }, { text: "loose herds that finish in time fall from 86% to 36%" }], .9, 5.75, 11.5, .85, { fontSize: 22, align: "center", valign: "middle" });
+    });
+    T(s, "Two runs from the same start after 100 s, 5 herders (seed 47, chosen for clarity)", .6, 6.68, 12.1, .28, { fontSize: 14, color: GREY, italic: true, align: "center" });
   });
 
 slide({ title: "Why does looking at fewer help?", section: "Discussion", who: "Ahmet",
